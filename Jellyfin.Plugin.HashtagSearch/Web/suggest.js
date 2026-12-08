@@ -18,6 +18,15 @@
             .replace(/[^a-z0-9]/g, '');
     }
 
+    // Jellyfin 12.4 verwaltet das Suchfeld selbst (React) – Wert über den nativen Setter setzen,
+    // sonst überschreibt Jellyfin ihn wieder und es wird nicht gesucht.
+    var nativeValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+
+    function setInputValue(input, value) {
+        nativeValueSetter.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
     function apiClient() {
         return window.ApiClient || window.apiClient || null;
     }
@@ -185,10 +194,9 @@
         if (!input || idx < 0 || idx >= entries.length) { return; }
         if (entries[idx].append) {
             var base = input.value.trim() === '' ? '' : input.value;
-            input.value = base + entries[idx].prefix + entries[idx].text + ' ';
-            try { input.setSelectionRange(input.value.length, input.value.length); } catch (e2) { /* ignorieren */ }
             hide();
-            input.dispatchEvent(new Event('input', { bubbles: true }));
+            setInputValue(input, base + entries[idx].prefix + entries[idx].text + ' ');
+            try { input.setSelectionRange(input.value.length, input.value.length); } catch (e2) { /* ignorieren */ }
             input.focus();
             return;
         }
@@ -196,11 +204,10 @@
         if (!tok) { hide(); return; }
         var value = input.value;
         var insert = entries[idx].text + ' ';
-        input.value = value.slice(0, tok.start) + insert + value.slice(tok.end).replace(/^\s+/, '');
+        hide();
+        setInputValue(input, value.slice(0, tok.start) + insert + value.slice(tok.end).replace(/^\s+/, ''));
         var caret = tok.start + insert.length;
         try { input.setSelectionRange(caret, caret); } catch (e) { /* ignorieren */ }
-        hide();
-        input.dispatchEvent(new Event('input', { bubbles: true }));
         input.focus();
     }
 
@@ -212,7 +219,8 @@
     document.addEventListener('input', function (e) {
         if (!isSearchInput(e.target)) { return; }
         updateGrid();
-        if (data.suggest === false) { return; }
+        // Vorschläge nur, wenn jemand selbst im Feld tippt (nicht beim Klick auf einen Tag in der Hilfe).
+        if (data.suggest === false || document.activeElement !== e.target) { return; }
         activeInput = e.target;
         update(e.target);
     }, true);
@@ -340,6 +348,10 @@
             (count ? ' <span class="hs-count">' + count + '</span>' : '') + '</button>';
     }
 
+    function ex(query, text) {
+        return '<tr><td><button type="button" class="hs-ex" data-q="' + esc(query) + '">' + esc(query) + '</button></td><td>' + text + '</td></tr>';
+    }
+
     var TOP_TAGS = 40;
 
     function renderSection(el, data2, prefix, emptyText) {
@@ -386,6 +398,9 @@
             '#hs-help td{padding:.25em 1.4em .25em 0;vertical-align:top;}' +
             '#hs-help code{background:rgba(255,255,255,.08);padding:0 .35em;border-radius:3px;color:#fff;}' +
             '#hs-help .hs-chips{display:flex;flex-wrap:wrap;gap:.4em;}' +
+            '#hs-help .hs-ex{background:rgba(255,255,255,.08);border:1px solid transparent;color:#fff;border-radius:4px;' +
+                'padding:.15em .5em;cursor:pointer;font-family:monospace;font-size:.95em;}' +
+            '#hs-help .hs-ex:hover{background:#00a4dc;}' +
             '#hs-help .hs-chip{background:#2c2c2c;border:1px solid #444;color:#ddd;border-radius:999px;padding:.3em .8em;cursor:pointer;font-size:.92em;}' +
             '#hs-help .hs-chip:hover{background:#00a4dc;border-color:#00a4dc;color:#fff;}' +
             '#hs-help .hs-close{position:absolute;top:.6em;right:.8em;background:none;border:none;color:#aaa;font-size:1.6em;cursor:pointer;}' +
@@ -409,9 +424,10 @@
         closeHelp();
         var input = document.querySelector('#searchPage #searchTextInput, #searchPage input.searchfields-txtSearch');
         if (input) {
-            input.value = q + ' ';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.focus();
+            hide();
+            input.blur();
+            setInputValue(input, q);
+            window.scrollTo(0, 0);
         } else {
             window.location.hash = '#/search?query=' + encodeURIComponent(q);
         }
@@ -427,12 +443,12 @@
             '<button type="button" class="hs-close" aria-label="Schließen">×</button>' +
             '<h2>Suchen mit #</h2>' +
             '<table>' +
-            '<tr><td><code>#Action</code></td><td>Filme mit Genre oder Tag „Action“</td></tr>' +
-            '<tr><td><code>##Action</code></td><td>Serien mit Genre oder Tag „Action“</td></tr>' +
-            '<tr><td><code>#Action #Komödie</code></td><td>beides</td></tr>' +
-            '<tr><td><code>#Action|#Thriller</code></td><td>eins davon</td></tr>' +
-            '<tr><td><code>#Action -#Horror</code></td><td>ohne Horror</td></tr>' +
-            '<tr><td><code>#Action 1990-1999</code></td><td>nur aus diesen Jahren (auch <code>#90er</code>)</td></tr>' +
+            ex('#Action', 'Filme mit Genre oder Tag „Action“') +
+            ex('##Action', 'Serien mit Genre oder Tag „Action“') +
+            ex('#Action #Komödie', 'beides') +
+            ex('#Action|#Thriller', 'eins davon') +
+            ex('#Action -#Horror', 'ohne Horror') +
+            ex('#Action 1990-1999', 'nur aus diesen Jahren (auch <code>#90er</code>)') +
             '</table>' +
             '<p class="hs-muted">Groß-/Kleinschreibung und Umlaute sind egal, deutsch und englisch gehen beide (<code>#comedy</code> = <code>#Komödie</code>), der Wortanfang reicht (<code>#komö</code>).</p>' +
             '<h3>Filter</h3>' +
@@ -442,11 +458,11 @@
             '</div>' +
             '<h3>Filme <span class="hs-muted">(mit #)</span></h3><div id="hs-help-movies"><span class="hs-muted">wird geladen …</span></div>' +
             '<h3>Serien <span class="hs-muted">(mit ##)</span></h3><div id="hs-help-series"><span class="hs-muted">wird geladen …</span></div>' +
-            '<p class="hs-muted" style="margin-top:1.4em">Ein Klick startet die Suche. Beim Tippen von <code>#</code> erscheinen passende Vorschläge.</p>' +
+            '<p class="hs-muted" style="margin-top:1.4em">Alles hier ist anklickbar: ein Klick schreibt den Begriff in die Suchleiste und startet die Suche.</p>' +
             '</div>';
         overlay.addEventListener('click', function (e) {
             if (e.target === overlay || e.target.closest('.hs-close')) { closeHelp(); return; }
-            var c = e.target.closest('.hs-chip');
+            var c = e.target.closest('.hs-chip, .hs-ex');
             if (c) { runSearch(c.getAttribute('data-q')); }
         });
         document.body.appendChild(overlay);
