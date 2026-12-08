@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog":"Mehrsprachig: Sprache oben in den Einstellungen wählbar (Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch) – gilt auch für Hilfe und Vorschläge",
-  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern und Vorschlägen beim Tippen.",
+  "changelog": "Neu: Bedeutungssuche mit KI – ?Text sucht nach Bedeutung in Titeln, Genres, Tags und Inhaltsangaben (lokal mit Ollama, Adresse und Modell einstellbar, Modell wird automatisch geladen, Index nachts automatisch)",
+  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern und Vorschlägen beim Tippen. Neu: ?Text sucht nach Bedeutung (KI, lokal mit Ollama).",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
   "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
   "timestamp": "2026-12-08T00:00:00Z",
-  "version": "1.8.0.0",
+  "version": "1.9.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

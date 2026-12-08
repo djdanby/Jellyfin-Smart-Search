@@ -119,6 +119,35 @@
                         </div>
                     </div>
 
+                    <h3 style="margin-top:2em;" data-t="sem_h">Bedeutungssuche mit KI (Ollama)</h3>
+                    <p class="fieldDescription" style="margin-top:0;" data-h="sem_d">Mit <code>?</code> sucht Jellyfin nach Bedeutung statt nach genauen Wörtern.</p>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableSemantic" name="EnableSemantic" type="checkbox" is="emby-checkbox" />
+                            <span data-t="sem_on">Bedeutungssuche (?) aktivieren</span>
+                        </label>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OllamaUrl" data-t="sem_url">Ollama-Adresse</label>
+                        <input is="emby-input" id="OllamaUrl" name="OllamaUrl" type="text" placeholder="http://localhost:11434" />
+                        <div class="fieldDescription" data-h="sem_url_d"></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OllamaModel" data-t="sem_model">Modell</label>
+                        <input is="emby-input" id="OllamaModel" name="OllamaModel" type="text" placeholder="bge-m3" />
+                        <div class="fieldDescription" data-h="sem_model_d"></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="SemanticMaxResults" data-t="sem_max">Höchstens Treffer pro ?-Suche</label>
+                        <input is="emby-input" id="SemanticMaxResults" name="SemanticMaxResults" type="number" min="1" max="200" step="1" />
+                    </div>
+                    <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center;">
+                        <button is="emby-button" type="button" id="HsSemTest" class="raised emby-button"><span data-t="sem_test">Verbindung prüfen</span></button>
+                        <button is="emby-button" type="button" id="HsSemBuild" class="raised emby-button"><span data-t="sem_build">Index jetzt aufbauen</span></button>
+                    </div>
+                    <div id="HsSemStatus" class="hs-check" style="margin-top:.8em;font-size:.95em;"></div>
+                    <div class="fieldDescription" data-t="sem_build_d" style="margin-bottom:1.5em;"></div>
+
                     <p class="fieldDescription" data-t="reload">Änderungen an Sprache, Vorschlägen, Hilfe-Button und Raster wirken für die Benutzer nach Neuladen der Seite (F5).</p>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
@@ -212,7 +241,10 @@
                         o_sugg_d: { h: c('#') },
                         links_d: { a: c('buddy'), b: c('Bud Spencer, Terence Hill'), c: c('#buddy') },
                         terms_d: { a: c(t('t_a')), b: c(t('t_b')), c: c('##Zombie'), d: c(t('t_d')), e: c('//') },
-                        builtin_d: { a: c('#'), b: c('##') }
+                        builtin_d: { a: c('#'), b: c('##') },
+                        sem_d: { a: c('?'), b: c(t('sem_example')) },
+                        sem_url_d: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
+                        sem_model_d: { a: c('bge-m3') }
                     };
                 }
 
@@ -267,6 +299,50 @@
                     });
                     sel.addEventListener('change', function () { applyLang(sel.value); });
                 }
+
+                // ---------- Bedeutungssuche: Status und Index ----------
+                var semTimer = null;
+                function semFields() {
+                    return { url: page.querySelector('#OllamaUrl').value.trim(), model: page.querySelector('#OllamaModel').value.trim() };
+                }
+                function semStatus(useFields) {
+                    var f = useFields ? semFields() : {};
+                    var box = page.querySelector('#HsSemStatus');
+                    return ApiClient.getJSON(ApiClient.getUrl('HashtagSearch/Semantic/Status', { url: f.url || '', model: f.model || '' })).then(function (st) {
+                        var parts = [];
+                        if (st.reachable) {
+                            parts.push('<span class="hs-ok">✓ ' + esc(t('st_ok', { v: st.version })) + '</span>');
+                            parts.push(st.hasModel ? '<span class="hs-ok">✓ ' + esc(t('st_model_ok')) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_model_missing')) + '</span>');
+                        } else {
+                            parts.push('<span class="hs-bad">✗ ' + esc(t('st_fail')) + (st.error ? ' (' + esc(st.error) + ')' : '') + '</span>');
+                        }
+                        var line2 = [];
+                        if (st.running) {
+                            line2.push('<b>' + esc(t(st.step === 'model' ? 'st_pulling' : 'st_indexing', { p: Math.round(st.progress || 0) })) + '</b>');
+                        } else {
+                            line2.push(esc(t('st_indexed', { n: st.indexed || 0 })) + (st.indexModel ? ' (' + esc(st.indexModel) + ')' : ''));
+                            if (st.updated) { line2.push(esc(t('st_updated', { d: new Date(st.updated).toLocaleString(lang) }))); }
+                            if (st.lastError) { line2.push('<span class="hs-bad">' + esc(t('st_error', { e: st.lastError })) + '</span>'); }
+                        }
+                        if (!st.enabled) { line2.push('<i>' + esc(t('st_off')) + '</i>'); }
+                        box.innerHTML = parts.join('') + '<br>' + line2.join(' &nbsp;·&nbsp; ');
+                        clearTimeout(semTimer);
+                        if (st.running) { semTimer = setTimeout(function () { semStatus(false); }, 2000); }
+                        return st;
+                    }, function () {
+                        box.innerHTML = '<span class="hs-bad">✗ ' + esc(t('st_fail')) + '</span>';
+                    });
+                }
+                page.querySelector('#HsSemTest').addEventListener('click', function () { semStatus(true); });
+                page.querySelector('#HsSemBuild').addEventListener('click', function () {
+                    // Erst speichern, dann den Index-Aufbau starten.
+                    saveConfig().then(function () {
+                        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HashtagSearch/Semantic/Rebuild') });
+                    }).then(function () {
+                        page.querySelector('#HsSemStatus').innerHTML = esc(t('st_started'));
+                        setTimeout(function () { semStatus(false); }, 1500);
+                    });
+                });
 
                 function kindLabel(k) { return t(k === 'person' ? 'k_person' : k === 'collection' ? 'k_coll' : 'k_title'); }
 
@@ -533,14 +609,18 @@
                         page.querySelector('#GridColumns').value = config.GridColumns || 10;
                         page.querySelector('#CustomTerms').value = config.CustomTerms || '';
                         showLinks(config.CustomLinks || '');
+                        page.querySelector('#EnableSemantic').checked = config.EnableSemantic === true;
+                        page.querySelector('#OllamaUrl').value = config.OllamaUrl || 'http://localhost:11434';
+                        page.querySelector('#OllamaModel').value = config.OllamaModel || 'bge-m3';
+                        page.querySelector('#SemanticMaxResults').value = config.SemanticMaxResults || 20;
+                        semStatus(false);
                         Dashboard.hideLoadingMsg();
                     });
                 });
 
-                page.querySelector('#HashtagSearchConfigForm').addEventListener('submit', function (e) {
-                    e.preventDefault();
+                function saveConfig() {
                     Dashboard.showLoadingMsg();
-                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    return ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         config.UseBuiltInTerms = page.querySelector('#UseBuiltInTerms').checked;
                         config.EnableSuggestions = page.querySelector('#EnableSuggestions').checked;
                         config.EnableGrid = page.querySelector('#EnableGrid').checked;
@@ -550,10 +630,21 @@
                         config.CustomTerms = page.querySelector('#CustomTerms').value;
                         config.CustomLinks = readLinks();
                         config.Language = page.querySelector('#HsLanguage').value || 'de';
-                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
-                            Dashboard.processPluginConfigurationUpdateResult(result);
-                        });
+                        config.EnableSemantic = page.querySelector('#EnableSemantic').checked;
+                        config.OllamaUrl = page.querySelector('#OllamaUrl').value.trim() || 'http://localhost:11434';
+                        config.OllamaModel = page.querySelector('#OllamaModel').value.trim() || 'bge-m3';
+                        var mx = parseInt(page.querySelector('#SemanticMaxResults').value, 10);
+                        config.SemanticMaxResults = isNaN(mx) ? 20 : Math.min(200, Math.max(1, mx));
+                        return ApiClient.updatePluginConfiguration(pluginId, config);
+                    }).then(function (result) {
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                        return result;
                     });
+                }
+
+                page.querySelector('#HashtagSearchConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    saveConfig().then(function () { semStatus(false); });
                     return false;
                 });
             })();
