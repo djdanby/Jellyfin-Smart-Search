@@ -17,4 +17,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// "Begriff = Synonym, Synonym". Alle Wörter einer Zeile gelten als gleich.
     /// </summary>
     public string CustomTerms { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether suggestions are shown while typing #Begriffe.
+    /// </summary>
+    public bool EnableSuggestions { get; set; } = true;
 }

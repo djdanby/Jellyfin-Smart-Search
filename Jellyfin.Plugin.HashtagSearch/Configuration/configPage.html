@@ -6,35 +6,56 @@
 </head>
 <body>
     <div id="HashtagSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
+        <style>
+            #HashtagSearchConfigPage table.hs { border-collapse: collapse; margin-top: .8em; }
+            #HashtagSearchConfigPage table.hs th, #HashtagSearchConfigPage table.hs td { text-align: left; padding: .25em 1.5em .25em 0; vertical-align: top; }
+            #HashtagSearchConfigPage table.hs th { opacity: .7; font-weight: normal; }
+            #HashtagSearchConfigPage code { background: rgba(255,255,255,.08); padding: 0 .3em; border-radius: 3px; }
+            #HashtagSearchConfigPage details { margin-top: 1.5em; }
+            #HashtagSearchConfigPage summary { cursor: pointer; font-weight: bold; }
+            #HashtagSearchConfigPage a.hs-tag { color: #00a4dc; cursor: pointer; text-decoration: none; }
+            #HashtagSearchConfigPage a.hs-tag:hover { text-decoration: underline; }
+        </style>
         <div data-role="content">
             <div class="content-primary">
                 <h2 class="sectionTitle">Hashtag Search</h2>
-                <p>
-                    <b>#Begriff</b> sucht in <b>Filmen</b>, <b>##Begriff</b> in <b>Serien</b>.
-                    Gesucht wird in Genres und Tags. Mehrere Begriffe werden UND-verknüpft
-                    (<code>#Action #Komödie</code>). Groß-/Kleinschreibung und Umlaute sind egal,
-                    der Wortanfang reicht (<code>#komö</code>).
-                </p>
 
-                <form id="HashtagSearchConfigForm">
-                    <div class="checkboxContainer checkboxContainer-withDescription">
+                <table class="hs">
+                    <tr><td><code>#Action</code></td><td>Filme mit Genre oder Tag „Action“</td></tr>
+                    <tr><td><code>##Action</code></td><td>Serien mit Genre oder Tag „Action“</td></tr>
+                    <tr><td><code>#Action #Komödie</code></td><td>beides (UND)</td></tr>
+                    <tr><td><code>#Action|#Thriller</code></td><td>eins davon (ODER)</td></tr>
+                    <tr><td><code>#Action -#Horror</code></td><td>ohne Horror</td></tr>
+                    <tr><td><code>#Action 1990-1999</code></td><td>nur aus diesen Jahren, auch <code>#Action 1995</code> oder <code>#90er</code></td></tr>
+                    <tr><td><code>#komö</code></td><td>Wortanfang reicht; Groß-/Kleinschreibung und Umlaute sind egal</td></tr>
+                </table>
+
+                <form id="HashtagSearchConfigForm" style="margin-top:1.5em;">
+                    <div class="checkboxContainer">
                         <label class="emby-checkbox-label">
                             <input id="UseBuiltInTerms" name="UseBuiltInTerms" type="checkbox" is="emby-checkbox" />
                             <span>Eingebaute Begriffe verwenden (TMDB/IMDb-Genres, deutsch + englisch)</span>
                         </label>
                     </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableSuggestions" name="EnableSuggestions" type="checkbox" is="emby-checkbox" />
+                            <span>Vorschläge beim Tippen anzeigen</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Nach <code>#</code> erscheint unter der Suchleiste eine Liste passender Begriffe. Änderung wirkt nach Neuladen der Seite (F5).</div>
+                    </div>
 
                     <div class="inputContainer">
                         <label class="textareaLabel" for="CustomTerms">Eigene Begriffe</label>
-                        <textarea is="emby-textarea" id="CustomTerms" name="CustomTerms" rows="12"
+                        <textarea is="emby-textarea" id="CustomTerms" name="CustomTerms" rows="10"
                             style="font-family:monospace;width:100%;"
                             placeholder="Zombie = Zombies, Untote&#10;Weihnachten = Xmas, Christmas, Weihnachtsfilm&#10;Ballern = Action, Shooter"></textarea>
                         <div class="fieldDescription">
-                            Eine Zeile pro Begriff. Alles in einer Zeile gilt als gleichwertig:<br />
-                            <code>Zombie = Zombies, Untote</code> → <code>#Zombie</code>, <code>#Untote</code> und <code>##Zombies</code>
-                            finden alles, was eins dieser Wörter als Genre oder Tag hat.<br />
-                            Du kannst auch eigene Wörter auf vorhandene Genres legen: <code>Ballern = Action</code>.<br />
-                            Ein einzelnes Wort pro Zeile ist auch erlaubt. Zeilen mit <code>//</code> am Anfang werden ignoriert.
+                            Eine Zeile pro Begriff. Alles in einer Zeile gilt als gleichwertig:
+                            <code>Zombie = Zombies, Untote</code> → <code>#Untote</code> und <code>##Zombie</code>
+                            finden alles, was eins dieser Wörter als Genre oder Tag hat.
+                            Auch eigene Wörter für vorhandene Genres gehen: <code>Ballern = Action</code>.
+                            Zeilen mit <code>//</code> am Anfang werden ignoriert.
                         </div>
                     </div>
 
@@ -45,48 +66,69 @@
                     </div>
                 </form>
 
-                <details style="margin-top:2em;">
-                    <summary style="cursor:pointer;"><b>Eingebaute Begriffe anzeigen</b></summary>
-                    <table style="margin-top:1em;border-collapse:collapse;">
-                        <thead>
-                            <tr><th style="text-align:left;padding-right:2em;">Begriff</th><th style="text-align:left;">gleichwertig</th></tr>
-                        </thead>
+                <details>
+                    <summary>Spezialfilter</summary>
+                    <table class="hs">
+                        <tr><th>Filter</th><th>findet</th></tr>
+                        <tr><td><code>#FSK0</code> <code>#FSK6</code> <code>#FSK12</code> <code>#FSK16</code> <code>#FSK18</code></td><td>deutsche Altersfreigabe (auch <code>#ab12</code>)</td></tr>
+                        <tr><td><code>#4K</code></td><td>Auflösung ab 4K (auch <code>#UHD</code>, <code>#2160p</code>)</td></tr>
+                        <tr><td><code>#FullHD</code></td><td>1080p</td></tr>
+                        <tr><td><code>#HD</code></td><td>720p und 1080p</td></tr>
+                        <tr><td><code>#SD</code></td><td>unter 720p</td></tr>
+                        <tr><td><code>#Ungesehen</code> / <code>#Gesehen</code></td><td>nach deinem Gesehen-Status</td></tr>
+                        <tr><td><code>#Favorit</code></td><td>deine Favoriten</td></tr>
+                        <tr><td><code>#Neu</code></td><td>in den letzten 30 Tagen hinzugekommen</td></tr>
+                        <tr><td><code>#90er</code> <code>#2010er</code></td><td>Jahrzehnt</td></tr>
+                    </table>
+                    <p>Alles lässt sich kombinieren: <code>#Action #Ungesehen #FSK16 -#Horror</code>. Auflösung gilt nur für Filme.</p>
+                </details>
+
+                <details>
+                    <summary>Eingebaute Begriffe</summary>
+                    <table class="hs">
+                        <thead><tr><th>Begriff</th><th>gleichwertig</th></tr></thead>
                         <tbody>
-                            <tr><td>#Action</td><td></td></tr>
-                            <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
-                            <tr><td>#Animation</td><td>#Animiert #Zeichentrick #Trickfilm #Anime</td></tr>
-                            <tr><td>#Komödie</td><td>#Komodie #Comedy #Lustig</td></tr>
-                            <tr><td>#Krimi</td><td>#Crime #Verbrechen</td></tr>
-                            <tr><td>#Dokumentarfilm</td><td>#Documentary #Doku #Dokumentation #Dokumentarisch</td></tr>
-                            <tr><td>#Drama</td><td></td></tr>
-                            <tr><td>#Familie</td><td>#Family #Familienfilm</td></tr>
-                            <tr><td>#Fantasy</td><td>#Fantasie</td></tr>
-                            <tr><td>#Historie</td><td>#History #Geschichte #Historisch #Historienfilm</td></tr>
-                            <tr><td>#Horror</td><td>#Grusel</td></tr>
-                            <tr><td>#Musik</td><td>#Music</td></tr>
-                            <tr><td>#Musical</td><td></td></tr>
-                            <tr><td>#Mystery</td><td></td></tr>
-                            <tr><td>#Liebesfilm</td><td>#Romance #Romantik #Romantisch #Liebe</td></tr>
-                            <tr><td>#Science Fiction</td><td>#Sci-Fi #SciFi #SF #Science-Fiction</td></tr>
-                            <tr><td>#TV-Film</td><td>#TV Movie #Fernsehfilm</td></tr>
-                            <tr><td>#Thriller</td><td></td></tr>
-                            <tr><td>#Kriegsfilm</td><td>#War #Krieg</td></tr>
-                            <tr><td>#Western</td><td></td></tr>
-                            <tr><td>#Kids</td><td>#Kinder #Kinderfilm</td></tr>
-                            <tr><td>#News</td><td>#Nachrichten</td></tr>
-                            <tr><td>#Reality</td><td>#Reality-TV</td></tr>
-                            <tr><td>#Soap</td><td>#Seifenoper</td></tr>
-                            <tr><td>#Talk</td><td>#Talkshow</td></tr>
-                            <tr><td>#Politik</td><td>#Politics</td></tr>
-                            <tr><td>#Biografie</td><td>#Biographie #Biography #Biopic</td></tr>
-                            <tr><td>#Sport</td><td></td></tr>
-                            <tr><td>#Film-Noir</td><td>#Noir</td></tr>
-                            <tr><td>#Kurzfilm</td><td>#Short</td></tr>
-                            <tr><td>#Game-Show</td><td>#Spielshow #Quizshow</td></tr>
-                            <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
+                                <tr><td>#Action</td><td></td></tr>
+                                <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
+                                <tr><td>#Animation</td><td>#Animiert #Zeichentrick #Trickfilm #Anime</td></tr>
+                                <tr><td>#Komödie</td><td>#Komodie #Comedy #Lustig</td></tr>
+                                <tr><td>#Krimi</td><td>#Crime #Verbrechen</td></tr>
+                                <tr><td>#Dokumentarfilm</td><td>#Documentary #Doku #Dokumentation #Dokumentarisch</td></tr>
+                                <tr><td>#Drama</td><td></td></tr>
+                                <tr><td>#Familie</td><td>#Family #Familienfilm</td></tr>
+                                <tr><td>#Fantasy</td><td>#Fantasie</td></tr>
+                                <tr><td>#Historie</td><td>#History #Geschichte #Historisch #Historienfilm</td></tr>
+                                <tr><td>#Horror</td><td>#Grusel</td></tr>
+                                <tr><td>#Musik</td><td>#Music</td></tr>
+                                <tr><td>#Musical</td><td></td></tr>
+                                <tr><td>#Mystery</td><td></td></tr>
+                                <tr><td>#Liebesfilm</td><td>#Romance #Romantik #Romantisch #Liebe</td></tr>
+                                <tr><td>#Science Fiction</td><td>#Sci-Fi #SciFi #SF #Science-Fiction</td></tr>
+                                <tr><td>#TV-Film</td><td>#TV Movie #Fernsehfilm</td></tr>
+                                <tr><td>#Thriller</td><td></td></tr>
+                                <tr><td>#Kriegsfilm</td><td>#War #Krieg</td></tr>
+                                <tr><td>#Western</td><td></td></tr>
+                                <tr><td>#Kids</td><td>#Kinder #Kinderfilm</td></tr>
+                                <tr><td>#News</td><td>#Nachrichten</td></tr>
+                                <tr><td>#Reality</td><td>#Reality-TV</td></tr>
+                                <tr><td>#Soap</td><td>#Seifenoper</td></tr>
+                                <tr><td>#Talk</td><td>#Talkshow</td></tr>
+                                <tr><td>#Politik</td><td>#Politics</td></tr>
+                                <tr><td>#Biografie</td><td>#Biographie #Biography #Biopic</td></tr>
+                                <tr><td>#Sport</td><td></td></tr>
+                                <tr><td>#Film-Noir</td><td>#Noir</td></tr>
+                                <tr><td>#Kurzfilm</td><td>#Short</td></tr>
+                                <tr><td>#Game-Show</td><td>#Spielshow #Quizshow</td></tr>
+                                <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
                         </tbody>
                     </table>
                     <p>Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
+                </details>
+
+                <details id="HashtagSearchOverview">
+                    <summary>Tag-Übersicht deiner Bibliothek</summary>
+                    <p class="fieldDescription">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
+                    <div id="HashtagSearchOverviewBody">Wird geladen …</div>
                 </details>
             </div>
         </div>
@@ -95,11 +137,80 @@
             (function () {
                 var pluginId = 'fdd55f58-da0e-45a4-84ea-27ca5e8d5edb';
                 var page = document.querySelector('#HashtagSearchConfigPage');
+                var overviewLoaded = false;
+
+                function esc(s) {
+                    return String(s).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+
+                function fetchItems(type) {
+                    var userId = ApiClient.getCurrentUserId();
+                    return ApiClient.getItems(userId, {
+                        IncludeItemTypes: type,
+                        Recursive: true,
+                        Fields: 'Genres,Tags',
+                        EnableImages: false,
+                        EnableUserData: false
+                    }).then(function (r) { return (r && r.Items) || []; });
+                }
+
+                function count(items, map, col) {
+                    items.forEach(function (item) {
+                        var seen = {};
+                        [].concat(item.Genres || [], item.Tags || []).forEach(function (t) {
+                            var k = String(t).toLowerCase();
+                            if (seen[k]) { return; }
+                            seen[k] = true;
+                            if (!map[k]) { map[k] = { name: t, movies: 0, series: 0, isGenre: false }; }
+                            map[k][col]++;
+                            if ((item.Genres || []).indexOf(t) >= 0) { map[k].isGenre = true; }
+                        });
+                    });
+                }
+
+                function loadOverview() {
+                    if (overviewLoaded) { return; }
+                    overviewLoaded = true;
+                    var body = page.querySelector('#HashtagSearchOverviewBody');
+                    Promise.all([fetchItems('Movie'), fetchItems('Series')]).then(function (res) {
+                        var map = {};
+                        count(res[0], map, 'movies');
+                        count(res[1], map, 'series');
+                        var rows = Object.keys(map).map(function (k) { return map[k]; });
+                        rows.sort(function (a, b) { return (b.movies + b.series) - (a.movies + a.series) || a.name.localeCompare(b.name, 'de'); });
+                        if (!rows.length) { body.textContent = 'Keine Genres oder Tags gefunden.'; return; }
+                        var html = '<table class="hs"><tr><th>Genre / Tag</th><th>Art</th><th>Filme</th><th>Serien</th></tr>';
+                        rows.forEach(function (r) {
+                            html += '<tr><td>' + esc(r.name) + '</td><td>' + (r.isGenre ? 'Genre' : 'Tag') + '</td>' +
+                                '<td>' + (r.movies ? '<a class="hs-tag" data-q="#' + esc(r.name) + '">#' + r.movies + '</a>' : '–') + '</td>' +
+                                '<td>' + (r.series ? '<a class="hs-tag" data-q="##' + esc(r.name) + '">##' + r.series + '</a>' : '–') + '</td></tr>';
+                        });
+                        html += '</table>';
+                        body.innerHTML = html;
+                    }, function () {
+                        body.textContent = 'Konnte die Bibliothek nicht laden.';
+                        overviewLoaded = false;
+                    });
+                }
+
+                page.querySelector('#HashtagSearchOverview').addEventListener('toggle', function (e) {
+                    if (e.target.open) { loadOverview(); }
+                });
+
+                page.querySelector('#HashtagSearchOverviewBody').addEventListener('click', function (e) {
+                    var a = e.target.closest('a.hs-tag');
+                    if (!a) { return; }
+                    e.preventDefault();
+                    window.location.hash = '#/search?query=' + encodeURIComponent(a.getAttribute('data-q'));
+                });
 
                 page.addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         page.querySelector('#UseBuiltInTerms').checked = config.UseBuiltInTerms !== false;
+                        page.querySelector('#EnableSuggestions').checked = config.EnableSuggestions !== false;
                         page.querySelector('#CustomTerms').value = config.CustomTerms || '';
                         Dashboard.hideLoadingMsg();
                     });
@@ -110,6 +221,7 @@
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         config.UseBuiltInTerms = page.querySelector('#UseBuiltInTerms').checked;
+                        config.EnableSuggestions = page.querySelector('#EnableSuggestions').checked;
                         config.CustomTerms = page.querySelector('#CustomTerms').value;
                         ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);

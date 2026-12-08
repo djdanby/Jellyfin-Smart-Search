@@ -17,10 +17,9 @@ namespace Jellyfin.Plugin.HashtagSearch;
 
 /// <summary>
 /// Such-Provider für Jellyfin 12.4+.
-/// Greift nur, wenn der Suchbegriff mit '#' beginnt. Dann werden Genres UND Tags durchsucht:
-/// "#Action" findet Filme, "##Action" findet Serien.
-/// Mehrere Begriffe werden UND-verknüpft: "#Krieg #Drama" liefert nur Titel, die beides haben.
-/// Deutsch und Englisch gehen beide (#comedy = #Komödie), Groß-/Kleinschreibung und Umlaute sind egal.
+/// Greift nur, wenn der Suchbegriff mit '#' (Filme) oder '##' (Serien) beginnt.
+/// "#Action #Komödie" = beides, "#Action|#Thriller" = eins davon, "-#Horror" = ohne,
+/// dazu Spezialfilter (#FSK12, #4K, #Ungesehen, #Favorit, #Neu) und Jahre (#Action 1990-1999, #90er).
 /// Ohne '#' bleibt alles bei der normalen Jellyfin-Suche.
 /// </summary>
 public class HashtagSearchProvider : IExternalSearchProvider
@@ -32,44 +31,6 @@ public class HashtagSearchProvider : IExternalSearchProvider
     /// Grundlage: offizielle TMDB-Genres (Filme + Serien, deutsch + englisch) plus gängige IMDb-Genres
     /// und übliche Kurzformen.
     /// </summary>
-    internal static readonly string[][] AliasGroups =
-    [
-        ["Action"],
-        ["Abenteuer", "Adventure"],
-        ["Animation", "Animiert", "Zeichentrick", "Trickfilm", "Anime"],
-        ["Komödie", "Komodie", "Comedy", "Lustig"],
-        ["Krimi", "Crime", "Verbrechen"],
-        ["Dokumentarfilm", "Documentary", "Doku", "Dokumentation", "Dokumentarisch"],
-        ["Drama"],
-        ["Familie", "Family", "Familienfilm"],
-        ["Fantasy", "Fantasie"],
-        ["Historie", "History", "Geschichte", "Historisch", "Historienfilm"],
-        ["Horror", "Grusel"],
-        ["Musik", "Music"],
-        ["Musical"],
-        ["Mystery"],
-        ["Liebesfilm", "Romance", "Romantik", "Romantisch", "Liebe"],
-        ["Science Fiction", "Sci-Fi", "SciFi", "SF", "Science-Fiction"],
-        ["TV-Film", "TV Movie", "Fernsehfilm"],
-        ["Thriller"],
-        ["Kriegsfilm", "War", "Krieg"],
-        ["Western"],
-        ["Kids", "Kinder", "Kinderfilm"],
-        ["News", "Nachrichten"],
-        ["Reality", "Reality-TV"],
-        ["Soap", "Seifenoper"],
-        ["Talk", "Talkshow"],
-        ["Politik", "Politics"],
-        ["Biografie", "Biographie", "Biography", "Biopic"],
-        ["Sport"],
-        ["Film-Noir", "Noir"],
-        ["Kurzfilm", "Short"],
-        ["Game-Show", "Spielshow", "Quizshow"],
-        ["Superheld", "Superhelden", "Superhero"],
-    ];
-
-    private static readonly char[] PartSeparators = ['&', '/', ',', '+', ';', '|'];
-
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly ILogger<HashtagSearchProvider> _logger;
@@ -101,7 +62,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
 
     /// <inheritdoc />
     public bool CanSearch(SearchProviderQuery query)
-        => ParseTags(query.SearchTerm).Count > 0;
+        => HashtagQuery.Parse(query.SearchTerm) is not null;
 
     /// <inheritdoc />
     Task<IReadOnlyList<SearchResult>> ISearchProvider.SearchAsync(SearchProviderQuery query, CancellationToken cancellationToken)
@@ -119,162 +80,6 @@ public class HashtagSearchProvider : IExternalSearchProvider
         }
     }
 
-    /// <summary>
-    /// Zerlegt "#Krieg #Science Fiction" in ["Krieg", "Science Fiction"].
-    /// Liefert eine leere Liste, wenn der Begriff nicht mit '#' beginnt.
-    /// </summary>
-    /// <param name="searchTerm">Der Suchbegriff.</param>
-    /// <returns>Die Begriffe.</returns>
-    internal static IReadOnlyList<string> ParseTags(string? searchTerm)
-    {
-        var term = searchTerm?.Trim();
-        if (string.IsNullOrEmpty(term) || term[0] != '#')
-        {
-            return [];
-        }
-
-        return term
-            .Split('#', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Vereinheitlicht einen Begriff: klein, Umlaute ausgeschrieben, nur Buchstaben und Ziffern.
-    /// "Sci-Fi" → "scifi", "Komödie" → "komoedie".
-    /// </summary>
-    /// <param name="value">Der Begriff.</param>
-    /// <returns>Der vereinheitlichte Begriff.</returns>
-    internal static string Normalize(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return string.Empty;
-        }
-
-        var sb = new StringBuilder(value.Length + 4);
-        foreach (var c in value.ToLowerInvariant())
-        {
-            switch (c)
-            {
-                case 'ä': sb.Append("ae"); break;
-                case 'ö': sb.Append("oe"); break;
-                case 'ü': sb.Append("ue"); break;
-                case 'ß': sb.Append("ss"); break;
-                default:
-                    if (char.IsLetterOrDigit(c))
-                    {
-                        sb.Append(c);
-                    }
-
-                    break;
-            }
-        }
-
-        return sb.ToString();
-    }
-
-    /// <summary>
-    /// Ist die Suche eine Serien-Suche ("##Action") statt Film-Suche ("#Action")?
-    /// </summary>
-    /// <param name="searchTerm">Der Suchbegriff.</param>
-    /// <returns>True bei "##".</returns>
-    internal static bool IsSeriesSearch(string? searchTerm)
-        => searchTerm?.TrimStart().StartsWith("##", StringComparison.Ordinal) == true;
-
-    /// <summary>
-    /// Liest eigene Begriffe aus den Einstellungen: eine Gruppe pro Zeile, "Begriff = Synonym, Synonym".
-    /// Erlaubte Trenner: "=", ",", ";", "|". Zeilen mit "//" am Anfang sind Kommentare.
-    /// </summary>
-    /// <param name="text">Der Text aus den Einstellungen.</param>
-    /// <returns>Die Gruppen.</returns>
-    internal static List<string[]> ParseCustomTerms(string? text)
-    {
-        var result = new List<string[]>();
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return result;
-        }
-
-        foreach (var rawLine in text.Split('\n'))
-        {
-            var line = rawLine.Trim();
-            if (line.Length == 0 || line.StartsWith("//", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            var words = line
-                .Split(['=', ',', ';', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(w => w.TrimStart('#').Trim())
-                .Where(w => w.Length > 0)
-                .ToArray();
-            if (words.Length > 0)
-            {
-                result.Add(words);
-            }
-        }
-
-        return result;
-    }
-
-    private static Dictionary<string, HashSet<string>> BuildAliasLookup(IEnumerable<string[]> groups)
-    {
-        var lookup = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var group in groups)
-        {
-            var set = group.Select(Normalize).Where(s => s.Length > 0).ToHashSet(StringComparer.Ordinal);
-            foreach (var key in set)
-            {
-                if (lookup.TryGetValue(key, out var existing))
-                {
-                    existing.UnionWith(set);
-                }
-                else
-                {
-                    lookup[key] = new HashSet<string>(set, StringComparer.Ordinal);
-                }
-            }
-        }
-
-        return lookup;
-    }
-
-    /// <summary>
-    /// Alle Schreibweisen, die für einen Suchbegriff als Treffer zählen.
-    /// </summary>
-    private static HashSet<string> Expand(string term, Dictionary<string, HashSet<string>> aliasLookup)
-    {
-        var norm = Normalize(term);
-        var result = new HashSet<string>(StringComparer.Ordinal) { norm };
-        if (aliasLookup.TryGetValue(norm, out var aliases))
-        {
-            result.UnionWith(aliases);
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// Ein Genre/Tag als Vergleichswerte: der ganze Name und seine Teile.
-    /// "Sci-Fi &amp; Fantasy" → "scififantasy", "scifi", "fantasy".
-    /// </summary>
-    private static IEnumerable<string> ValueKeys(string value)
-    {
-        yield return Normalize(value);
-
-        var spaced = value.Replace(" und ", "&", StringComparison.OrdinalIgnoreCase)
-            .Replace(" and ", "&", StringComparison.OrdinalIgnoreCase);
-        var parts = spaced.Split(PartSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (parts.Length > 1)
-        {
-            foreach (var part in parts)
-            {
-                yield return Normalize(part);
-            }
-        }
-    }
-
     private static IEnumerable<string> ItemValues(BaseItem item)
     {
         var genres = item.Genres ?? [];
@@ -282,15 +87,56 @@ public class HashtagSearchProvider : IExternalSearchProvider
         return genres.Concat(tags).Where(v => !string.IsNullOrWhiteSpace(v));
     }
 
+    /// <summary>
+    /// Passt eine Altersfreigabe wie "DE-12", "FSK 12" oder "12" zu #FSK12?
+    /// Ausländische Freigaben (z. B. "US-PG-13") zählen nicht.
+    /// </summary>
+    private static bool MatchesFsk(string? rating, int age)
+    {
+        if (string.IsNullOrWhiteSpace(rating))
+        {
+            return false;
+        }
+
+        var norm = TermCatalog.Normalize(rating);
+        var digits = new string(norm.Where(char.IsDigit).ToArray());
+        var letters = new string(norm.Where(char.IsLetter).ToArray());
+        if (digits.Length == 0 || !int.TryParse(digits, out var value) || value != age)
+        {
+            return false;
+        }
+
+        return letters.Length == 0 || letters is "de" or "fsk" or "defsk" or "fskde" or "ab" or "usk";
+    }
+
+    private static bool MatchesResolution(BaseItem item, TermKind kind)
+    {
+        var w = item.Width;
+        var h = item.Height;
+        if (w <= 0 && h <= 0)
+        {
+            return false;
+        }
+
+        return kind switch
+        {
+            TermKind.Uhd => w >= 3200 || h >= 2000,
+            TermKind.FullHd => (w >= 1800 && w < 3200) || (h >= 1000 && h < 2000),
+            TermKind.Hd => (w >= 1200 && w < 3200) || (h >= 700 && h < 2000),
+            TermKind.Sd => w is > 0 and < 1200 && h < 700,
+            _ => false,
+        };
+    }
+
     private IReadOnlyList<SearchResult> Search(SearchProviderQuery query, CancellationToken cancellationToken)
     {
-        var terms = ParseTags(query.SearchTerm);
-        if (terms.Count == 0)
+        var parsed = HashtagQuery.Parse(query.SearchTerm);
+        if (parsed is null)
         {
             return [];
         }
 
-        var kind = IsSeriesSearch(query.SearchTerm) ? BaseItemKind.Series : BaseItemKind.Movie;
+        var kind = parsed.Series ? BaseItemKind.Series : BaseItemKind.Movie;
 
         // Jellyfin fragt die Suche pro Bereich (Filme, Serien, ...) einzeln ab.
         // "#" liefert nur Filme, "##" nur Serien – alle anderen Bereiche bleiben leer.
@@ -308,61 +154,128 @@ public class HashtagSearchProvider : IExternalSearchProvider
             ? _userManager.GetUserById(query.UserId.Value)
             : null;
 
-        var config = Plugin.Instance?.Configuration;
-        var groups = new List<string[]>();
-        if (config?.UseBuiltInTerms ?? true)
-        {
-            groups.AddRange(AliasGroups);
-        }
-
-        groups.AddRange(ParseCustomTerms(config?.CustomTerms));
-        var aliasLookup = BuildAliasLookup(groups);
+        var aliasLookup = TermCatalog.BuildAliasLookup(TermCatalog.ActiveGroups());
 
         var items = _libraryManager.GetItemList(BuildQuery(query, user, kind));
+        var keysById = new Dictionary<Guid, HashSet<string>>();
+        foreach (var item in items)
+        {
+            keysById[item.Id] = ItemValues(item)
+                .SelectMany(TermCatalog.ValueKeys)
+                .Where(k => k.Length > 0)
+                .ToHashSet(StringComparer.Ordinal);
+        }
 
-        // Pro Item einmal alle Vergleichswerte aus Genres + Tags vorberechnen.
-        var candidates = items
-            .Select(item => (Item: item, Keys: ItemValues(item).SelectMany(ValueKeys).Where(k => k.Length > 0).ToHashSet(StringComparer.Ordinal)))
-            .Where(c => c.Keys.Count > 0)
-            .ToList();
+        // Gesehen/Favorit kommen aus den Benutzerdaten: einmal pro Suche nachschlagen, wenn gebraucht.
+        HashSet<Guid>? played = null;
+        HashSet<Guid>? favorites = null;
+        HashSet<Guid> Played() => played ??= LookupIds(query, user, kind, isPlayed: true);
+        HashSet<Guid> Favorites() => favorites ??= LookupIds(query, user, kind, isFavorite: true);
 
-        foreach (var term in terms)
+        var newSince = DateTime.UtcNow.AddDays(-30);
+
+        HashSet<Guid> MatchTerm(Term term)
+        {
+            switch (term.Kind)
+            {
+                case TermKind.Tag:
+                {
+                    var wanted = TermCatalog.Expand(term.Text, aliasLookup);
+                    var exact = items.Where(i => keysById[i.Id].Overlaps(wanted)).Select(i => i.Id).ToHashSet();
+                    if (exact.Count > 0)
+                    {
+                        return exact;
+                    }
+
+                    // Nichts exakt gefunden? Dann Wortanfang zulassen: "#komö" → "Komödie".
+                    var prefix = TermCatalog.Normalize(term.Text);
+                    return prefix.Length < 3
+                        ? []
+                        : items.Where(i => keysById[i.Id].Any(k => k.StartsWith(prefix, StringComparison.Ordinal))).Select(i => i.Id).ToHashSet();
+                }
+
+                case TermKind.Fsk:
+                    return items.Where(i => MatchesFsk(i.OfficialRating, term.Number)).Select(i => i.Id).ToHashSet();
+                case TermKind.Uhd:
+                case TermKind.FullHd:
+                case TermKind.Hd:
+                case TermKind.Sd:
+                    return items.Where(i => MatchesResolution(i, term.Kind)).Select(i => i.Id).ToHashSet();
+                case TermKind.Played:
+                    return Played();
+                case TermKind.Unplayed:
+                    return items.Where(i => !Played().Contains(i.Id)).Select(i => i.Id).ToHashSet();
+                case TermKind.Favorite:
+                    return Favorites();
+                case TermKind.New:
+                    return items.Where(i => i.DateCreated >= newSince).Select(i => i.Id).ToHashSet();
+                case TermKind.Years:
+                    return items
+                        .Where(i => i.ProductionYear is { } y && y >= term.FromYear && y <= term.ToYear)
+                        .Select(i => i.Id)
+                        .ToHashSet();
+                default:
+                    return [];
+            }
+        }
+
+        HashSet<Guid>? included = null;
+        var excluded = new HashSet<Guid>();
+        foreach (var group in parsed.Groups)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var wanted = Expand(term, aliasLookup);
-            var exact = candidates.Where(c => c.Keys.Overlaps(wanted)).ToList();
-
-            // Nichts exakt gefunden? Dann Wortanfang zulassen: "#komö" → "Komödie", "#superh" → "Superhelden".
-            if (exact.Count == 0)
+            var groupIds = new HashSet<Guid>();
+            foreach (var term in group.Alternatives)
             {
-                var prefix = Normalize(term);
-                if (prefix.Length >= 3)
-                {
-                    exact = candidates.Where(c => c.Keys.Any(k => k.StartsWith(prefix, StringComparison.Ordinal))).ToList();
-                }
+                groupIds.UnionWith(MatchTerm(term));
             }
 
-            candidates = exact;
-            if (candidates.Count == 0)
+            if (group.Negate)
             {
-                break;
+                excluded.UnionWith(groupIds);
+            }
+            else if (included is null)
+            {
+                included = groupIds;
+            }
+            else
+            {
+                included.IntersectWith(groupIds);
             }
         }
+
+        // Nur Ausschlüsse ("-#Horror")? Dann alles außer diesen.
+        var results = items
+            .Where(i => (included is null || included.Contains(i.Id)) && !excluded.Contains(i.Id))
+            .ToList();
 
         var limit = query.Limit ?? DefaultLimit;
 
         _logger.LogDebug(
-            "Hashtag-Suche ({Kind}) nach [{Terms}]: {Count} Treffer",
+            "Hashtag-Suche ({Kind}) \"{Query}\": {Count} Treffer",
             kind,
-            string.Join(", ", terms),
-            candidates.Count);
+            query.SearchTerm,
+            results.Count);
 
         // Absteigende Scores, damit Jellyfin die alphabetische Reihenfolge beibehält.
-        return candidates
+        return results
             .Take(limit)
-            .Select((c, index) => new SearchResult(c.Item.Id, 100f - (index * 0.001f)))
+            .Select((item, index) => new SearchResult(item.Id, 100f - (index * 0.001f)))
             .ToList();
+    }
+
+    private HashSet<Guid> LookupIds(SearchProviderQuery query, User? user, BaseItemKind kind, bool? isPlayed = null, bool? isFavorite = null)
+    {
+        if (user is null)
+        {
+            return [];
+        }
+
+        var q = BuildQuery(query, user, kind);
+        q.IsPlayed = isPlayed;
+        q.IsFavorite = isFavorite;
+        return _libraryManager.GetItemIds(q).ToHashSet();
     }
 
     private static InternalItemsQuery BuildQuery(SearchProviderQuery query, User? user, BaseItemKind kind)

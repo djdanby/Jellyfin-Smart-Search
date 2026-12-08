@@ -1,0 +1,168 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using MediaBrowser.Controller;
+using MediaBrowser.Controller.Plugins;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Jellyfin.Plugin.HashtagSearch;
+
+/// <summary>
+/// Registriert die Vorschlags-Funktion bei Jellyfin.
+/// </summary>
+public class PluginServiceRegistrator : IPluginServiceRegistrator
+{
+    /// <inheritdoc />
+    public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
+    {
+        serviceCollection.AddTransient<IStartupFilter, HashtagSearchStartupFilter>();
+    }
+}
+
+/// <summary>
+/// Hängt die Middleware vorne in die Jellyfin-Pipeline.
+/// </summary>
+public class HashtagSearchStartupFilter : IStartupFilter
+{
+    /// <inheritdoc />
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next)
+        => app =>
+        {
+            app.UseMiddleware<HashtagSearchScriptMiddleware>();
+            next(app);
+        };
+}
+
+/// <summary>
+/// Fügt das Vorschlags-Script in die index.html von Jellyfin Web ein.
+/// </summary>
+public class HashtagSearchScriptMiddleware
+{
+    private const string Marker = "hashtagsearch-suggest-script";
+
+    private static readonly Lazy<string> ScriptSource = new(LoadScript);
+
+    private readonly RequestDelegate _next;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="HashtagSearchScriptMiddleware"/> class.
+    /// </summary>
+    /// <param name="next">Next middleware.</param>
+    public HashtagSearchScriptMiddleware(RequestDelegate next)
+    {
+        _next = next;
+    }
+
+    /// <summary>
+    /// Verarbeitet eine Anfrage.
+    /// </summary>
+    /// <param name="context">HTTP context.</param>
+    /// <returns>Task.</returns>
+    public async Task InvokeAsync(HttpContext context)
+    {
+        var enabled = Plugin.Instance?.Configuration.EnableSuggestions ?? true;
+        if (!enabled || !HttpMethods.IsGet(context.Request.Method) || !IsIndexPath(context.Request.Path.Value))
+        {
+            await _next(context).ConfigureAwait(false);
+            return;
+        }
+
+        // Unkomprimiert und ohne 304 anfordern, damit das HTML bearbeitet werden kann.
+        context.Request.Headers.Remove("Accept-Encoding");
+        context.Request.Headers.Remove("If-None-Match");
+        context.Request.Headers.Remove("If-Modified-Since");
+
+        var original = context.Response.Body;
+        await using var buffer = new MemoryStream();
+        context.Response.Body = buffer;
+        try
+        {
+            await _next(context).ConfigureAwait(false);
+        }
+        finally
+        {
+            context.Response.Body = original;
+        }
+
+        buffer.Position = 0;
+        var contentType = context.Response.ContentType ?? string.Empty;
+        var encoded = context.Response.Headers.ContainsKey("Content-Encoding");
+        if (context.Response.StatusCode == StatusCodes.Status200OK
+            && contentType.Contains("text/html", StringComparison.OrdinalIgnoreCase)
+            && !encoded)
+        {
+            string html;
+            using (var reader = new StreamReader(buffer, Encoding.UTF8, leaveOpen: true))
+            {
+                html = await reader.ReadToEndAsync().ConfigureAwait(false);
+            }
+
+            var headEnd = html.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
+            if (headEnd >= 0 && !html.Contains(Marker, StringComparison.Ordinal))
+            {
+                html = html.Insert(headEnd, BuildScriptTag());
+            }
+
+            var bytes = Encoding.UTF8.GetBytes(html);
+            context.Response.ContentLength = bytes.Length;
+            context.Response.Headers.Remove("ETag");
+            await original.WriteAsync(bytes).ConfigureAwait(false);
+            return;
+        }
+
+        buffer.Position = 0;
+        await buffer.CopyToAsync(original).ConfigureAwait(false);
+    }
+
+    private static bool IsIndexPath(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return false;
+        }
+
+        return path.EndsWith("/web/index.html", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith("/web/", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith("/web", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string BuildScriptTag()
+    {
+        var groups = TermCatalog.ActiveGroups();
+        var data = new
+        {
+            terms = groups.SelectMany(g => g).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            special = TermCatalog.SpecialFilterNames,
+        };
+
+        // Standard-JSON maskiert < > &, daher sicher im <script>.
+        var json = JsonSerializer.Serialize(data);
+        return "<script id=\"" + Marker + "\">window.__hashtagSearchData=" + json + ";\n" + ScriptSource.Value + "</script>";
+    }
+
+    private static string LoadScript()
+    {
+        var asm = Assembly.GetExecutingAssembly();
+        var name = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("suggest.js", StringComparison.OrdinalIgnoreCase));
+        if (name is null)
+        {
+            return string.Empty;
+        }
+
+        using var stream = asm.GetManifestResourceStream(name);
+        if (stream is null)
+        {
+            return string.Empty;
+        }
+
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd().Replace("</script", "<\\/script", StringComparison.OrdinalIgnoreCase);
+    }
+}
