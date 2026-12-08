@@ -9,12 +9,12 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
     "versions": [
       {
-        "version": "1.9.1.0",
-        "changelog": "Neu: Bedeutungssuche mit KI – ?Text sucht nach Bedeutung in Titeln, Genres, Tags und Inhaltsangaben (lokal mit Ollama, Adresse und Modell einstellbar, Modell wird automatisch geladen, Index nachts automatisch). Mehrsprachig: Sprache oben in den Einstellungen wählbar (10 Sprachen). Einstellungsseite neu geordnet.",
+        "version": "1.9.3.0",
+        "changelog": "KI-Suche (?Text) mit Ollama: Index wird automatisch aufgebaut, Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen. Mehrsprachig (10 Sprachen).",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.1.0.zip",
-        "checksum": "1f58000c37c48a9c8c5387889bccd830",
-        "timestamp": "2026-12-08T16:45:00Z"
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.3.0.zip",
+        "checksum": "0c2311c1e6df645cf99c9fa0da87bf45",
+        "timestamp": "2026-12-08T21:10:00Z"
       },
       {
         "version": "1.7.3.0",
