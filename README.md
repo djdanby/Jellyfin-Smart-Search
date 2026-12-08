@@ -4,7 +4,7 @@
 
 **Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
 
-Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.2.0**
+Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.3.0**
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
