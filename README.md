@@ -40,6 +40,11 @@ werden auch über ihre Teile gefunden (`#adventure`).
 
 Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung gilt nur für Filme.
 
+## Hilfe für alle Benutzer
+
+- **?-Button** neben dem Suchfeld: Schreibweise, Filter und alle Genres/Tags der Bibliothek (Filme und Serien getrennt) zum Anklicken.
+- **Liste beim Klick ins Suchfeld**: alle Genres/Tags und Filter zum Durchblättern, mit kurzer Erklärung oben.
+
 ## Vorschläge beim Tippen
 
 Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
@@ -60,6 +65,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Eingebaute Begriffe verwenden**: an/aus
 - **Vorschläge beim Tippen**: an/aus
 - **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
+- **Hilfe-Button (?)**: an/aus
 - **Tag-Übersicht**: alle Genres und Tags deiner Bibliothek mit Anzahl Filme/Serien, anklickbar
 - **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
   ```
@@ -126,7 +132,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Installieren
 
-1. Den Ordner `HashtagSearch_1.5.0.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Den Ordner `HashtagSearch_1.6.1.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`

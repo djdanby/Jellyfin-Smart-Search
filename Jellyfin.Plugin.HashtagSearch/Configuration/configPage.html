@@ -42,7 +42,15 @@
                             <input id="EnableSuggestions" name="EnableSuggestions" type="checkbox" is="emby-checkbox" />
                             <span>Vorschläge beim Tippen anzeigen</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Nach <code>#</code> erscheint unter der Suchleiste eine Liste passender Begriffe. </div>
+                        <div class="fieldDescription checkboxFieldDescription">Beim Klick ins Suchfeld erscheint eine Liste aller Genres/Tags; nach <code>#</code> erscheint unter der Suchleiste eine Liste passender Begriffe. </div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ShowHelpButton" name="ShowHelpButton" type="checkbox" is="emby-checkbox" />
+                            <span>Hilfe-Button (?) neben dem Suchfeld</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Zeigt allen Benutzern die Schreibweise, die Filter und alle Genres/Tags der Bibliothek zum Anklicken.</div>
                     </div>
 
                     <div class="checkboxContainer checkboxContainer-withDescription">
@@ -73,7 +81,7 @@
                         </div>
                     </div>
 
-                    <p class="fieldDescription">Änderungen an Vorschlägen und Raster wirken nach Neuladen der Seite (F5).</p>
+                    <p class="fieldDescription">Änderungen an Vorschlägen, Hilfe-Button und Raster wirken nach Neuladen der Seite (F5).</p>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Speichern</span>
@@ -227,6 +235,7 @@
                         page.querySelector('#UseBuiltInTerms').checked = config.UseBuiltInTerms !== false;
                         page.querySelector('#EnableSuggestions').checked = config.EnableSuggestions !== false;
                         page.querySelector('#EnableGrid').checked = config.EnableGrid !== false;
+                        page.querySelector('#ShowHelpButton').checked = config.ShowHelpButton !== false;
                         page.querySelector('#GridColumns').value = config.GridColumns || 10;
                         page.querySelector('#CustomTerms').value = config.CustomTerms || '';
                         Dashboard.hideLoadingMsg();
@@ -240,6 +249,7 @@
                         config.UseBuiltInTerms = page.querySelector('#UseBuiltInTerms').checked;
                         config.EnableSuggestions = page.querySelector('#EnableSuggestions').checked;
                         config.EnableGrid = page.querySelector('#EnableGrid').checked;
+                        config.ShowHelpButton = page.querySelector('#ShowHelpButton').checked;
                         var cols = parseInt(page.querySelector('#GridColumns').value, 10);
                         config.GridColumns = isNaN(cols) ? 10 : Math.min(20, Math.max(2, cols));
                         config.CustomTerms = page.querySelector('#CustomTerms').value;

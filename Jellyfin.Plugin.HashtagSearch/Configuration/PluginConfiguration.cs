@@ -32,4 +32,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets the number of covers per row in the grid.
     /// </summary>
     public int GridColumns { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the help button (?) is shown next to the search field.
+    /// </summary>
+    public bool ShowHelpButton { get; set; } = true;
 }
