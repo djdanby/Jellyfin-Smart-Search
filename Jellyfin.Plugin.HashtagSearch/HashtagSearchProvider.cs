@@ -24,8 +24,6 @@ namespace Jellyfin.Plugin.HashtagSearch;
 /// </summary>
 public class HashtagSearchProvider : IExternalSearchProvider
 {
-    private const int DefaultLimit = 100;
-
     /// <summary>
     /// Synonym-Gruppen: alle Begriffe einer Zeile gelten als gleich.
     /// Grundlage: offizielle TMDB-Genres (Filme + Serien, deutsch + englisch) plus gängige IMDb-Genres
@@ -250,7 +248,8 @@ public class HashtagSearchProvider : IExternalSearchProvider
             .Where(i => (included is null || included.Contains(i.Id)) && !excluded.Contains(i.Id))
             .ToList();
 
-        var limit = query.Limit ?? DefaultLimit;
+        // Kein eigenes Limit: alle Treffer liefern (außer Jellyfin fragt ausdrücklich weniger an).
+        var limit = query.Limit is > 0 ? query.Limit.Value : int.MaxValue;
 
         _logger.LogDebug(
             "Hashtag-Suche ({Kind}) \"{Query}\": {Count} Treffer",

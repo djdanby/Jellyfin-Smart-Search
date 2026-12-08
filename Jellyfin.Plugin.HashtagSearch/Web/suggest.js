@@ -1,4 +1,4 @@
-/* Hashtag Search – Vorschläge beim Tippen von #Begriffen in der Jellyfin-Suche. */
+/* Hashtag Search – Vorschläge beim Tippen von #Begriffen und Raster-Ansicht der Treffer in der Jellyfin-Suche. */
 (function () {
     'use strict';
     if (window.__hashtagSearchLoaded) { return; }
@@ -161,6 +161,8 @@
 
     document.addEventListener('input', function (e) {
         if (!isSearchInput(e.target)) { return; }
+        updateGrid();
+        if (data.suggest === false) { return; }
         activeInput = e.target;
         update(e.target);
     }, true);
@@ -182,6 +184,51 @@
         if (e.target === activeInput) { setTimeout(hide, 150); }
     }, true);
 
-    window.addEventListener('hashchange', hide);
+    window.addEventListener('hashchange', function () { hide(); updateGrid(); });
     window.addEventListener('resize', function () { if (activeInput && entries.length) { render(activeInput); } });
+
+    // ---------- Raster-Ansicht: Cover 10 nebeneinander, dann nach unten, ohne Begrenzung ----------
+
+    var GRID_CLASS = 'hashtagsearch-grid';
+
+    function injectGridCss() {
+        if (document.getElementById('hashtagsearch-grid-css')) { return; }
+        var cols = parseInt(data.columns, 10) || 10;
+        var css =
+            '#searchPage.' + GRID_CLASS + ' .searchResults .emby-scroller{overflow:visible!important;padding-left:3.3%;padding-right:3.3%;}' +
+            '#searchPage.' + GRID_CLASS + ' .searchResults .emby-scrollbuttons{display:none!important;}' +
+            '#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider{' +
+                'display:grid!important;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));' +
+                'column-gap:1em;row-gap:1.4em;transform:none!important;width:auto!important;white-space:normal!important;}' +
+            '#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider>.card{' +
+                'width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;display:block!important;}' +
+            '#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider>.card .cardBox{margin:0!important;}' +
+            '@media (max-width:1100px){#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider{grid-template-columns:repeat(' + Math.min(cols, 6) + ',minmax(0,1fr));}}' +
+            '@media (max-width:700px){#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider{grid-template-columns:repeat(' + Math.min(cols, 3) + ',minmax(0,1fr));}}';
+        var style = document.createElement('style');
+        style.id = 'hashtagsearch-grid-css';
+        style.textContent = css;
+        document.head.appendChild(style);
+    }
+
+    function currentQuery() {
+        var input = document.querySelector('#searchPage #searchTextInput, #searchPage input.searchfields-txtSearch');
+        if (input && input.value) { return input.value; }
+        var m = /[?&]query=([^&]*)/.exec(window.location.hash || '');
+        if (!m) { return ''; }
+        try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+    }
+
+    function updateGrid() {
+        if (data.grid === false) { return; }
+        var page = document.getElementById('searchPage');
+        if (!page) { return; }
+        var on = /^\s*-?#/.test(currentQuery());
+        if (on) { injectGridCss(); }
+        if (page.classList.contains(GRID_CLASS) !== on) { page.classList.toggle(GRID_CLASS, on); }
+    }
+
+    // Jellyfin baut die Seiten ohne Neuladen um – leicht und regelmäßig nachsehen.
+    setInterval(updateGrid, 400);
+    document.addEventListener('viewshow', updateGrid, true);
 })();

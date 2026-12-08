@@ -47,12 +47,19 @@ Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
 Pfeiltasten zum Auswählen, Enter oder Tab zum Übernehmen, Esc zum Schließen.
 In den Einstellungen abschaltbar.
 
+## Raster-Ansicht
+
+Bei #-Suchen stehen die Treffer nicht mehr in einer scrollenden Zeile, sondern als Raster:
+10 Cover nebeneinander, dann geht es nach unten weiter, alle Treffer ohne Begrenzung.
+Anzahl pro Zeile einstellbar; auf schmalen Bildschirmen automatisch weniger.
+
 ## Einstellungen
 
 Dashboard → Plugins → Hashtag Search:
 
 - **Eingebaute Begriffe verwenden**: an/aus
 - **Vorschläge beim Tippen**: an/aus
+- **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
 - **Tag-Übersicht**: alle Genres und Tags deiner Bibliothek mit Anzahl Filme/Serien, anklickbar
 - **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
   ```
@@ -119,7 +126,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Installieren
 
-1. Den Ordner `HashtagSearch_1.4.0.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Den Ordner `HashtagSearch_1.5.0.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
