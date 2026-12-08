@@ -8,7 +8,8 @@ Genre- und Tag-Suche direkt in der normalen Suchleiste:
 
 | Eingabe | Ergebnis |
 |---|---|
-| `#Action` | alle Filme/Serien mit dem Genre oder Tag „Action“ |
+| `#Action` | alle **Filme** mit dem Genre oder Tag „Action“ |
+| `##Action` | alle **Serien** mit dem Genre oder Tag „Action“ |
 | `#comedy` | gleich wie `#Komödie` (deutsch und englisch gehen beide) |
 | `#Krieg #Drama` | nur Titel mit **beidem** (UND) |
 | `#scifi` | findet „Science Fiction“ und „Sci-Fi & Fantasy“ |
@@ -20,10 +21,23 @@ Benutzerrechte und Bibliotheksfreigaben werden beachtet.
 Gesucht wird in **Genres und Tags**. Sammel-Genres wie „Action & Adventure“
 werden auch über ihre Teile gefunden (`#adventure`).
 
+## Einstellungen
+
+Dashboard → Plugins → Hashtag Search:
+
+- **Eingebaute Begriffe verwenden**: an/aus
+- **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
+  ```
+  Zombie = Zombies, Untote
+  Weihnachten = Xmas, Christmas, Weihnachtsfilm
+  Ballern = Action
+  ```
+  Dann finden `#Untote` (Filme) und `##Zombie` (Serien) alles mit einem dieser Wörter als Genre oder Tag.
+
 ## Eingebaute Begriffe (Synonyme)
 
 Grundlage sind die offiziellen TMDB-Genres für Filme und Serien (deutsch + englisch)
-plus gängige IMDb-Genres. Jede Zeile meint dasselbe:
+plus gängige IMDb-Genres. Jede Zeile meint dasselbe (jeweils mit `#` für Filme und `##` für Serien):
 
 | Begriff | gleichwertig |
 |---|---|
@@ -77,7 +91,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Installieren
 
-1. Den Ordner `HashtagSearch_1.2.0.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Den Ordner `HashtagSearch_1.3.0.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
