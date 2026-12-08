@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
+    "name": "Hashtag Search",
+    "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
+    "description": "Erweitert die normale Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren (#Action #Komödie), ODER (#Action|#Thriller), ausschließen (-#Horror), Jahre (#Action 1990-1999, #90er), Spezialfilter (#FSK12, #4K, #Ungesehen, #Favorit, #Neu), deutsche und englische Begriffe, eigene Tags für Schauspieler, Filmreihen und Titel, Vorschläge beim Tippen, Hilfe-Button und Raster-Ansicht der Treffer.",
+    "owner": "RostigerSpieler",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
+    "versions": [
+      {
+        "version": "1.7.3.0",
+        "changelog": "Erste veröffentlichte Version: #/## Suche in Genres und Tags, UND/ODER/Ausschluss, Jahre, Spezialfilter, eigene Tags (Schauspieler, Filmreihen, Titel) mit Datenbank-Vorschlägen, Vorschläge beim Tippen, Hilfe-Button, Raster-Ansicht, Einstellungen im Dashboard-Menü.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/djdanby/Tagsearch-Plugin/releases/download/v1.7.3.0/hashtagsearch_1.7.3.0.zip",
+        "checksum": "3cf5ad793cdd91029961bb8a87e3324d",
+        "timestamp": "2026-12-08T12:00:00Z"
+      }
+    ]
+  }
+]

@@ -1,8 +1,31 @@
-# Hashtag Search – Jellyfin-Plugin (ab 12.4)
+# Hashtag Search – Jellyfin-Plugin
 
-von RostigerSpieler
+<img src="logo.png" alt="Hashtag Search" width="200" align="right" />
 
-![Logo](logo.png)
+**Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
+
+Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.7.3.0**
+
+- `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
+- kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
+- Spezialfilter: FSK, 4K/HD/SD, gesehen/ungesehen, Favoriten, neu
+- deutsch und englisch (`#comedy` = `#Komödie`), Groß-/Kleinschreibung egal
+- **eigene Tags** für Schauspieler, Filmreihen und Titel (`#buddy` = Bud Spencer & Terence Hill)
+- Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
+- Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
+
+## Installation über das Plugin-Repository (empfohlen)
+
+1. Jellyfin → **Dashboard → Plugins → Repositories verwalten → +**
+2. Name: `RostigerSpieler Plugins`
+   URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
+3. Im **Katalog** „Hashtag Search“ installieren und Jellyfin neu starten.
+
+So zeigt Jellyfin Entwickler und Repository an und bietet neue Versionen automatisch als Update an.
+
+> Hinweis: Das funktioniert nur, solange dieses GitHub-Repository **öffentlich** ist.
+
+## Benutzung
 
 Genre- und Tag-Suche direkt in der normalen Suchleiste:
 
@@ -144,15 +167,38 @@ Dann:
 
 Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
-## Installieren
+## Manuell installieren
 
-1. Den Ordner `HashtagSearch_1.7.3.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Das ZIP aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases) entpacken
+   bzw. den gebauten Ordner `HashtagSearch_1.7.3.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
 2. Jellyfin neu starten
 3. Prüfen: Dashboard → Plugins → „Hashtag Search“ ist aktiv.
 
+Bei manueller Installation zeigt Jellyfin „Entwickler/Repository: Unbekannt“ – das ist normal.
+
+## Neue Version veröffentlichen
+
+1. Version in `meta.json` und `.csproj` erhöhen, `build.bat` ausführen
+2. Ordner-Inhalt (`Jellyfin.Plugin.HashtagSearch.dll`, `meta.json`, `logo.png`) als `hashtagsearch_<version>.zip` packen
+3. GitHub-Release `v<version>` mit dem ZIP anlegen
+4. In `manifest.json` einen neuen Eintrag oben in `versions` ergänzen (Version, Changelog, `targetAbi`, `sourceUrl`, MD5-`checksum`, `timestamp`)
+
+## Jellyfin steuern (Windows, Ordner `tools/`)
+
+Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
+
+- `Einrichten (einmalig).bat` – legt drei geplante Aufgaben mit Admin-Rechten an (einmal bestätigen)
+- `Jellyfin starten.bat` / `Jellyfin stoppen.bat`
+- `Jellyfin neu starten.bat` – stoppt Jellyfin, löscht alte `HashtagSearch_*`-Ordner (behält die neueste Version) und startet neu
+
 ## Hinweis
 
 Gibt es zu einem `#Begriff` keinen Treffer, fällt Jellyfin auf die normale Titelsuche zurück.
+Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
+
+## Autor
+
+RostigerSpieler
