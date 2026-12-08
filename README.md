@@ -243,6 +243,8 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ## Änderungen
 
+- **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen
+- **1.9.2** – KI-Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist
 - **1.9.1** – Bedeutungssuche mit KI (`?Text`, lokal mit Ollama), Index als geplante Aufgabe, Einstellungsseite neu geordnet
 - **1.8.0** – Mehrsprachig: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch
 - **1.7.3** – erste veröffentlichte Version: #/##-Suche, Filter, eigene Tags, Vorschläge, Hilfe-Button, Raster-Ansicht
