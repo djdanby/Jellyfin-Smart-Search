@@ -200,7 +200,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Manuell installieren
 
-1. Das ZIP aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases) entpacken
+1. Das ZIP aus dem Ordner [`releases/`](releases/) (oder aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases)) entpacken
    bzw. den gebauten Ordner `HashtagSearch_1.9.1.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
