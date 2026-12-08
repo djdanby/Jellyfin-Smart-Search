@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Erste Version",
-  "description": "Suchbegriffe mit # davor (z. B. #Krieg #Drama) durchsuchen nur die Tags. Mehrere Tags werden UND-verknüpft.",
+  "changelog": "Sucht jetzt in Genres und Tags, deutsch + englisch (#comedy = #Komödie), Wortanfang reicht (#komö)",
+  "description": "Suchbegriffe mit # davor (z. B. #Action #Komödie #Krieg) durchsuchen Genres und Tags. Mehrere Begriffe werden UND-verknüpft.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
   "overview": "Tag-Suche per # in der normalen Suchleiste",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-05T00:00:00Z",
-  "version": "1.0.0.0",
+  "timestamp": "2026-12-08T00:00:00Z",
+  "version": "1.1.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

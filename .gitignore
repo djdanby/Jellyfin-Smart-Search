@@ -3,3 +3,6 @@ obj/
 *.user
 .vs/
 *.zip
+build.log
+out/
+HashtagSearch_*/
