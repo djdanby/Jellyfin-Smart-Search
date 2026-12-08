@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Hashtag Search</title>
+</head>
+<body>
+    <div id="HashtagSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
+        <div data-role="content">
+            <div class="content-primary">
+                <h2 class="sectionTitle">Hashtag Search</h2>
+                <p>
+                    <b>#Begriff</b> sucht in <b>Filmen</b>, <b>##Begriff</b> in <b>Serien</b>.
+                    Gesucht wird in Genres und Tags. Mehrere Begriffe werden UND-verknüpft
+                    (<code>#Action #Komödie</code>). Groß-/Kleinschreibung und Umlaute sind egal,
+                    der Wortanfang reicht (<code>#komö</code>).
+                </p>
+
+                <form id="HashtagSearchConfigForm">
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="UseBuiltInTerms" name="UseBuiltInTerms" type="checkbox" is="emby-checkbox" />
+                            <span>Eingebaute Begriffe verwenden (TMDB/IMDb-Genres, deutsch + englisch)</span>
+                        </label>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="textareaLabel" for="CustomTerms">Eigene Begriffe</label>
+                        <textarea is="emby-textarea" id="CustomTerms" name="CustomTerms" rows="12"
+                            style="font-family:monospace;width:100%;"
+                            placeholder="Zombie = Zombies, Untote&#10;Weihnachten = Xmas, Christmas, Weihnachtsfilm&#10;Ballern = Action, Shooter"></textarea>
+                        <div class="fieldDescription">
+                            Eine Zeile pro Begriff. Alles in einer Zeile gilt als gleichwertig:<br />
+                            <code>Zombie = Zombies, Untote</code> → <code>#Zombie</code>, <code>#Untote</code> und <code>##Zombies</code>
+                            finden alles, was eins dieser Wörter als Genre oder Tag hat.<br />
+                            Du kannst auch eigene Wörter auf vorhandene Genres legen: <code>Ballern = Action</code>.<br />
+                            Ein einzelnes Wort pro Zeile ist auch erlaubt. Zeilen mit <code>//</code> am Anfang werden ignoriert.
+                        </div>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Speichern</span>
+                        </button>
+                    </div>
+                </form>
+
+                <details style="margin-top:2em;">
+                    <summary style="cursor:pointer;"><b>Eingebaute Begriffe anzeigen</b></summary>
+                    <table style="margin-top:1em;border-collapse:collapse;">
+                        <thead>
+                            <tr><th style="text-align:left;padding-right:2em;">Begriff</th><th style="text-align:left;">gleichwertig</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#Action</td><td></td></tr>
+                            <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
+                            <tr><td>#Animation</td><td>#Animiert #Zeichentrick #Trickfilm #Anime</td></tr>
+                            <tr><td>#Komödie</td><td>#Komodie #Comedy #Lustig</td></tr>
+                            <tr><td>#Krimi</td><td>#Crime #Verbrechen</td></tr>
+                            <tr><td>#Dokumentarfilm</td><td>#Documentary #Doku #Dokumentation #Dokumentarisch</td></tr>
+                            <tr><td>#Drama</td><td></td></tr>
+                            <tr><td>#Familie</td><td>#Family #Familienfilm</td></tr>
+                            <tr><td>#Fantasy</td><td>#Fantasie</td></tr>
+                            <tr><td>#Historie</td><td>#History #Geschichte #Historisch #Historienfilm</td></tr>
+                            <tr><td>#Horror</td><td>#Grusel</td></tr>
+                            <tr><td>#Musik</td><td>#Music</td></tr>
+                            <tr><td>#Musical</td><td></td></tr>
+                            <tr><td>#Mystery</td><td></td></tr>
+                            <tr><td>#Liebesfilm</td><td>#Romance #Romantik #Romantisch #Liebe</td></tr>
+                            <tr><td>#Science Fiction</td><td>#Sci-Fi #SciFi #SF #Science-Fiction</td></tr>
+                            <tr><td>#TV-Film</td><td>#TV Movie #Fernsehfilm</td></tr>
+                            <tr><td>#Thriller</td><td></td></tr>
+                            <tr><td>#Kriegsfilm</td><td>#War #Krieg</td></tr>
+                            <tr><td>#Western</td><td></td></tr>
+                            <tr><td>#Kids</td><td>#Kinder #Kinderfilm</td></tr>
+                            <tr><td>#News</td><td>#Nachrichten</td></tr>
+                            <tr><td>#Reality</td><td>#Reality-TV</td></tr>
+                            <tr><td>#Soap</td><td>#Seifenoper</td></tr>
+                            <tr><td>#Talk</td><td>#Talkshow</td></tr>
+                            <tr><td>#Politik</td><td>#Politics</td></tr>
+                            <tr><td>#Biografie</td><td>#Biographie #Biography #Biopic</td></tr>
+                            <tr><td>#Sport</td><td></td></tr>
+                            <tr><td>#Film-Noir</td><td>#Noir</td></tr>
+                            <tr><td>#Kurzfilm</td><td>#Short</td></tr>
+                            <tr><td>#Game-Show</td><td>#Spielshow #Quizshow</td></tr>
+                            <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
+                        </tbody>
+                    </table>
+                    <p>Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
+                </details>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = 'fdd55f58-da0e-45a4-84ea-27ca5e8d5edb';
+                var page = document.querySelector('#HashtagSearchConfigPage');
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        page.querySelector('#UseBuiltInTerms').checked = config.UseBuiltInTerms !== false;
+                        page.querySelector('#CustomTerms').value = config.CustomTerms || '';
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#HashtagSearchConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        config.UseBuiltInTerms = page.querySelector('#UseBuiltInTerms').checked;
+                        config.CustomTerms = page.querySelector('#CustomTerms').value;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

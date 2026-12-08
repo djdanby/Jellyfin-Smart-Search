@@ -17,7 +17,8 @@ namespace Jellyfin.Plugin.HashtagSearch;
 
 /// <summary>
 /// Such-Provider für Jellyfin 12.4+.
-/// Greift nur, wenn der Suchbegriff mit '#' beginnt. Dann werden Genres UND Tags durchsucht.
+/// Greift nur, wenn der Suchbegriff mit '#' beginnt. Dann werden Genres UND Tags durchsucht:
+/// "#Action" findet Filme, "##Action" findet Serien.
 /// Mehrere Begriffe werden UND-verknüpft: "#Krieg #Drama" liefert nur Titel, die beides haben.
 /// Deutsch und Englisch gehen beide (#comedy = #Komödie), Groß-/Kleinschreibung und Umlaute sind egal.
 /// Ohne '#' bleibt alles bei der normalen Jellyfin-Suche.
@@ -31,7 +32,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
     /// Grundlage: offizielle TMDB-Genres (Filme + Serien, deutsch + englisch) plus gängige IMDb-Genres
     /// und übliche Kurzformen.
     /// </summary>
-    private static readonly string[][] AliasGroups =
+    internal static readonly string[][] AliasGroups =
     [
         ["Action"],
         ["Abenteuer", "Adventure"],
@@ -66,8 +67,6 @@ public class HashtagSearchProvider : IExternalSearchProvider
         ["Game-Show", "Spielshow", "Quizshow"],
         ["Superheld", "Superhelden", "Superhero"],
     ];
-
-    private static readonly Dictionary<string, HashSet<string>> AliasLookup = BuildAliasLookup();
 
     private static readonly char[] PartSeparators = ['&', '/', ',', '+', ';', '|'];
 
@@ -175,10 +174,54 @@ public class HashtagSearchProvider : IExternalSearchProvider
         return sb.ToString();
     }
 
-    private static Dictionary<string, HashSet<string>> BuildAliasLookup()
+    /// <summary>
+    /// Ist die Suche eine Serien-Suche ("##Action") statt Film-Suche ("#Action")?
+    /// </summary>
+    /// <param name="searchTerm">Der Suchbegriff.</param>
+    /// <returns>True bei "##".</returns>
+    internal static bool IsSeriesSearch(string? searchTerm)
+        => searchTerm?.TrimStart().StartsWith("##", StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// Liest eigene Begriffe aus den Einstellungen: eine Gruppe pro Zeile, "Begriff = Synonym, Synonym".
+    /// Erlaubte Trenner: "=", ",", ";", "|". Zeilen mit "//" am Anfang sind Kommentare.
+    /// </summary>
+    /// <param name="text">Der Text aus den Einstellungen.</param>
+    /// <returns>Die Gruppen.</returns>
+    internal static List<string[]> ParseCustomTerms(string? text)
+    {
+        var result = new List<string[]>();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return result;
+        }
+
+        foreach (var rawLine in text.Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0 || line.StartsWith("//", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var words = line
+                .Split(['=', ',', ';', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(w => w.TrimStart('#').Trim())
+                .Where(w => w.Length > 0)
+                .ToArray();
+            if (words.Length > 0)
+            {
+                result.Add(words);
+            }
+        }
+
+        return result;
+    }
+
+    private static Dictionary<string, HashSet<string>> BuildAliasLookup(IEnumerable<string[]> groups)
     {
         var lookup = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var group in AliasGroups)
+        foreach (var group in groups)
         {
             var set = group.Select(Normalize).Where(s => s.Length > 0).ToHashSet(StringComparer.Ordinal);
             foreach (var key in set)
@@ -200,11 +243,11 @@ public class HashtagSearchProvider : IExternalSearchProvider
     /// <summary>
     /// Alle Schreibweisen, die für einen Suchbegriff als Treffer zählen.
     /// </summary>
-    private static HashSet<string> Expand(string term)
+    private static HashSet<string> Expand(string term, Dictionary<string, HashSet<string>> aliasLookup)
     {
         var norm = Normalize(term);
         var result = new HashSet<string>(StringComparer.Ordinal) { norm };
-        if (AliasLookup.TryGetValue(norm, out var aliases))
+        if (aliasLookup.TryGetValue(norm, out var aliases))
         {
             result.UnionWith(aliases);
         }
@@ -247,11 +290,35 @@ public class HashtagSearchProvider : IExternalSearchProvider
             return [];
         }
 
+        var kind = IsSeriesSearch(query.SearchTerm) ? BaseItemKind.Series : BaseItemKind.Movie;
+
+        // Jellyfin fragt die Suche pro Bereich (Filme, Serien, ...) einzeln ab.
+        // "#" liefert nur Filme, "##" nur Serien – alle anderen Bereiche bleiben leer.
+        if (query.IncludeItemTypes is { } include && include.Any() && !include.Contains(kind))
+        {
+            return [];
+        }
+
+        if (query.ExcludeItemTypes is { } exclude && exclude.Contains(kind))
+        {
+            return [];
+        }
+
         User? user = query.UserId.HasValue && query.UserId.Value != Guid.Empty
             ? _userManager.GetUserById(query.UserId.Value)
             : null;
 
-        var items = _libraryManager.GetItemList(BuildQuery(query, user));
+        var config = Plugin.Instance?.Configuration;
+        var groups = new List<string[]>();
+        if (config?.UseBuiltInTerms ?? true)
+        {
+            groups.AddRange(AliasGroups);
+        }
+
+        groups.AddRange(ParseCustomTerms(config?.CustomTerms));
+        var aliasLookup = BuildAliasLookup(groups);
+
+        var items = _libraryManager.GetItemList(BuildQuery(query, user, kind));
 
         // Pro Item einmal alle Vergleichswerte aus Genres + Tags vorberechnen.
         var candidates = items
@@ -263,7 +330,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var wanted = Expand(term);
+            var wanted = Expand(term, aliasLookup);
             var exact = candidates.Where(c => c.Keys.Overlaps(wanted)).ToList();
 
             // Nichts exakt gefunden? Dann Wortanfang zulassen: "#komö" → "Komödie", "#superh" → "Superhelden".
@@ -286,7 +353,8 @@ public class HashtagSearchProvider : IExternalSearchProvider
         var limit = query.Limit ?? DefaultLimit;
 
         _logger.LogDebug(
-            "Hashtag-Suche nach [{Terms}]: {Count} Treffer",
+            "Hashtag-Suche ({Kind}) nach [{Terms}]: {Count} Treffer",
+            kind,
             string.Join(", ", terms),
             candidates.Count);
 
@@ -297,24 +365,12 @@ public class HashtagSearchProvider : IExternalSearchProvider
             .ToList();
     }
 
-    private static InternalItemsQuery BuildQuery(SearchProviderQuery query, User? user)
-    {
-        var q = new InternalItemsQuery(user)
+    private static InternalItemsQuery BuildQuery(SearchProviderQuery query, User? user, BaseItemKind kind)
+        => new(user)
         {
-            IncludeItemTypes = query.IncludeItemTypes,
-            ExcludeItemTypes = query.ExcludeItemTypes,
-            MediaTypes = query.MediaTypes,
+            IncludeItemTypes = [kind],
             ParentId = query.ParentId ?? Guid.Empty,
             Recursive = true,
             OrderBy = [(ItemSortBy.SortName, SortOrder.Ascending)],
         };
-
-        // Ohne Typvorgabe nur Filme und Serien (sonst tauchen Staffeln, Episoden, Ordner usw. auf).
-        if (q.IncludeItemTypes is null || !q.IncludeItemTypes.Any())
-        {
-            q.IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series];
-        }
-
-        return q;
-    }
 }
