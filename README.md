@@ -17,7 +17,7 @@ Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.7.3.0**
 ## Installation über das Plugin-Repository (empfohlen)
 
 1. Jellyfin → **Dashboard → Plugins → Repositories verwalten → +**
-2. Name: `RostigerSpieler Plugins`
+2. Name: `#Search`
    URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
 3. Im **Katalog** „Hashtag Search“ installieren und Jellyfin neu starten.
 
