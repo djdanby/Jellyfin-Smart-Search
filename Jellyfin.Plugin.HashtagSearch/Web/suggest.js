@@ -144,7 +144,9 @@
             var head = document.createElement('div');
             head.style.cssText = 'padding:8px 12px;font-size:.85em;color:#aaa;border-bottom:1px solid #333;line-height:1.5;';
             head.innerHTML = '<b style="color:#ddd">#' + esc(t('word')) + '</b> = ' + esc(t('movies')) + ' &nbsp;·&nbsp; <b style="color:#ddd">##' + esc(t('word')) + '</b> = ' + esc(t('series')) + '<br>' +
-                esc(t('combine')) + ': <code>#Action #' + esc(t('comedy')) + '</code>, ' + esc(t('without')) + ': <code>-#Horror</code> &nbsp;·&nbsp; ' + esc(t('more')) + ' <b style="color:#00a4dc">?</b>';
+                esc(t('combine')) + ': <code>#Action #' + esc(t('comedy')) + '</code>, ' + esc(t('without')) + ': <code>-#Horror</code>' +
+                (data.semantic === true ? '<br><code>' + esc(t('sem_example')) + '</code> = ' + esc(t('ex_sem')) : '') +
+                ' &nbsp;·&nbsp; ' + esc(t('more')) + ' <b style="color:#00a4dc">?</b>';
             b.appendChild(head);
         }
         entries.forEach(function (e, i) {
@@ -314,7 +316,7 @@
         if (data.grid === false) { return; }
         var page = document.getElementById('searchPage');
         if (!page) { return; }
-        var on = /^\s*-?#/.test(currentQuery());
+        var on = /^\s*-?#/.test(currentQuery()) || (data.semantic === true && /^\s*\?/.test(currentQuery()));
         if (on) { injectGridCss(); }
         if (page.classList.contains(GRID_CLASS) !== on) { page.classList.toggle(GRID_CLASS, on); }
     }
@@ -468,6 +470,7 @@
             ex('#Action|#Thriller', esc(t('oneof'))) +
             ex('#Action -#Horror', esc(t('ex_not'))) +
             ex('#Action 1990-1999', esc(t('years2')).replace('{a}', '<code>#90' + FK.dec + '</code>')) +
+            (data.semantic === true ? ex(t('sem_example'), esc(t('ex_sem'))) : '') +
             '</table>' +
             '<p class="hs-muted">' + esc(t('help_note')).replace('{a}', '<code>#comedy</code>').replace('{b}', '<code>#Komödie</code>').replace('{c}', '<code>' + esc(t('prefix_ex')) + '</code>') + '</p>' +
             ((data.links && data.links.length) ?

@@ -4,7 +4,7 @@
 
 **Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
 
-Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.8.0.0**
+Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.0.0**
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
@@ -13,6 +13,7 @@ Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.8.0.0**
 - **eigene Tags** für Schauspieler, Filmreihen und Titel (`#buddy` = Bud Spencer & Terence Hill)
 - Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
+- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
 ## Installation über das Plugin-Repository (empfohlen)
@@ -60,6 +61,33 @@ In den Einstellungen unter „Eigene Tags“ kannst du Begriffe selbst anlegen:
 
 Neue Filme werden automatisch mitgefunden. Mit `##buddy` geht es genauso für Serien,
 und alles lässt sich kombinieren: `#buddy #Western`, `#buddy -#Komödie`.
+
+## Bedeutungssuche mit KI (`?`)
+
+Mit `?` sucht Jellyfin nach **Bedeutung** statt nach genauen Wörtern:
+
+| Eingabe | findet z. B. |
+|---|---|
+| `?Rache in der Wüste` | Western und Thriller, in denen jemand in der Wüste Rache nimmt |
+| `?lustiger Film für Kinder mit Tieren` | Familien- und Animationsfilme mit Tieren |
+| `?Zeitreise` | auch Filme, bei denen „Zeitreise“ nur in der Inhaltsangabe steckt |
+
+Ausgewertet werden Titel, Genres, Tags und Inhaltsangaben. Das passiert **lokal** mit
+[Ollama](https://ollama.com) – nichts geht ins Internet, es kostet nichts.
+
+**Einrichten:**
+
+1. Ollama installieren (Windows, Linux, macOS oder Docker) – auf dem Jellyfin-Server oder einem anderen Rechner im Netzwerk.
+2. In den Plugin-Einstellungen unter „Bedeutungssuche mit KI“:
+   - **aktivieren**
+   - **Ollama-Adresse**: `http://localhost:11434` (gleicher Rechner) oder z. B. `http://192.168.1.50:11434`
+   - **Modell**: Standard `bge-m3` (mehrsprachig, ca. 1,2 GB) – fehlt es, lädt das Plugin es selbst herunter
+3. **Index jetzt aufbauen** klicken. Danach wird der Index jede Nacht automatisch aktualisiert
+   (Dashboard → Geplante Aufgaben → „Hashtag Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
+
+Läuft Ollama auf einem **anderen Rechner**, muss es dort fürs Netzwerk freigegeben sein:
+Umgebungsvariable `OLLAMA_HOST=0.0.0.0` setzen und Ollama neu starten. Beim Umzug genügt es, die Adresse zu ändern;
+bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal neu aufgebaut.
 
 ## Spezialfilter
 
@@ -173,7 +201,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 ## Manuell installieren
 
 1. Das ZIP aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases) entpacken
-   bzw. den gebauten Ordner `HashtagSearch_1.8.0.0` in den Plugin-Ordner von Jellyfin kopieren
+   bzw. den gebauten Ordner `HashtagSearch_1.9.0.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`

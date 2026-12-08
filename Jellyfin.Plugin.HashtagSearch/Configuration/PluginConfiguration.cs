@@ -48,4 +48,24 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets the language of the settings page, the help and the suggestions (de, en, fr, ...).
     /// </summary>
     public string Language { get; set; } = "de";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the meaning-based search ("?Text") with Ollama is enabled.
+    /// </summary>
+    public bool EnableSemantic { get; set; }
+
+    /// <summary>
+    /// Gets or sets the address of the Ollama server.
+    /// </summary>
+    public string OllamaUrl { get; set; } = "http://localhost:11434";
+
+    /// <summary>
+    /// Gets or sets the embedding model used by Ollama.
+    /// </summary>
+    public string OllamaModel { get; set; } = "bge-m3";
+
+    /// <summary>
+    /// Gets or sets the maximum number of results of a ?-search.
+    /// </summary>
+    public int SemanticMaxResults { get; set; } = 20;
 }

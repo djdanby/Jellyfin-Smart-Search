@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
+using Jellyfin.Plugin.HashtagSearch.Semantic;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Configuration;
@@ -60,22 +61,137 @@ public class HashtagSearchProvider : IExternalSearchProvider
 
     /// <inheritdoc />
     public bool CanSearch(SearchProviderQuery query)
-        => Plugin.IsActiveCopy && HashtagQuery.Parse(query.SearchTerm) is not null;
+        => Plugin.IsActiveCopy && (HashtagQuery.Parse(query.SearchTerm) is not null || SemanticText(query.SearchTerm) is not null);
 
     /// <inheritdoc />
     Task<IReadOnlyList<SearchResult>> ISearchProvider.SearchAsync(SearchProviderQuery query, CancellationToken cancellationToken)
-        => Task.FromResult(SafeSearch(query, cancellationToken));
+        => SafeSearchAsync(query, cancellationToken);
 
     /// <inheritdoc />
     public async IAsyncEnumerable<SearchResult> SearchAsync(
         SearchProviderQuery query,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await Task.Yield();
-        foreach (var result in SafeSearch(query, cancellationToken))
+        foreach (var result in await SafeSearchAsync(query, cancellationToken).ConfigureAwait(false))
         {
             yield return result;
         }
+    }
+
+    /// <summary>
+    /// "?düsterer Film über Zeitreisen" → "düsterer Film über Zeitreisen", wenn die Bedeutungssuche an ist; sonst null.
+    /// </summary>
+    private static string? SemanticText(string? searchTerm)
+    {
+        var config = TermCatalog.SafeConfig();
+        if (config is null || !config.EnableSemantic || string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return null;
+        }
+
+        var t = searchTerm.Trim();
+        if (!t.StartsWith('?'))
+        {
+            return null;
+        }
+
+        t = t.TrimStart('?').Trim();
+        return t.Length >= 3 ? t : null;
+    }
+
+    private async Task<IReadOnlyList<SearchResult>> SafeSearchAsync(SearchProviderQuery query, CancellationToken cancellationToken)
+    {
+        var text = SemanticText(query.SearchTerm);
+        if (text is null)
+        {
+            return SafeSearch(query, cancellationToken);
+        }
+
+        try
+        {
+            return await SemanticSearchAsync(query, text, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Bedeutungssuche fehlgeschlagen für \"{Query}\" (läuft Ollama?)", query.SearchTerm);
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Bedeutungssuche: Anfrage mit Ollama in einen Vektor umwandeln und mit dem Index vergleichen.
+    /// Liefert Filme und Serien, sortiert nach Ähnlichkeit.
+    /// </summary>
+    private async Task<IReadOnlyList<SearchResult>> SemanticSearchAsync(SearchProviderQuery query, string text, CancellationToken cancellationToken)
+    {
+        var config = TermCatalog.SafeConfig()!;
+        var kinds = new List<BaseItemKind> { BaseItemKind.Movie, BaseItemKind.Series };
+        if (query.IncludeItemTypes is { } include && include.Any())
+        {
+            kinds = kinds.Where(include.Contains).ToList();
+        }
+
+        if (query.ExcludeItemTypes is { } exclude)
+        {
+            kinds = kinds.Where(k => !exclude.Contains(k)).ToList();
+        }
+
+        var index = SemanticIndex.Data;
+        if (kinds.Count == 0 || index.Entries.Count == 0)
+        {
+            return [];
+        }
+
+        var model = string.IsNullOrWhiteSpace(config.OllamaModel) ? "bge-m3" : config.OllamaModel.Trim();
+        var vector = await SemanticIndex.QueryVectorAsync(config.OllamaUrl, model, text, cancellationToken).ConfigureAwait(false);
+
+        User? user = query.UserId.HasValue && query.UserId.Value != Guid.Empty
+            ? _userManager.GetUserById(query.UserId.Value)
+            : null;
+
+        // Nur Titel, die der Benutzer sehen darf (und im gewählten Bereich liegen).
+        var allowed = _libraryManager.GetItemIds(new InternalItemsQuery(user)
+        {
+            IncludeItemTypes = kinds.ToArray(),
+            ParentId = query.ParentId ?? Guid.Empty,
+            Recursive = true,
+        });
+
+        var scored = new List<(Guid Id, float Score)>();
+        foreach (var id in allowed)
+        {
+            if (index.Entries.TryGetValue(id, out var entry))
+            {
+                scored.Add((id, SemanticIndex.Similarity(vector, entry.Vector)));
+            }
+        }
+
+        if (scored.Count == 0)
+        {
+            return [];
+        }
+
+        // Die besten Treffer; deutlich schlechtere als der beste fallen weg.
+        var max = Math.Clamp(config.SemanticMaxResults, 1, 200);
+        if (query.Limit is > 0)
+        {
+            max = Math.Min(max, query.Limit.Value);
+        }
+
+        var best = scored.Max(s => s.Score);
+        var results = scored
+            .Where(s => s.Score >= best - 0.15f)
+            .OrderByDescending(s => s.Score)
+            .Take(max)
+            .Select((s, i) => new SearchResult(s.Id, 100f - (i * 0.001f)))
+            .ToList();
+
+        _logger.LogDebug("Bedeutungssuche \"{Query}\": {Count} Treffer (beste Ähnlichkeit {Best:0.000})", text, results.Count, best);
+        return results;
     }
 
     private static IEnumerable<string> ItemValues(BaseItem item)

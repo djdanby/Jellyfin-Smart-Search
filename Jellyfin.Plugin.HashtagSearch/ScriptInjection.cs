@@ -172,6 +172,7 @@ public class HashtagSearchScriptMiddleware
             columns = Math.Clamp(config?.GridColumns ?? 10, 2, 20),
             help = config?.ShowHelpButton ?? true,
             lang = string.IsNullOrWhiteSpace(config?.Language) ? "de" : config!.Language,
+            semantic = config?.EnableSemantic ?? false,
         };
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.
