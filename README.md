@@ -4,7 +4,7 @@
 
 **Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
 
-Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.7.3.0**
+Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.8.0.0**
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
@@ -13,6 +13,7 @@ Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.7.3.0**
 - **eigene Tags** für Schauspieler, Filmreihen und Titel (`#buddy` = Bud Spencer & Terence Hill)
 - Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
+- **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
 ## Installation über das Plugin-Repository (empfohlen)
 
@@ -98,6 +99,8 @@ Anzahl pro Zeile einstellbar; auf schmalen Bildschirmen automatisch weniger.
 
 Dashboard → Plugins → Hashtag Search:
 
+- **Sprache** (ganz oben): Einstellungen, Hilfe-Button und Vorschläge in der gewählten Sprache
+
 - **Eingebaute Begriffe verwenden**: an/aus
 - **Vorschläge beim Tippen**: an/aus
 - **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
@@ -170,7 +173,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 ## Manuell installieren
 
 1. Das ZIP aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases) entpacken
-   bzw. den gebauten Ordner `HashtagSearch_1.7.3.0` in den Plugin-Ordner von Jellyfin kopieren
+   bzw. den gebauten Ordner `HashtagSearch_1.8.0.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Baut das Plugin mit dem .NET 10 SDK (kein Docker nötig).
-# Ergebnis: Ordner ./HashtagSearch_1.7.3.0 mit DLL, meta.json und logo.png
+# Ergebnis: Ordner ./HashtagSearch_1.8.0.0 mit DLL, meta.json und logo.png
 set -e
 cd "$(dirname "$0")"
 
@@ -11,7 +11,7 @@ fi
 
 dotnet publish Jellyfin.Plugin.HashtagSearch -c Release -o out
 
-rm -rf HashtagSearch_1.7.3.0
-mkdir HashtagSearch_1.7.3.0
-cp out/Jellyfin.Plugin.HashtagSearch.dll meta.json logo.png HashtagSearch_1.7.3.0/
-echo "Fertig: Ordner HashtagSearch_1.7.3.0 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten."
+rm -rf HashtagSearch_1.8.0.0
+mkdir HashtagSearch_1.8.0.0
+cp out/Jellyfin.Plugin.HashtagSearch.dll meta.json logo.png HashtagSearch_1.8.0.0/
+echo "Fertig: Ordner HashtagSearch_1.8.0.0 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten."

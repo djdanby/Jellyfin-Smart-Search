@@ -5,8 +5,8 @@
     <RootNamespace>Jellyfin.Plugin.HashtagSearch</RootNamespace>
     <Authors>RostigerSpieler</Authors>
     <Company>RostigerSpieler</Company>
-    <AssemblyVersion>1.7.3.0</AssemblyVersion>
-    <FileVersion>1.7.3.0</FileVersion>
+    <AssemblyVersion>1.8.0.0</AssemblyVersion>
+    <FileVersion>1.8.0.0</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
@@ -28,6 +28,7 @@
     <None Remove="Configuration\configPage.html" />
     <EmbeddedResource Include="Configuration\configPage.html" />
     <None Remove="Web\suggest.js" />
+    <EmbeddedResource Include="Web\i18n.js" />
     <EmbeddedResource Include="Web\suggest.js" />
   </ItemGroup>
 

@@ -5,7 +5,7 @@
     <title>Hashtag Search</title>
 </head>
 <body>
-    <div id="HashtagSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
+    <div id="HashtagSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea,emby-select">
         <style>
             #HashtagSearchConfigPage table.hs { border-collapse: collapse; margin-top: .8em; }
             #HashtagSearchConfigPage table.hs th, #HashtagSearchConfigPage table.hs td { text-align: left; padding: .25em 1.5em .25em 0; vertical-align: top; }
@@ -18,7 +18,7 @@
             #HashtagSearchConfigPage #HsLinksTable input, #HashtagSearchConfigPage #HsLinksTable select {
                 width: 100%; box-sizing: border-box; background: rgba(255,255,255,.08); color: inherit;
                 border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .45em .5em; font-size: .95em; }
-            #HashtagSearchConfigPage #HsLinksTable select option { color: #000; }
+            #HashtagSearchConfigPage #HsLinksTable select option, #HashtagSearchConfigPage #HsLanguage option { color: #000; }
             #HashtagSearchConfigPage #HsLinksTable td { padding: .3em .6em .3em 0; }
             #HashtagSearchConfigPage .hs-del { background: none; border: none; color: #e57373; cursor: pointer; font-size: 1.3em; }
             #HashtagSearchConfigPage .hs-test { color: #00a4dc; cursor: pointer; font-size: .85em; white-space: nowrap; }
@@ -38,73 +38,79 @@
             <div class="content-primary">
                 <h2 class="sectionTitle">Hashtag Search</h2>
 
+                <div class="selectContainer" style="max-width:22em;">
+                    <label class="selectLabel" for="HsLanguage" data-t="lang">Sprache</label>
+                    <select is="emby-select" id="HsLanguage" class="emby-select-withcolor emby-select"></select>
+                    <div class="fieldDescription" data-t="lang_d">Gilt für diese Einstellungen sowie für Hilfe und Vorschläge bei allen Benutzern.</div>
+                </div>
+
                 <table class="hs">
-                    <tr><td><code>#Action</code></td><td>Filme mit Genre oder Tag „Action“</td></tr>
-                    <tr><td><code>##Action</code></td><td>Serien mit Genre oder Tag „Action“</td></tr>
-                    <tr><td><code>#Action #Komödie</code></td><td>beides (UND)</td></tr>
-                    <tr><td><code>#Action|#Thriller</code></td><td>eins davon (ODER)</td></tr>
-                    <tr><td><code>#Action -#Horror</code></td><td>ohne Horror</td></tr>
-                    <tr><td><code>#Action 1990-1999</code></td><td>nur aus diesen Jahren, auch <code>#Action 1995</code> oder <code>#90er</code></td></tr>
-                    <tr><td><code>#komö</code></td><td>Wortanfang reicht; Groß-/Kleinschreibung und Umlaute sind egal</td></tr>
+                    <tr><td><code>#Action</code></td><td data-t="ex_m">Filme mit Genre oder Tag „Action“</td></tr>
+                    <tr><td><code>##Action</code></td><td data-t="ex_s">Serien mit Genre oder Tag „Action“</td></tr>
+                    <tr><td><code class="hs-v-comedyex">#Action #Komödie</code></td><td data-t="ex_and">beides (UND)</td></tr>
+                    <tr><td><code>#Action|#Thriller</code></td><td data-t="ex_or">eins davon (ODER)</td></tr>
+                    <tr><td><code>#Action -#Horror</code></td><td data-t="ex_not">ohne Horror</td></tr>
+                    <tr><td><code>#Action 1990-1999</code></td><td data-h="ex_years">nur aus diesen Jahren, auch <code>#Action 1995</code> oder <code>#90er</code></td></tr>
+                    <tr><td><code class="hs-v-prefix">#komö</code></td><td data-t="ex_prefix">Wortanfang reicht; Groß-/Kleinschreibung und Umlaute sind egal</td></tr>
                 </table>
 
                 <form id="HashtagSearchConfigForm" style="margin-top:1.5em;">
                     <div class="checkboxContainer">
                         <label class="emby-checkbox-label">
                             <input id="UseBuiltInTerms" name="UseBuiltInTerms" type="checkbox" is="emby-checkbox" />
-                            <span>Eingebaute Begriffe verwenden (TMDB/IMDb-Genres, deutsch + englisch)</span>
+                            <span data-t="o_builtin">Eingebaute Begriffe verwenden (TMDB/IMDb-Genres, deutsch + englisch)</span>
                         </label>
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="EnableSuggestions" name="EnableSuggestions" type="checkbox" is="emby-checkbox" />
-                            <span>Vorschläge beim Tippen anzeigen</span>
+                            <span data-t="o_sugg">Vorschläge beim Tippen anzeigen</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Beim Klick ins Suchfeld erscheint eine Liste aller Genres/Tags; nach <code>#</code> erscheint unter der Suchleiste eine Liste passender Begriffe. </div>
+                        <div class="fieldDescription checkboxFieldDescription" data-h="o_sugg_d">Beim Klick ins Suchfeld erscheint eine Liste aller Genres/Tags; nach <code>#</code> erscheint unter der Suchleiste eine Liste passender Begriffe.</div>
                     </div>
 
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="ShowHelpButton" name="ShowHelpButton" type="checkbox" is="emby-checkbox" />
-                            <span>Hilfe-Button (?) neben dem Suchfeld</span>
+                            <span data-t="o_help">Hilfe-Button (?) neben dem Suchfeld</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Zeigt allen Benutzern die Schreibweise, die Filter und alle Genres/Tags der Bibliothek zum Anklicken.</div>
+                        <div class="fieldDescription checkboxFieldDescription" data-t="o_help_d">Zeigt allen Benutzern die Schreibweise, die Filter und alle Genres/Tags der Bibliothek zum Anklicken.</div>
                     </div>
 
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="EnableGrid" name="EnableGrid" type="checkbox" is="emby-checkbox" />
-                            <span>Treffer als Raster anzeigen</span>
+                            <span data-t="o_grid">Treffer als Raster anzeigen</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Bei #-Suchen stehen die Cover nebeneinander und gehen dann nach unten weiter, statt in einer Zeile zu scrollen. Alle Treffer, ohne Begrenzung.</div>
+                        <div class="fieldDescription checkboxFieldDescription" data-t="o_grid_d">Bei #-Suchen stehen die Cover nebeneinander und gehen dann nach unten weiter, statt in einer Zeile zu scrollen. Alle Treffer, ohne Begrenzung.</div>
                     </div>
 
                     <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="GridColumns">Cover pro Zeile</label>
+                        <label class="inputLabel inputLabelUnfocused" for="GridColumns" data-t="cols">Cover pro Zeile</label>
                         <input is="emby-input" id="GridColumns" name="GridColumns" type="number" min="2" max="20" step="1" />
-                        <div class="fieldDescription">Standard: 10. Auf schmalen Bildschirmen werden es automatisch weniger (höchstens 6 bzw. 3).</div>
+                        <div class="fieldDescription" data-t="cols_d">Standard: 10. Auf schmalen Bildschirmen werden es automatisch weniger (höchstens 6 bzw. 3).</div>
                     </div>
 
-                    <h3 style="margin-top:2em;">Eigene Tags für Schauspieler, Filmreihen und Titel</h3>
-                    <p class="fieldDescription" style="margin-top:0;">
+                    <h3 style="margin-top:2em;" data-t="links_h">Eigene Tags für Schauspieler, Filmreihen und Titel</h3>
+                    <p class="fieldDescription" style="margin-top:0;" data-h="links_d">
                         Ein eigener Tag findet automatisch alle passenden Filme/Serien – auch neu hinzugekommene.
                         Beispiel: <code>buddy</code> → Schauspieler → <code>Bud Spencer, Terence Hill</code>, dann findet <code>#buddy</code> alle Filme mit einem der beiden.
                         Mehrere Werte mit Komma trennen. Filmreihe = Name einer Jellyfin-Sammlung (Teil des Namens reicht).
                     </p>
                     <table class="hs" id="HsLinksTable" style="width:100%;">
-                        <thead><tr><th style="width:20%;">Tag</th><th style="width:18%;">gebunden an</th><th>Werte</th><th style="width:1%;"></th></tr></thead>
+                        <thead><tr><th style="width:20%;" data-t="th_tag">Tag</th><th style="width:18%;" data-t="th_kind">gebunden an</th><th data-t="th_values">Werte</th><th style="width:1%;"></th></tr></thead>
                         <tbody></tbody>
                     </table>
                     <button is="emby-button" type="button" id="HsAddLink" class="raised emby-button" style="margin:.6em 0 1.5em;">
-                        <span>+ Eigenen Tag hinzufügen</span>
+                        <span data-t="add_link">+ Eigenen Tag hinzufügen</span>
                     </button>
 
                     <div class="inputContainer">
-                        <label class="textareaLabel" for="CustomTerms">Eigene Begriffe</label>
+                        <label class="textareaLabel" for="CustomTerms" data-t="terms">Eigene Begriffe</label>
                         <textarea is="emby-textarea" id="CustomTerms" name="CustomTerms" rows="10"
                             style="font-family:monospace;width:100%;"
                             placeholder="Zombie = Zombies, Untote&#10;Weihnachten = Xmas, Christmas, Weihnachtsfilm&#10;Ballern = Action, Shooter"></textarea>
-                        <div class="fieldDescription">
+                        <div class="fieldDescription" data-h="terms_d">
                             Eine Zeile pro Begriff. Alles in einer Zeile gilt als gleichwertig:
                             <code>Zombie = Zombies, Untote</code> → <code>#Untote</code> und <code>##Zombie</code>
                             finden alles, was eins dieser Wörter als Genre oder Tag hat.
@@ -113,35 +119,24 @@
                         </div>
                     </div>
 
-                    <p class="fieldDescription">Änderungen an Vorschlägen, Hilfe-Button und Raster wirken nach Neuladen der Seite (F5).</p>
+                    <p class="fieldDescription" data-t="reload">Änderungen an Sprache, Vorschlägen, Hilfe-Button und Raster wirken für die Benutzer nach Neuladen der Seite (F5).</p>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
-                            <span>Speichern</span>
+                            <span data-t="save">Speichern</span>
                         </button>
                     </div>
                 </form>
 
                 <details>
-                    <summary>Spezialfilter</summary>
-                    <table class="hs">
-                        <tr><th>Filter</th><th>findet</th></tr>
-                        <tr><td><code>#FSK0</code> <code>#FSK6</code> <code>#FSK12</code> <code>#FSK16</code> <code>#FSK18</code></td><td>deutsche Altersfreigabe (auch <code>#ab12</code>)</td></tr>
-                        <tr><td><code>#4K</code></td><td>Auflösung ab 4K (auch <code>#UHD</code>, <code>#2160p</code>)</td></tr>
-                        <tr><td><code>#FullHD</code></td><td>1080p</td></tr>
-                        <tr><td><code>#HD</code></td><td>720p und 1080p</td></tr>
-                        <tr><td><code>#SD</code></td><td>unter 720p</td></tr>
-                        <tr><td><code>#Ungesehen</code> / <code>#Gesehen</code></td><td>nach deinem Gesehen-Status</td></tr>
-                        <tr><td><code>#Favorit</code></td><td>deine Favoriten</td></tr>
-                        <tr><td><code>#Neu</code></td><td>in den letzten 30 Tagen hinzugekommen</td></tr>
-                        <tr><td><code>#90er</code> <code>#2010er</code></td><td>Jahrzehnt</td></tr>
-                    </table>
-                    <p>Alles lässt sich kombinieren: <code>#Action #Ungesehen #FSK16 -#Horror</code>. Auflösung gilt nur für Filme.</p>
+                    <summary data-t="special">Spezialfilter</summary>
+                    <table class="hs" id="HsSpecialTable"></table>
+                    <p id="HsSpecialNote"></p>
                 </details>
 
                 <details>
-                    <summary>Eingebaute Begriffe</summary>
+                    <summary data-t="builtin">Eingebaute Begriffe</summary>
                     <table class="hs">
-                        <thead><tr><th>Begriff</th><th>gleichwertig</th></tr></thead>
+                        <thead><tr><th data-t="th_term">Begriff</th><th data-t="th_eq">gleichwertig</th></tr></thead>
                         <tbody>
                                 <tr><td>#Action</td><td></td></tr>
                                 <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
@@ -177,13 +172,13 @@
                                 <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
                         </tbody>
                     </table>
-                    <p>Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
+                    <p data-h="builtin_d">Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
                 </details>
 
                 <details id="HashtagSearchOverview">
-                    <summary>Tag-Übersicht deiner Bibliothek</summary>
-                    <p class="fieldDescription">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
-                    <div id="HashtagSearchOverviewBody">Wird geladen …</div>
+                    <summary data-t="overview">Tag-Übersicht deiner Bibliothek</summary>
+                    <p class="fieldDescription" data-t="overview_d">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
+                    <div id="HashtagSearchOverviewBody" data-t="loading">wird geladen …</div>
                 </details>
             </div>
         </div>
@@ -193,6 +188,87 @@
                 var pluginId = 'fdd55f58-da0e-45a4-84ea-27ca5e8d5edb';
                 var page = document.querySelector('#HashtagSearchConfigPage');
                 var overviewLoaded = false;
+
+                // ---------- Sprache ----------
+                var I18N = window.__hsI18n || null;
+                var ORDER = window.__hsI18nOrder || ['de'];
+                var lang = 'de';
+                function t(key, vars) {
+                    var L = (I18N && I18N[lang]) || {};
+                    var D = (I18N && I18N.de) || {};
+                    var s = L[key] != null ? L[key] : (D[key] != null ? D[key] : key);
+                    if (vars) { Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); }
+                    return s;
+                }
+                function fk() {
+                    return lang === 'de'
+                        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er' }
+                        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's' };
+                }
+                function c(x) { return '<code>' + esc(x) + '</code>'; }
+                function htmlVars(f) {
+                    return {
+                        ex_years: { a: c('#Action 1995'), b: c('#90' + f.dec) },
+                        o_sugg_d: { h: c('#') },
+                        links_d: { a: c('buddy'), b: c('Bud Spencer, Terence Hill'), c: c('#buddy') },
+                        terms_d: { a: c(t('t_a')), b: c(t('t_b')), c: c('##Zombie'), d: c(t('t_d')), e: c('//') },
+                        builtin_d: { a: c('#'), b: c('##') }
+                    };
+                }
+
+                function applyLang(code) {
+                    if (!I18N) { return; } // ohne Übersetzungsdatei bleibt alles deutsch
+                    lang = I18N[code] ? code : 'de';
+                    var f = fk();
+                    var hv = htmlVars(f);
+                    page.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+                    page.querySelectorAll('[data-h]').forEach(function (el) {
+                        var k = el.getAttribute('data-h');
+                        el.innerHTML = t(k, null).split(/(\{[a-z]\})/).map(function (part) {
+                            var m = /^\{([a-z])\}$/.exec(part);
+                            return m && hv[k] && hv[k][m[1]] != null ? hv[k][m[1]] : esc(part);
+                        }).join('');
+                    });
+                    page.querySelector('.hs-v-comedyex').textContent = '#Action #' + t('comedy');
+                    page.querySelector('.hs-v-prefix').textContent = t('prefix_ex');
+                    page.querySelector('#CustomTerms').setAttribute('placeholder', t('terms_ph'));
+                    var rows = [
+                        [c('#FSK0') + ' ' + c('#FSK6') + ' ' + c('#FSK12') + ' ' + c('#FSK16') + ' ' + c('#FSK18'), esc(t('f_fsk')).replace('{a}', c('#ab12'))],
+                        [c('#4K'), esc(t('f_4k')).replace('{a}', c('#UHD') + ', ' + c('#2160p'))],
+                        [c('#FullHD'), '1080p'],
+                        [c('#HD'), esc(t('f_hd'))],
+                        [c('#SD'), esc(t('f_sd'))],
+                        [c('#' + f.unseen) + ' / ' + c('#' + f.seen), esc(t('f_seen'))],
+                        [c('#' + f.fav), esc(t('f_fav'))],
+                        [c('#' + f.neu), esc(t('f_new'))],
+                        [c('#90' + f.dec) + ' ' + c('#2010' + f.dec), esc(t('f_dec'))]
+                    ];
+                    page.querySelector('#HsSpecialTable').innerHTML = '<tr><th>' + esc(t('th_filter')) + '</th><th>' + esc(t('th_finds')) + '</th></tr>' +
+                        rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+                    page.querySelector('#HsSpecialNote').innerHTML = esc(t('f_combine')).replace('{a}', c('#Action #' + f.unseen + ' #FSK16 -#Horror'));
+                    // Bereits vorhandene Zeilen der eigenen Tags umbeschriften
+                    page.querySelectorAll('#HsLinksTable .hs-l-kind').forEach(function (sel) {
+                        Array.prototype.forEach.call(sel.options, function (o) { o.textContent = kindLabel(o.value); });
+                    });
+                    page.querySelectorAll('#HsLinksTable .hs-l-values').forEach(function (i) { i.placeholder = t('ph_values'); });
+                    page.querySelectorAll('#HsLinksTable .hs-test').forEach(function (a) { a.textContent = t('test'); a.title = t('test_t'); });
+                    page.querySelectorAll('#HsLinksTable .hs-del').forEach(function (b2) { b2.title = t('del_t'); });
+                    if (overviewLoaded) { overviewLoaded = false; if (page.querySelector('#HashtagSearchOverview').open) { loadOverview(); } }
+                }
+
+                function fillLanguageSelect() {
+                    var sel = page.querySelector('#HsLanguage');
+                    if (sel.options.length) { return; }
+                    ORDER.forEach(function (code) {
+                        var o = document.createElement('option');
+                        o.value = code;
+                        o.textContent = (I18N && I18N[code] && I18N[code].name) || code;
+                        sel.appendChild(o);
+                    });
+                    sel.addEventListener('change', function () { applyLang(sel.value); });
+                }
+
+                function kindLabel(k) { return t(k === 'person' ? 'k_person' : k === 'collection' ? 'k_coll' : 'k_title'); }
 
                 function esc(s) {
                     return String(s).replace(/[&<>"']/g, function (c) {
@@ -229,14 +305,15 @@
                     if (overviewLoaded) { return; }
                     overviewLoaded = true;
                     var body = page.querySelector('#HashtagSearchOverviewBody');
+                    body.textContent = t('loading');
                     Promise.all([fetchItems('Movie'), fetchItems('Series')]).then(function (res) {
                         var map = {};
                         count(res[0], map, 'movies');
                         count(res[1], map, 'series');
                         var rows = Object.keys(map).map(function (k) { return map[k]; });
-                        rows.sort(function (a, b) { return (b.movies + b.series) - (a.movies + a.series) || a.name.localeCompare(b.name, 'de'); });
-                        if (!rows.length) { body.textContent = 'Keine Genres oder Tags gefunden.'; return; }
-                        var html = '<table class="hs"><tr><th>Genre / Tag</th><th>Art</th><th>Filme</th><th>Serien</th></tr>';
+                        rows.sort(function (a, b) { return (b.movies + b.series) - (a.movies + a.series) || a.name.localeCompare(b.name, lang); });
+                        if (!rows.length) { body.textContent = t('none'); return; }
+                        var html = '<table class="hs"><tr><th>' + esc(t('th_gt')) + '</th><th>' + esc(t('th_type')) + '</th><th>' + esc(t('movies')) + '</th><th>' + esc(t('series')) + '</th></tr>';
                         rows.forEach(function (r) {
                             html += '<tr><td>' + esc(r.name) + '</td><td>' + (r.isGenre ? 'Genre' : 'Tag') + '</td>' +
                                 '<td>' + (r.movies ? '<a class="hs-tag" data-q="#' + esc(r.name) + '">#' + r.movies + '</a>' : '–') + '</td>' +
@@ -245,7 +322,7 @@
                         html += '</table>';
                         body.innerHTML = html;
                     }, function () {
-                        body.textContent = 'Konnte die Bibliothek nicht laden.';
+                        body.textContent = t('load_err');
                         overviewLoaded = false;
                     });
                 }
@@ -256,13 +333,13 @@
                 function lookup(kind, term, limit) {
                     if (kind === 'person') {
                         return ApiClient.getJSON(ApiClient.getUrl('Persons', { searchTerm: term, userId: userId(), limit: limit || 10 }))
-                            .then(function (r) { return ((r && r.Items) || []).map(function (i) { return { name: i.Name, id: i.Id, sub: 'Person' }; }); });
+                            .then(function (r) { return ((r && r.Items) || []).map(function (i) { return { name: i.Name, id: i.Id, sub: t('s_person') }; }); });
                     }
                     var types = kind === 'collection' ? 'BoxSet' : 'Movie,Series';
                     return ApiClient.getItems(userId(), { searchTerm: term, IncludeItemTypes: types, Recursive: true, Limit: limit || 10, EnableImages: false })
                         .then(function (r) {
                             return ((r && r.Items) || []).map(function (i) {
-                                return { name: i.Name, id: i.Id, sub: kind === 'collection' ? 'Sammlung' : ((i.Type === 'Series' ? 'Serie' : 'Film') + (i.ProductionYear ? ' ' + i.ProductionYear : '')) };
+                                return { name: i.Name, id: i.Id, sub: kind === 'collection' ? t('s_coll') : ((i.Type === 'Series' ? t('s_series') : t('s_movie')) + (i.ProductionYear ? ' ' + i.ProductionYear : '')) };
                             });
                         });
                 }
@@ -334,7 +411,7 @@
                                 if ((' ' + n).indexOf(' ' + a) >= 0) { return 1; }
                                 return 2;
                             }
-                            list.sort(function (x, y) { return rank(x) - rank(y) || x.name.localeCompare(y.name, 'de'); });
+                            list.sort(function (x, y) { return rank(x) - rank(y) || x.name.localeCompare(y.name, lang); });
                             results = list;
                             sel = list.length ? 0 : -1;
                             render();
@@ -370,11 +447,11 @@
                             var hit = kind === 'title'
                                 ? list.filter(function (r) { return norm(r.name).indexOf(norm(v)) >= 0; })
                                 : list.filter(function (r) { return norm(r.name) === norm(v) || (kind === 'collection' && norm(r.name).indexOf(norm(v)) >= 0); });
-                            if (!hit.length) { return '<span class="hs-bad">✗ ' + esc(v) + ' (nicht gefunden)</span>'; }
-                            if (kind === 'title') { return '<span class="hs-ok">✓ ' + esc(v) + ' (' + hit.length + (hit.length >= 20 ? '+' : '') + ' Titel)</span>'; }
+                            if (!hit.length) { return '<span class="hs-bad">✗ ' + esc(v) + ' (' + esc(t('notfound')) + ')</span>'; }
+                            if (kind === 'title') { return '<span class="hs-ok">✓ ' + esc(v) + ' (' + hit.length + (hit.length >= 20 ? '+' : '') + ' ' + esc(t('titles')) + ')</span>'; }
                             return Promise.all(hit.map(function (h) { return countFor(kind, h); })).then(function (counts) {
                                 var n = counts.reduce(function (a, b) { return a + (b || 0); }, 0);
-                                return '<span class="hs-ok">✓ ' + esc(hit[0].name) + ' (' + n + ' ' + (n === 1 ? 'Titel' : 'Titel') + ')</span>';
+                                return '<span class="hs-ok">✓ ' + esc(hit[0].name) + ' (' + n + ' ' + esc(t('titles')) + ')</span>';
                             });
                         }, function () { return '<span class="hs-bad">? ' + esc(v) + '</span>'; });
                     })).then(function (parts) {
@@ -382,17 +459,17 @@
                     });
                 }
 
-                var KINDS = [['person', 'Schauspieler'], ['collection', 'Filmreihe'], ['title', 'Titel enthält']];
+                var KINDS = ['person', 'collection', 'title'];
 
                 function addLinkRow(name, kind, values) {
                     var tbody = page.querySelector('#HsLinksTable tbody');
                     var tr = document.createElement('tr');
                     tr.innerHTML =
                         '<td><div class="hs-hashwrap"><span class="hs-hash">#</span><input type="text" class="hs-l-name" placeholder="buddy" /></div></td>' +
-                        '<td><select class="hs-l-kind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select></td>' +
-                        '<td><div class="hs-valwrap"><input type="text" class="hs-l-values" autocomplete="off" placeholder="Namen eintippen – Vorschläge erscheinen" /><div class="hs-drop"></div></div></td>' +
-                        '<td style="white-space:nowrap;"><a class="hs-test" title="Suche mit diesem Tag öffnen (vorher speichern)">testen</a> ' +
-                        '<button type="button" class="hs-del" title="Entfernen">×</button></td>';
+                        '<td><select class="hs-l-kind">' + KINDS.map(function (k) { return '<option value="' + k + '">' + esc(kindLabel(k)) + '</option>'; }).join('') + '</select></td>' +
+                        '<td><div class="hs-valwrap"><input type="text" class="hs-l-values" autocomplete="off" placeholder="' + esc(t('ph_values')) + '" /><div class="hs-drop"></div></div></td>' +
+                        '<td style="white-space:nowrap;"><a class="hs-test" title="' + esc(t('test_t')) + '">' + esc(t('test')) + '</a> ' +
+                        '<button type="button" class="hs-del" title="' + esc(t('del_t')) + '">×</button></td>';
                     tr.querySelector('.hs-l-name').value = name || '';
                     tr.querySelector('.hs-l-kind').value = kind || 'person';
                     tr.querySelector('.hs-l-values').value = values || '';
@@ -445,6 +522,10 @@
                 page.addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fillLanguageSelect();
+                        var code = (I18N && I18N[config.Language]) ? config.Language : 'de';
+                        page.querySelector('#HsLanguage').value = code;
+                        applyLang(code);
                         page.querySelector('#UseBuiltInTerms').checked = config.UseBuiltInTerms !== false;
                         page.querySelector('#EnableSuggestions').checked = config.EnableSuggestions !== false;
                         page.querySelector('#EnableGrid').checked = config.EnableGrid !== false;
@@ -468,6 +549,7 @@
                         config.GridColumns = isNaN(cols) ? 10 : Math.min(20, Math.max(2, cols));
                         config.CustomTerms = page.querySelector('#CustomTerms').value;
                         config.CustomLinks = readLinks();
+                        config.Language = page.querySelector('#HsLanguage').value || 'de';
                         ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
                         });
