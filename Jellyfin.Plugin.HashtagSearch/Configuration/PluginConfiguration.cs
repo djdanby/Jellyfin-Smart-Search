@@ -43,4 +43,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// One per line: "Name|Art|Wert1;Wert2" with Art = person, collection or title.
     /// </summary>
     public string CustomLinks { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the language of the settings page, the help and the suggestions (de, en, fr, ...).
+    /// </summary>
+    public string Language { get; set; } = "de";
 }

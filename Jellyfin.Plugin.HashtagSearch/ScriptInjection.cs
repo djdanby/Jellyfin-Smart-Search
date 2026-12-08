@@ -171,6 +171,7 @@ public class HashtagSearchScriptMiddleware
             grid = config?.EnableGrid ?? true,
             columns = Math.Clamp(config?.GridColumns ?? 10, 2, 20),
             help = config?.ShowHelpButton ?? true,
+            lang = string.IsNullOrWhiteSpace(config?.Language) ? "de" : config!.Language,
         };
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.
@@ -180,8 +181,14 @@ public class HashtagSearchScriptMiddleware
 
     private static string LoadScript()
     {
+        // Übersetzungen zuerst, dann die eigentliche Logik.
+        return LoadResource("i18n.js") + "\n" + LoadResource("suggest.js");
+    }
+
+    private static string LoadResource(string fileName)
+    {
         var asm = Assembly.GetExecutingAssembly();
-        var name = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("suggest.js", StringComparison.OrdinalIgnoreCase));
+        var name = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(fileName, StringComparison.OrdinalIgnoreCase));
         if (name is null)
         {
             return string.Empty;

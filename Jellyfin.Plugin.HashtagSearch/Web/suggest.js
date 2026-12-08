@@ -5,6 +5,23 @@
     window.__hashtagSearchLoaded = true;
 
     var data = window.__hashtagSearchData || { terms: [], special: [] };
+
+    // ---------- Sprache ----------
+    var I18N = window.__hsI18n || {};
+    var LANG = I18N[data.lang] ? data.lang : 'de';
+    var TX = I18N[LANG] || {};
+    var TXDE = I18N.de || {};
+    function t(key, vars) {
+        var s = TX[key] != null ? TX[key] : (TXDE[key] != null ? TXDE[key] : key);
+        if (vars) { Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); }
+        return s;
+    }
+    // Filter-Schlüsselwörter: deutsch oder englisch (der Server versteht beide).
+    var FK = LANG === 'de'
+        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er' }
+        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's' };
+    var SPECIAL = ['FSK0', 'FSK6', 'FSK12', 'FSK16', 'FSK18', '4K', 'FullHD', 'HD', 'SD', FK.seen, FK.unseen, FK.fav, FK.neu]
+        .concat(['70', '80', '90', '2000', '2010', '2020'].map(function (d) { return d + FK.dec; }));
     var libraryTerms = null;
     var loadingLibrary = false;
     var box = null;
@@ -70,10 +87,10 @@
             seen[k] = true;
             list.push({ text: t, key: k, kind: kind });
         }
-        (data.links || []).forEach(function (t) { add(t, 'Eigener Tag'); });
-        (libraryTerms || []).forEach(function (t) { add(t, 'Bibliothek'); });
-        (data.terms || []).forEach(function (t) { add(t, 'Begriff'); });
-        (data.special || []).forEach(function (t) { add(t, 'Filter'); });
+        (data.links || []).forEach(function (x) { add(x, t('own')); });
+        (libraryTerms || []).forEach(function (x) { add(x, t('lib')); });
+        (data.terms || []).forEach(function (x) { add(x, t('termk')); });
+        SPECIAL.forEach(function (x) { add(x, t('filter')); });
         return list;
     }
 
@@ -126,8 +143,8 @@
         if (browseMode) {
             var head = document.createElement('div');
             head.style.cssText = 'padding:8px 12px;font-size:.85em;color:#aaa;border-bottom:1px solid #333;line-height:1.5;';
-            head.innerHTML = '<b style="color:#ddd">#Begriff</b> = Filme &nbsp;·&nbsp; <b style="color:#ddd">##Begriff</b> = Serien<br>' +
-                'Kombinieren: <code>#Action #Komödie</code>, ohne: <code>-#Horror</code> &nbsp;·&nbsp; mehr unter <b style="color:#00a4dc">?</b>';
+            head.innerHTML = '<b style="color:#ddd">#' + esc(t('word')) + '</b> = ' + esc(t('movies')) + ' &nbsp;·&nbsp; <b style="color:#ddd">##' + esc(t('word')) + '</b> = ' + esc(t('series')) + '<br>' +
+                esc(t('combine')) + ': <code>#Action #' + esc(t('comedy')) + '</code>, ' + esc(t('without')) + ': <code>-#Horror</code> &nbsp;·&nbsp; ' + esc(t('more')) + ' <b style="color:#00a4dc">?</b>';
             b.appendChild(head);
         }
         entries.forEach(function (e, i) {
@@ -155,12 +172,12 @@
         if (!empty && !appendable) { hide(); return; }
         loadLibraryTerms();
         var prefix = /^\s*-?##/.test(value) ? '##' : '#';
-        var lib = (libraryTerms || []).slice().sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        var lib = (libraryTerms || []).slice().sort(function (a, b) { return a.localeCompare(b, LANG); });
         var seen = {};
         var list = [];
-        (data.links || []).forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Eigener Tag' }); } });
-        lib.forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Genre/Tag' }); } });
-        (data.special || []).forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Filter' }); } });
+        (data.links || []).forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('own') }); } });
+        lib.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('gt') }); } });
+        SPECIAL.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('filter') }); } });
         browseMode = true;
         entries = list.slice(0, 200).map(function (t) { return { text: t.text, kind: t.kind, prefix: prefix, append: true }; });
         selected = -1; // Enter soll weiter normal suchen
@@ -181,7 +198,7 @@
         list.forEach(function (t) {
             if (!p || t.key.indexOf(p) === 0) { starts.push(t); } else if (t.key.indexOf(p) > 0) { contains.push(t); }
         });
-        starts.sort(function (a, b) { return a.text.localeCompare(b.text, 'de'); });
+        starts.sort(function (a, b) { return a.text.localeCompare(b.text, LANG); });
         entries = starts.concat(contains).slice(0, 12).map(function (t) {
             return { text: t.text, kind: t.kind, prefix: prefix };
         });
@@ -328,7 +345,7 @@
                 });
                 function sorted(map) {
                     return Object.keys(map).map(function (k) { return { name: k, count: map[k] }; })
-                        .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name, 'de'); });
+                        .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name, LANG); });
                 }
                 return { genres: sorted(genres), tags: sorted(tags) };
             }, function () { return { genres: [], tags: [] }; });
@@ -362,14 +379,14 @@
             el.innerHTML = '<span class="hs-muted">' + emptyText + '</span>';
             return;
         }
-        var html = '<div class="hs-sub">Genres</div><div class="hs-chips">' +
+        var html = '<div class="hs-sub">' + esc(t('genres')) + '</div><div class="hs-chips">' +
             data2.genres.map(function (g) { return chip(prefix + g.name, prefix + g.name, g.count); }).join('') + '</div>';
         if (data2.tags.length) {
             var top = data2.tags.slice(0, TOP_TAGS);
-            html += '<div class="hs-sub">Häufigste Tags</div><div class="hs-chips hs-tags">' +
+            html += '<div class="hs-sub">' + esc(t('top_tags')) + '</div><div class="hs-chips hs-tags">' +
                 top.map(function (t) { return chip(prefix + t.name, prefix + t.name, t.count); }).join('') + '</div>';
             if (data2.tags.length > TOP_TAGS) {
-                html += '<button type="button" class="hs-more">Alle ' + data2.tags.length + ' Tags anzeigen</button>';
+                html += '<button type="button" class="hs-more">' + esc(t('all_tags', { n: data2.tags.length })) + '</button>';
             }
         }
         el.innerHTML = html;
@@ -377,9 +394,9 @@
         if (more) {
             more.addEventListener('click', function (e) {
                 e.stopPropagation();
-                var all = data2.tags.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
+                var all = data2.tags.slice().sort(function (a, b) { return a.name.localeCompare(b.name, LANG); });
                 el.querySelector('.hs-tags').innerHTML = all.map(function (t) { return chip(prefix + t.name, prefix + t.name, t.count); }).join('');
-                el.querySelector('.hs-tags').previousElementSibling.textContent = 'Alle Tags (A–Z)';
+                el.querySelector('.hs-tags').previousElementSibling.textContent = t('all_az');
                 more.remove();
             });
         }
@@ -441,30 +458,30 @@
         var overlay = document.createElement('div');
         overlay.id = 'hs-help-overlay';
         overlay.innerHTML =
-            '<div id="hs-help" role="dialog" aria-label="Hilfe zur #-Suche">' +
-            '<button type="button" class="hs-close" aria-label="Schließen">×</button>' +
-            '<h2>Suchen mit #</h2>' +
+            '<div id="hs-help" role="dialog" aria-label="' + esc(t('help_aria')) + '">' +
+            '<button type="button" class="hs-close" aria-label="' + esc(t('close')) + '">×</button>' +
+            '<h2>' + esc(t('help_t')) + '</h2>' +
             '<table>' +
-            ex('#Action', 'Filme mit Genre oder Tag „Action“') +
-            ex('##Action', 'Serien mit Genre oder Tag „Action“') +
-            ex('#Action #Komödie', 'beides') +
-            ex('#Action|#Thriller', 'eins davon') +
-            ex('#Action -#Horror', 'ohne Horror') +
-            ex('#Action 1990-1999', 'nur aus diesen Jahren (auch <code>#90er</code>)') +
+            ex('#Action', esc(t('ex_m'))) +
+            ex('##Action', esc(t('ex_s'))) +
+            ex('#Action #' + t('comedy'), esc(t('both'))) +
+            ex('#Action|#Thriller', esc(t('oneof'))) +
+            ex('#Action -#Horror', esc(t('ex_not'))) +
+            ex('#Action 1990-1999', esc(t('years2')).replace('{a}', '<code>#90' + FK.dec + '</code>')) +
             '</table>' +
-            '<p class="hs-muted">Groß-/Kleinschreibung und Umlaute sind egal, deutsch und englisch gehen beide (<code>#comedy</code> = <code>#Komödie</code>), der Wortanfang reicht (<code>#komö</code>).</p>' +
+            '<p class="hs-muted">' + esc(t('help_note')).replace('{a}', '<code>#comedy</code>').replace('{b}', '<code>#Komödie</code>').replace('{c}', '<code>' + esc(t('prefix_ex')) + '</code>') + '</p>' +
             ((data.links && data.links.length) ?
-                '<h3>Eigene Tags</h3><div class="hs-chips">' +
+                '<h3>' + esc(t('own_tags')) + '</h3><div class="hs-chips">' +
                     data.links.map(function (l) { return chip('#' + l, '#' + l); }).join('') +
                 '</div>' : '') +
-            '<h3>Filter</h3>' +
+            '<h3>' + esc(t('filters')) + '</h3>' +
             '<div class="hs-chips">' +
-                ['FSK0', 'FSK6', 'FSK12', 'FSK16', 'FSK18', '4K', 'FullHD', 'HD', 'SD', 'Ungesehen', 'Gesehen', 'Favorit', 'Neu', '80er', '90er', '2000er', '2010er', '2020er']
+                SPECIAL.filter(function (f) { return f !== '70' + FK.dec; })
                     .map(function (f) { return chip('#' + f, '#' + f); }).join('') +
             '</div>' +
-            '<h3>Filme <span class="hs-muted">(mit #)</span></h3><div id="hs-help-movies"><span class="hs-muted">wird geladen …</span></div>' +
-            '<h3>Serien <span class="hs-muted">(mit ##)</span></h3><div id="hs-help-series"><span class="hs-muted">wird geladen …</span></div>' +
-            '<p class="hs-muted" style="margin-top:1.4em">Alles hier ist anklickbar: ein Klick schreibt den Begriff in die Suchleiste und startet die Suche.</p>' +
+            '<h3>' + esc(t('movies')) + ' <span class="hs-muted">' + esc(t('with1')) + '</span></h3><div id="hs-help-movies"><span class="hs-muted">' + esc(t('loading')) + '</span></div>' +
+            '<h3>' + esc(t('series')) + ' <span class="hs-muted">' + esc(t('with2')) + '</span></h3><div id="hs-help-series"><span class="hs-muted">' + esc(t('loading')) + '</span></div>' +
+            '<p class="hs-muted" style="margin-top:1.4em">' + esc(t('click_note')) + '</p>' +
             '</div>';
         overlay.addEventListener('click', function (e) {
             if (e.target === overlay || e.target.closest('.hs-close')) { closeHelp(); return; }
@@ -473,9 +490,9 @@
         });
         document.body.appendChild(overlay);
 
-        loadTermsByType().then(function (t) {
-            renderSection(document.getElementById('hs-help-movies'), t && t.movies, '#', 'keine Filme mit Genres oder Tags');
-            renderSection(document.getElementById('hs-help-series'), t && t.series, '##', 'keine Serien in der Bibliothek');
+        loadTermsByType().then(function (tt) {
+            renderSection(document.getElementById('hs-help-movies'), tt && tt.movies, '#', esc(t('none_m')));
+            renderSection(document.getElementById('hs-help-series'), tt && tt.series, '##', esc(t('none_s')));
         });
     }
 
@@ -491,7 +508,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'hs-help-btn';
-        btn.title = 'Hilfe zur #-Suche: alle Tags und Filter';
+        btn.title = t('btn_t');
         btn.textContent = '?';
         btn.addEventListener('click', function (e) { e.preventDefault(); openHelp(); });
         inner.appendChild(btn);
