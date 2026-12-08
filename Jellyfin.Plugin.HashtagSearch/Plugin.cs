@@ -73,7 +73,12 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = Name,
+                DisplayName = "Hashtag Search",
                 EmbeddedResourcePath = GetType().Namespace + ".Configuration.configPage.html",
+
+                // Zusätzlich links im Dashboard-Menü anzeigen (Bereich „Plugins“).
+                EnableInMainMenu = true,
+                MenuIcon = "tag",
             },
         ];
     }
