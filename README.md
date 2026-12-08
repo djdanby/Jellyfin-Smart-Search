@@ -198,6 +198,17 @@ Dann:
 
 Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
+## Bauen ohne Internet (offline)
+
+Im Ordner `offline-packages/` liegen die Jellyfin-Pakete (Version 12.4.0). Damit lässt sich das Plugin auch
+ohne Zugriff auf nuget.org bauen (Linux/macOS/WSL, .NET 10 SDK):
+
+```bash
+bash tools/build-offline.sh
+```
+
+Das fertige Plugin liegt danach in `dist/` (Ordner und ZIP).
+
 ## Manuell installieren
 
 1. Das ZIP aus dem Ordner [`releases/`](releases/) (oder aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases)) entpacken
