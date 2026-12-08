@@ -230,6 +230,12 @@ Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
 Gibt es zu einem `#Begriff` keinen Treffer, fällt Jellyfin auf die normale Titelsuche zurück.
 Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
+## Änderungen
+
+- **1.9.1** – Bedeutungssuche mit KI (`?Text`, lokal mit Ollama), Index als geplante Aufgabe, Einstellungsseite neu geordnet
+- **1.8.0** – Mehrsprachig: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch
+- **1.7.3** – erste veröffentlichte Version: #/##-Suche, Filter, eigene Tags, Vorschläge, Hilfe-Button, Raster-Ansicht
+
 ## Autor
 
 RostigerSpieler
