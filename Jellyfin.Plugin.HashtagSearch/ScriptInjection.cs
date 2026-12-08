@@ -67,7 +67,8 @@ public class HashtagSearchScriptMiddleware
     /// <returns>Task.</returns>
     public async Task InvokeAsync(HttpContext context)
     {
-        var enabled = Plugin.Instance?.Configuration.EnableSuggestions ?? true;
+        var config = Plugin.Instance?.Configuration;
+        var enabled = (config?.EnableSuggestions ?? true) || (config?.EnableGrid ?? true);
         if (!enabled || !HttpMethods.IsGet(context.Request.Method) || !IsIndexPath(context.Request.Path.Value))
         {
             await _next(context).ConfigureAwait(false);
@@ -136,10 +137,14 @@ public class HashtagSearchScriptMiddleware
     private static string BuildScriptTag()
     {
         var groups = TermCatalog.ActiveGroups();
+        var config = Plugin.Instance?.Configuration;
         var data = new
         {
             terms = groups.SelectMany(g => g).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
             special = TermCatalog.SpecialFilterNames,
+            suggest = config?.EnableSuggestions ?? true,
+            grid = config?.EnableGrid ?? true,
+            columns = Math.Clamp(config?.GridColumns ?? 10, 2, 20),
         };
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.

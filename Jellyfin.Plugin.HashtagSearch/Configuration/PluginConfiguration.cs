@@ -22,4 +22,14 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether suggestions are shown while typing #Begriffe.
     /// </summary>
     public bool EnableSuggestions { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether #-Suchergebnisse als Raster (statt einer Zeile) angezeigt werden.
+    /// </summary>
+    public bool EnableGrid { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the number of covers per row in the grid.
+    /// </summary>
+    public int GridColumns { get; set; } = 10;
 }
