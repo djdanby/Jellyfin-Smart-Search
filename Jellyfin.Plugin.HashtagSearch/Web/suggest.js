@@ -473,6 +473,13 @@
             (data.semantic === true ? ex(t('sem_example'), esc(t('ex_sem'))) : '') +
             '</table>' +
             '<p class="hs-muted">' + esc(t('help_note')).replace('{a}', '<code>#comedy</code>').replace('{b}', '<code>#Komödie</code>').replace('{c}', '<code>' + esc(t('prefix_ex')) + '</code>') + '</p>' +
+            (data.semantic === true ?
+                '<h3>' + esc(t('sem_help_h')) + '</h3>' +
+                '<p style="margin:.2em 0 .6em">' + esc(t('sem_help_d')).replace('{q}', '<code>?</code>') + '</p>' +
+                '<div class="hs-chips">' +
+                    [t('sem_example'), t('sem_ex2'), t('sem_ex3')].map(function (x) { return chip(x, x); }).join('') +
+                '</div>' +
+                '<p class="hs-muted">' + esc(t('sem_help_note')).replace('{q}', '<code>?</code>') + '</p>' : '') +
             ((data.links && data.links.length) ?
                 '<h3>' + esc(t('own_tags')) + '</h3><div class="hs-chips">' +
                     data.links.map(function (l) { return chip('#' + l, '#' + l); }).join('') +
