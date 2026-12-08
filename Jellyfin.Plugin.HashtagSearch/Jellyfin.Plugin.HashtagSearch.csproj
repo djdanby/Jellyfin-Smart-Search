@@ -5,8 +5,8 @@
     <RootNamespace>Jellyfin.Plugin.HashtagSearch</RootNamespace>
     <Authors>RostigerSpieler</Authors>
     <Company>RostigerSpieler</Company>
-    <AssemblyVersion>1.6.1.0</AssemblyVersion>
-    <FileVersion>1.6.1.0</FileVersion>
+    <AssemblyVersion>1.6.2.0</AssemblyVersion>
+    <FileVersion>1.6.2.0</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>

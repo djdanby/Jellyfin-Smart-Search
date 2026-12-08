@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "Hilfe-Button (?) und Liste beim Klick ins Suchfeld; abgesichert: Fehler im Plugin legen Jellyfin Web nicht mehr lahm",
+  "changelog": "Hilfe zeigt Genres und häufigste Tags mit Anzahl (Jellyfin 12.4: Items/Filters2), ?-Button sitzt mittig neben dem Suchfeld",
   "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern und Vorschlägen beim Tippen.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
@@ -8,7 +8,7 @@
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
   "timestamp": "2026-12-08T00:00:00Z",
-  "version": "1.6.1.0",
+  "version": "1.6.2.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [
