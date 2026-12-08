@@ -22,21 +22,32 @@
         return window.ApiClient || window.apiClient || null;
     }
 
+    function names(list) {
+        return (list || []).map(function (x) { return typeof x === 'string' ? x : (x && x.Name); }).filter(Boolean);
+    }
+
+    // Genres + Tags der Bibliothek. Jellyfin 12.4: Items/Filters2 (Objekte), ältere: Items/Filters (Strings).
+    function fetchFilterNames(api, types) {
+        var params = { UserId: api.getCurrentUserId(), IncludeItemTypes: types, Recursive: true };
+        return api.getJSON(api.getUrl('Items/Filters2', params)).then(function (r) {
+            var list = [].concat(names(r && r.Genres), names(r && r.Tags));
+            if (list.length) { return list; }
+            throw new Error('leer');
+        }).catch(function () {
+            return api.getJSON(api.getUrl('Items/Filters', params)).then(function (r) {
+                return [].concat(names(r && r.Genres), names(r && r.Tags));
+            }, function () { return []; });
+        });
+    }
+
     function loadLibraryTerms() {
         if (libraryTerms || loadingLibrary) { return; }
         var api = apiClient();
         if (!api || typeof api.getCurrentUserId !== 'function') { return; }
         loadingLibrary = true;
-        var url = api.getUrl('Items/Filters', {
-            UserId: api.getCurrentUserId(),
-            IncludeItemTypes: 'Movie,Series',
-            Recursive: true
-        });
-        api.getJSON(url).then(function (r) {
-            libraryTerms = [].concat((r && r.Genres) || [], (r && r.Tags) || []);
+        fetchFilterNames(api, 'Movie,Series').then(function (list) {
+            libraryTerms = list;
             if (activeInput && document.activeElement === activeInput) { update(activeInput); }
-        }, function () {
-            libraryTerms = [];
         });
     }
 
@@ -286,18 +297,31 @@
 
     var termsByType = null;
 
+    // Genres und Tags mit Anzahl pro Typ: Genres komplett, Tags nach Häufigkeit.
     function loadTermsByType() {
         var api = apiClient();
-        if (!api || typeof api.getCurrentUserId !== 'function') { return Promise.resolve({ movies: [], series: [] }); }
+        if (!api || typeof api.getCurrentUserId !== 'function') { return Promise.resolve(null); }
         if (termsByType) { return Promise.resolve(termsByType); }
         function load(type) {
-            var url = api.getUrl('Items/Filters', { UserId: api.getCurrentUserId(), IncludeItemTypes: type, Recursive: true });
-            return api.getJSON(url).then(function (r) {
-                var seen = {};
-                return [].concat((r && r.Genres) || [], (r && r.Tags) || []).filter(function (t) {
-                    var k = norm(t); if (!k || seen[k]) { return false; } seen[k] = 1; return true;
-                }).sort(function (a, b) { return a.localeCompare(b, 'de'); });
-            }, function () { return []; });
+            return api.getItems(api.getCurrentUserId(), {
+                IncludeItemTypes: type,
+                Recursive: true,
+                Fields: 'Genres,Tags',
+                EnableImages: false,
+                EnableUserData: false
+            }).then(function (r) {
+                var genres = {};
+                var tags = {};
+                ((r && r.Items) || []).forEach(function (item) {
+                    (item.Genres || []).forEach(function (g) { genres[g] = (genres[g] || 0) + 1; });
+                    (item.Tags || []).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; });
+                });
+                function sorted(map) {
+                    return Object.keys(map).map(function (k) { return { name: k, count: map[k] }; })
+                        .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name, 'de'); });
+                }
+                return { genres: sorted(genres), tags: sorted(tags) };
+            }, function () { return { genres: [], tags: [] }; });
         }
         return Promise.all([load('Movie'), load('Series')]).then(function (res) {
             termsByType = { movies: res[0], series: res[1] };
@@ -311,15 +335,48 @@
         });
     }
 
-    function chip(query, label) {
-        return '<button type="button" class="hs-chip" data-q="' + esc(query) + '">' + esc(label) + '</button>';
+    function chip(query, label, count) {
+        return '<button type="button" class="hs-chip" data-q="' + esc(query) + '">' + esc(label) +
+            (count ? ' <span class="hs-count">' + count + '</span>' : '') + '</button>';
+    }
+
+    var TOP_TAGS = 40;
+
+    function renderSection(el, data2, prefix, emptyText) {
+        if (!el) { return; }
+        if (!data2 || (!data2.genres.length && !data2.tags.length)) {
+            el.innerHTML = '<span class="hs-muted">' + emptyText + '</span>';
+            return;
+        }
+        var html = '<div class="hs-sub">Genres</div><div class="hs-chips">' +
+            data2.genres.map(function (g) { return chip(prefix + g.name, prefix + g.name, g.count); }).join('') + '</div>';
+        if (data2.tags.length) {
+            var top = data2.tags.slice(0, TOP_TAGS);
+            html += '<div class="hs-sub">Häufigste Tags</div><div class="hs-chips hs-tags">' +
+                top.map(function (t) { return chip(prefix + t.name, prefix + t.name, t.count); }).join('') + '</div>';
+            if (data2.tags.length > TOP_TAGS) {
+                html += '<button type="button" class="hs-more">Alle ' + data2.tags.length + ' Tags anzeigen</button>';
+            }
+        }
+        el.innerHTML = html;
+        var more = el.querySelector('.hs-more');
+        if (more) {
+            more.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var all = data2.tags.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
+                el.querySelector('.hs-tags').innerHTML = all.map(function (t) { return chip(prefix + t.name, prefix + t.name, t.count); }).join('');
+                el.querySelector('.hs-tags').previousElementSibling.textContent = 'Alle Tags (A–Z)';
+                more.remove();
+            });
+        }
     }
 
     function injectHelpCss() {
         if (document.getElementById('hashtagsearch-help-css')) { return; }
         var css =
             '.hs-help-btn{background:none;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:50%;' +
-                'width:2em;height:2em;min-width:2em;margin-left:.6em;cursor:pointer;font-weight:bold;font-size:1em;line-height:1;}' +
+                'width:30px;height:30px;min-width:30px;padding:0;margin:0 0 0 .6em;cursor:pointer;font-weight:bold;font-size:15px;' +
+                'line-height:28px;text-align:center;position:relative;flex-shrink:0;}' +
             '.hs-help-btn:hover{background:#00a4dc;border-color:#00a4dc;color:#fff;}' +
             '#hs-help-overlay{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 2vw;}' +
             '#hs-help{background:#1c1c1c;color:#ddd;border-radius:10px;max-width:980px;width:100%;padding:1.4em 1.8em;box-shadow:0 10px 40px rgba(0,0,0,.7);position:relative;}' +
@@ -332,7 +389,11 @@
             '#hs-help .hs-chip{background:#2c2c2c;border:1px solid #444;color:#ddd;border-radius:999px;padding:.3em .8em;cursor:pointer;font-size:.92em;}' +
             '#hs-help .hs-chip:hover{background:#00a4dc;border-color:#00a4dc;color:#fff;}' +
             '#hs-help .hs-close{position:absolute;top:.6em;right:.8em;background:none;border:none;color:#aaa;font-size:1.6em;cursor:pointer;}' +
-            '#hs-help .hs-muted{opacity:.65;font-size:.9em;}';
+            '#hs-help .hs-muted{opacity:.65;font-size:.9em;font-weight:normal;}' +
+            '#hs-help .hs-count{opacity:.55;font-size:.85em;margin-left:.2em;}' +
+            '#hs-help .hs-sub{margin:.7em 0 .35em;font-size:.9em;opacity:.8;}' +
+            '#hs-help .hs-more{margin-top:.6em;background:none;border:1px solid #555;color:#00a4dc;border-radius:6px;padding:.35em .9em;cursor:pointer;}' +
+            '#hs-help .hs-more:hover{border-color:#00a4dc;}';
         var style = document.createElement('style');
         style.id = 'hashtagsearch-help-css';
         style.textContent = css;
@@ -379,8 +440,8 @@
                 ['FSK0', 'FSK6', 'FSK12', 'FSK16', 'FSK18', '4K', 'FullHD', 'HD', 'SD', 'Ungesehen', 'Gesehen', 'Favorit', 'Neu', '80er', '90er', '2000er', '2010er', '2020er']
                     .map(function (f) { return chip('#' + f, '#' + f); }).join('') +
             '</div>' +
-            '<h3>Genres &amp; Tags – Filme</h3><div class="hs-chips" id="hs-help-movies"><span class="hs-muted">wird geladen …</span></div>' +
-            '<h3>Genres &amp; Tags – Serien</h3><div class="hs-chips" id="hs-help-series"><span class="hs-muted">wird geladen …</span></div>' +
+            '<h3>Filme <span class="hs-muted">(mit #)</span></h3><div id="hs-help-movies"><span class="hs-muted">wird geladen …</span></div>' +
+            '<h3>Serien <span class="hs-muted">(mit ##)</span></h3><div id="hs-help-series"><span class="hs-muted">wird geladen …</span></div>' +
             '<p class="hs-muted" style="margin-top:1.4em">Ein Klick startet die Suche. Beim Tippen von <code>#</code> erscheinen passende Vorschläge.</p>' +
             '</div>';
         overlay.addEventListener('click', function (e) {
@@ -391,10 +452,8 @@
         document.body.appendChild(overlay);
 
         loadTermsByType().then(function (t) {
-            var m = document.getElementById('hs-help-movies');
-            var s = document.getElementById('hs-help-series');
-            if (m) { m.innerHTML = t.movies.length ? t.movies.map(function (x) { return chip('#' + x, '#' + x); }).join('') : '<span class="hs-muted">keine</span>'; }
-            if (s) { s.innerHTML = t.series.length ? t.series.map(function (x) { return chip('##' + x, '##' + x); }).join('') : '<span class="hs-muted">keine Serien in der Bibliothek</span>'; }
+            renderSection(document.getElementById('hs-help-movies'), t && t.movies, '#', 'keine Filme mit Genres oder Tags');
+            renderSection(document.getElementById('hs-help-series'), t && t.series, '##', 'keine Serien in der Bibliothek');
         });
     }
 
@@ -414,9 +473,24 @@
         btn.textContent = '?';
         btn.addEventListener('click', function (e) { e.preventDefault(); openHelp(); });
         inner.appendChild(btn);
+        alignHelpButton();
     }
 
-    setInterval(ensureHelpButton, 500);
+    // Senkrecht genau auf die Mitte des Eingabefelds setzen (der Container hat oben Platz fürs Label).
+    function alignHelpButton() {
+        var btn = document.querySelector('#searchPage .hs-help-btn');
+        var input = document.querySelector('#searchPage #searchTextInput, #searchPage input.searchfields-txtSearch');
+        if (!btn || !input || !btn.offsetParent) { return; }
+        btn.style.top = '0px';
+        var bi = input.getBoundingClientRect();
+        var bb = btn.getBoundingClientRect();
+        var diff = Math.round((bi.top + bi.height / 2) - (bb.top + bb.height / 2));
+        btn.style.top = diff + 'px';
+    }
+
+    window.addEventListener('resize', alignHelpButton);
+
+    setInterval(function () { ensureHelpButton(); alignHelpButton(); }, 500);
 
     // Jellyfin baut die Seiten ohne Neuladen um – leicht und regelmäßig nachsehen.
     setInterval(updateGrid, 400);
