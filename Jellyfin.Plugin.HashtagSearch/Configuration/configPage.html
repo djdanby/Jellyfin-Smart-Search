@@ -119,6 +119,60 @@
                         </div>
                     </div>
 
+                    <details>
+                        <summary data-t="special">Spezialfilter</summary>
+                        <table class="hs" id="HsSpecialTable"></table>
+                        <p id="HsSpecialNote"></p>
+                    </details>
+
+                    <details>
+                        <summary data-t="builtin">Eingebaute Begriffe</summary>
+                        <table class="hs">
+                            <thead><tr><th data-t="th_term">Begriff</th><th data-t="th_eq">gleichwertig</th></tr></thead>
+                            <tbody>
+                                    <tr><td>#Action</td><td></td></tr>
+                                    <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
+                                    <tr><td>#Animation</td><td>#Animiert #Zeichentrick #Trickfilm #Anime</td></tr>
+                                    <tr><td>#Komödie</td><td>#Komodie #Comedy #Lustig</td></tr>
+                                    <tr><td>#Krimi</td><td>#Crime #Verbrechen</td></tr>
+                                    <tr><td>#Dokumentarfilm</td><td>#Documentary #Doku #Dokumentation #Dokumentarisch</td></tr>
+                                    <tr><td>#Drama</td><td></td></tr>
+                                    <tr><td>#Familie</td><td>#Family #Familienfilm</td></tr>
+                                    <tr><td>#Fantasy</td><td>#Fantasie</td></tr>
+                                    <tr><td>#Historie</td><td>#History #Geschichte #Historisch #Historienfilm</td></tr>
+                                    <tr><td>#Horror</td><td>#Grusel</td></tr>
+                                    <tr><td>#Musik</td><td>#Music</td></tr>
+                                    <tr><td>#Musical</td><td></td></tr>
+                                    <tr><td>#Mystery</td><td></td></tr>
+                                    <tr><td>#Liebesfilm</td><td>#Romance #Romantik #Romantisch #Liebe</td></tr>
+                                    <tr><td>#Science Fiction</td><td>#Sci-Fi #SciFi #SF #Science-Fiction</td></tr>
+                                    <tr><td>#TV-Film</td><td>#TV Movie #Fernsehfilm</td></tr>
+                                    <tr><td>#Thriller</td><td></td></tr>
+                                    <tr><td>#Kriegsfilm</td><td>#War #Krieg</td></tr>
+                                    <tr><td>#Western</td><td></td></tr>
+                                    <tr><td>#Kids</td><td>#Kinder #Kinderfilm</td></tr>
+                                    <tr><td>#News</td><td>#Nachrichten</td></tr>
+                                    <tr><td>#Reality</td><td>#Reality-TV</td></tr>
+                                    <tr><td>#Soap</td><td>#Seifenoper</td></tr>
+                                    <tr><td>#Talk</td><td>#Talkshow</td></tr>
+                                    <tr><td>#Politik</td><td>#Politics</td></tr>
+                                    <tr><td>#Biografie</td><td>#Biographie #Biography #Biopic</td></tr>
+                                    <tr><td>#Sport</td><td></td></tr>
+                                    <tr><td>#Film-Noir</td><td>#Noir</td></tr>
+                                    <tr><td>#Kurzfilm</td><td>#Short</td></tr>
+                                    <tr><td>#Game-Show</td><td>#Spielshow #Quizshow</td></tr>
+                                    <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
+                            </tbody>
+                        </table>
+                        <p data-h="builtin_d">Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
+                    </details>
+
+                    <details id="HashtagSearchOverview">
+                        <summary data-t="overview">Tag-Übersicht deiner Bibliothek</summary>
+                        <p class="fieldDescription" data-t="overview_d">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
+                        <div id="HashtagSearchOverviewBody" data-t="loading">wird geladen …</div>
+                    </details>
+
                     <h3 style="margin-top:2em;" data-t="sem_h">Bedeutungssuche mit KI (Ollama)</h3>
                     <p class="fieldDescription" style="margin-top:0;" data-h="sem_d">Mit <code>?</code> sucht Jellyfin nach Bedeutung statt nach genauen Wörtern.</p>
                     <div class="checkboxContainer">
@@ -156,59 +210,6 @@
                     </div>
                 </form>
 
-                <details>
-                    <summary data-t="special">Spezialfilter</summary>
-                    <table class="hs" id="HsSpecialTable"></table>
-                    <p id="HsSpecialNote"></p>
-                </details>
-
-                <details>
-                    <summary data-t="builtin">Eingebaute Begriffe</summary>
-                    <table class="hs">
-                        <thead><tr><th data-t="th_term">Begriff</th><th data-t="th_eq">gleichwertig</th></tr></thead>
-                        <tbody>
-                                <tr><td>#Action</td><td></td></tr>
-                                <tr><td>#Abenteuer</td><td>#Adventure</td></tr>
-                                <tr><td>#Animation</td><td>#Animiert #Zeichentrick #Trickfilm #Anime</td></tr>
-                                <tr><td>#Komödie</td><td>#Komodie #Comedy #Lustig</td></tr>
-                                <tr><td>#Krimi</td><td>#Crime #Verbrechen</td></tr>
-                                <tr><td>#Dokumentarfilm</td><td>#Documentary #Doku #Dokumentation #Dokumentarisch</td></tr>
-                                <tr><td>#Drama</td><td></td></tr>
-                                <tr><td>#Familie</td><td>#Family #Familienfilm</td></tr>
-                                <tr><td>#Fantasy</td><td>#Fantasie</td></tr>
-                                <tr><td>#Historie</td><td>#History #Geschichte #Historisch #Historienfilm</td></tr>
-                                <tr><td>#Horror</td><td>#Grusel</td></tr>
-                                <tr><td>#Musik</td><td>#Music</td></tr>
-                                <tr><td>#Musical</td><td></td></tr>
-                                <tr><td>#Mystery</td><td></td></tr>
-                                <tr><td>#Liebesfilm</td><td>#Romance #Romantik #Romantisch #Liebe</td></tr>
-                                <tr><td>#Science Fiction</td><td>#Sci-Fi #SciFi #SF #Science-Fiction</td></tr>
-                                <tr><td>#TV-Film</td><td>#TV Movie #Fernsehfilm</td></tr>
-                                <tr><td>#Thriller</td><td></td></tr>
-                                <tr><td>#Kriegsfilm</td><td>#War #Krieg</td></tr>
-                                <tr><td>#Western</td><td></td></tr>
-                                <tr><td>#Kids</td><td>#Kinder #Kinderfilm</td></tr>
-                                <tr><td>#News</td><td>#Nachrichten</td></tr>
-                                <tr><td>#Reality</td><td>#Reality-TV</td></tr>
-                                <tr><td>#Soap</td><td>#Seifenoper</td></tr>
-                                <tr><td>#Talk</td><td>#Talkshow</td></tr>
-                                <tr><td>#Politik</td><td>#Politics</td></tr>
-                                <tr><td>#Biografie</td><td>#Biographie #Biography #Biopic</td></tr>
-                                <tr><td>#Sport</td><td></td></tr>
-                                <tr><td>#Film-Noir</td><td>#Noir</td></tr>
-                                <tr><td>#Kurzfilm</td><td>#Short</td></tr>
-                                <tr><td>#Game-Show</td><td>#Spielshow #Quizshow</td></tr>
-                                <tr><td>#Superheld</td><td>#Superhelden #Superhero</td></tr>
-                        </tbody>
-                    </table>
-                    <p data-h="builtin_d">Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
-                </details>
-
-                <details id="HashtagSearchOverview">
-                    <summary data-t="overview">Tag-Übersicht deiner Bibliothek</summary>
-                    <p class="fieldDescription" data-t="overview_d">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
-                    <div id="HashtagSearchOverviewBody" data-t="loading">wird geladen …</div>
-                </details>
             </div>
         </div>
 
