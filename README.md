@@ -12,6 +12,9 @@ Genre- und Tag-Suche direkt in der normalen Suchleiste:
 | `##Action` | alle **Serien** mit dem Genre oder Tag „Action“ |
 | `#comedy` | gleich wie `#Komödie` (deutsch und englisch gehen beide) |
 | `#Krieg #Drama` | nur Titel mit **beidem** (UND) |
+| `#Action\|#Thriller` | Titel mit **einem davon** (ODER) |
+| `#Action -#Horror` | Action, aber **ohne** Horror |
+| `#Action 1990-1999` | nur aus diesen Jahren (auch `#Action 1995`, `#90er`) |
 | `#scifi` | findet „Science Fiction“ und „Sci-Fi & Fantasy“ |
 | `#komö` | Wortanfang reicht, wenn es keinen exakten Treffer gibt |
 | `Krieg` (ohne #) | normale Jellyfin-Suche wie bisher |
@@ -21,11 +24,36 @@ Benutzerrechte und Bibliotheksfreigaben werden beachtet.
 Gesucht wird in **Genres und Tags**. Sammel-Genres wie „Action & Adventure“
 werden auch über ihre Teile gefunden (`#adventure`).
 
+## Spezialfilter
+
+| Filter | findet |
+|---|---|
+| `#FSK0` `#FSK6` `#FSK12` `#FSK16` `#FSK18` | deutsche Altersfreigabe (auch `#ab12`) |
+| `#4K` | ab 4K (auch `#UHD`, `#2160p`) |
+| `#FullHD` | 1080p |
+| `#HD` | 720p und 1080p |
+| `#SD` | unter 720p |
+| `#Ungesehen` / `#Gesehen` | nach deinem Gesehen-Status |
+| `#Favorit` | deine Favoriten |
+| `#Neu` | in den letzten 30 Tagen hinzugekommen |
+| `#90er` `#2010er` | Jahrzehnt |
+
+Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung gilt nur für Filme.
+
+## Vorschläge beim Tippen
+
+Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
+(Genres und Tags aus deiner Bibliothek, Synonyme, Spezialfilter).
+Pfeiltasten zum Auswählen, Enter oder Tab zum Übernehmen, Esc zum Schließen.
+In den Einstellungen abschaltbar.
+
 ## Einstellungen
 
 Dashboard → Plugins → Hashtag Search:
 
 - **Eingebaute Begriffe verwenden**: an/aus
+- **Vorschläge beim Tippen**: an/aus
+- **Tag-Übersicht**: alle Genres und Tags deiner Bibliothek mit Anzahl Filme/Serien, anklickbar
 - **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
   ```
   Zombie = Zombies, Untote
@@ -91,7 +119,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Installieren
 
-1. Den Ordner `HashtagSearch_1.3.0.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Den Ordner `HashtagSearch_1.4.0.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
