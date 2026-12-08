@@ -67,9 +67,8 @@ public class HashtagSearchScriptMiddleware
     /// <returns>Task.</returns>
     public async Task InvokeAsync(HttpContext context)
     {
-        var config = Plugin.Instance?.Configuration;
-        var enabled = (config?.EnableSuggestions ?? true) || (config?.EnableGrid ?? true);
-        if (!enabled || !HttpMethods.IsGet(context.Request.Method) || !IsIndexPath(context.Request.Path.Value))
+        // Zuerst nur Pfad prüfen: alle anderen Anfragen (API, Bilder, ...) laufen unberührt durch.
+        if (!HttpMethods.IsGet(context.Request.Method) || !IsIndexPath(context.Request.Path.Value) || !IsEnabled())
         {
             await _next(context).ConfigureAwait(false);
             return;
@@ -108,7 +107,14 @@ public class HashtagSearchScriptMiddleware
             var headEnd = html.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
             if (headEnd >= 0 && !html.Contains(Marker, StringComparison.Ordinal))
             {
-                html = html.Insert(headEnd, BuildScriptTag());
+                try
+                {
+                    html = html.Insert(headEnd, BuildScriptTag());
+                }
+                catch (Exception)
+                {
+                    // Im Fehlerfall die Seite unverändert ausliefern – nie Jellyfin Web kaputtmachen.
+                }
             }
 
             var bytes = Encoding.UTF8.GetBytes(html);
@@ -120,6 +126,19 @@ public class HashtagSearchScriptMiddleware
 
         buffer.Position = 0;
         await buffer.CopyToAsync(original).ConfigureAwait(false);
+    }
+
+    private static bool IsEnabled()
+    {
+        try
+        {
+            var config = Plugin.Instance?.Configuration;
+            return (config?.EnableSuggestions ?? true) || (config?.EnableGrid ?? true) || (config?.ShowHelpButton ?? true);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private static bool IsIndexPath(string? path)
@@ -137,7 +156,7 @@ public class HashtagSearchScriptMiddleware
     private static string BuildScriptTag()
     {
         var groups = TermCatalog.ActiveGroups();
-        var config = Plugin.Instance?.Configuration;
+        var config = TermCatalog.SafeConfig();
         var data = new
         {
             terms = groups.SelectMany(g => g).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
@@ -145,6 +164,7 @@ public class HashtagSearchScriptMiddleware
             suggest = config?.EnableSuggestions ?? true,
             grid = config?.EnableGrid ?? true,
             columns = Math.Clamp(config?.GridColumns ?? 10, 2, 20),
+            help = config?.ShowHelpButton ?? true,
         };
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.

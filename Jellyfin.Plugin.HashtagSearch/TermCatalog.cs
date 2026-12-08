@@ -143,7 +143,7 @@ internal static class TermCatalog
     /// <returns>Die Gruppen.</returns>
     internal static List<string[]> ActiveGroups()
     {
-        var config = Plugin.Instance?.Configuration;
+        var config = SafeConfig();
         var groups = new List<string[]>();
         if (config?.UseBuiltInTerms ?? true)
         {
@@ -152,6 +152,22 @@ internal static class TermCatalog
 
         groups.AddRange(ParseCustomTerms(config?.CustomTerms));
         return groups;
+    }
+
+    /// <summary>
+    /// Die Einstellungen, oder null, falls sie nicht geladen werden können.
+    /// </summary>
+    /// <returns>Die Einstellungen oder null.</returns>
+    internal static Configuration.PluginConfiguration? SafeConfig()
+    {
+        try
+        {
+            return Plugin.Instance?.Configuration;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>

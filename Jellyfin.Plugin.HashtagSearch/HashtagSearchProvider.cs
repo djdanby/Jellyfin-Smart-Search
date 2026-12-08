@@ -64,7 +64,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
 
     /// <inheritdoc />
     Task<IReadOnlyList<SearchResult>> ISearchProvider.SearchAsync(SearchProviderQuery query, CancellationToken cancellationToken)
-        => Task.FromResult(Search(query, cancellationToken));
+        => Task.FromResult(SafeSearch(query, cancellationToken));
 
     /// <inheritdoc />
     public async IAsyncEnumerable<SearchResult> SearchAsync(
@@ -72,7 +72,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         await Task.Yield();
-        foreach (var result in Search(query, cancellationToken))
+        foreach (var result in SafeSearch(query, cancellationToken))
         {
             yield return result;
         }
@@ -124,6 +124,24 @@ public class HashtagSearchProvider : IExternalSearchProvider
             TermKind.Sd => w is > 0 and < 1200 && h < 700,
             _ => false,
         };
+    }
+
+    private IReadOnlyList<SearchResult> SafeSearch(SearchProviderQuery query, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Search(query, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            // Ein Fehler in der #-Suche darf die normale Jellyfin-Suche nie lahmlegen.
+            _logger.LogError(ex, "Hashtag-Suche fehlgeschlagen für \"{Query}\"", query.SearchTerm);
+            return [];
+        }
     }
 
     private IReadOnlyList<SearchResult> Search(SearchProviderQuery query, CancellationToken cancellationToken)
