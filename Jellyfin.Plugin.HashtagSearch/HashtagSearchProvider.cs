@@ -60,7 +60,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
 
     /// <inheritdoc />
     public bool CanSearch(SearchProviderQuery query)
-        => HashtagQuery.Parse(query.SearchTerm) is not null;
+        => Plugin.IsActiveCopy && HashtagQuery.Parse(query.SearchTerm) is not null;
 
     /// <inheritdoc />
     Task<IReadOnlyList<SearchResult>> ISearchProvider.SearchAsync(SearchProviderQuery query, CancellationToken cancellationToken)
@@ -171,6 +171,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
             : null;
 
         var aliasLookup = TermCatalog.BuildAliasLookup(TermCatalog.ActiveGroups());
+        var links = TermCatalog.ActiveLinks();
 
         var items = _libraryManager.GetItemList(BuildQuery(query, user, kind));
         var keysById = new Dictionary<Guid, HashSet<string>>();
@@ -198,6 +199,13 @@ public class HashtagSearchProvider : IExternalSearchProvider
                 {
                     var wanted = TermCatalog.Expand(term.Text, aliasLookup);
                     var exact = items.Where(i => keysById[i.Id].Overlaps(wanted)).Select(i => i.Id).ToHashSet();
+
+                    // Eigene Tags (Schauspieler, Filmreihe, Titel) mit gleichem Namen dazunehmen.
+                    foreach (var link in links.Where(l => wanted.Contains(TermCatalog.Normalize(l.Name))))
+                    {
+                        exact.UnionWith(MatchLink(link, items, query, user, kind));
+                    }
+
                     if (exact.Count > 0)
                     {
                         return exact;
@@ -280,6 +288,76 @@ public class HashtagSearchProvider : IExternalSearchProvider
             .Take(limit)
             .Select((item, index) => new SearchResult(item.Id, 100f - (index * 0.001f)))
             .ToList();
+    }
+
+    /// <summary>
+    /// Welche der gefundenen Titel passen zu einem eigenen Tag?
+    /// </summary>
+    private HashSet<Guid> MatchLink(CustomLink link, IReadOnlyCollection<BaseItem> items, SearchProviderQuery query, User? user, BaseItemKind kind)
+    {
+        var allowed = items.Select(i => i.Id).ToHashSet();
+        var result = new HashSet<Guid>();
+        try
+        {
+            switch (link.Kind)
+            {
+                case CustomLinkKind.Person:
+                    foreach (var name in link.Values)
+                    {
+                        var person = _libraryManager.GetPerson(name);
+                        if (person is null)
+                        {
+                            continue;
+                        }
+
+                        var q = BuildQuery(query, user, kind);
+                        q.PersonIds = [person.Id];
+                        result.UnionWith(_libraryManager.GetItemIds(q).Where(allowed.Contains));
+                    }
+
+                    break;
+
+                case CustomLinkKind.Collection:
+                {
+                    var wantedNames = link.Values.Select(TermCatalog.Normalize).Where(v => v.Length > 0).ToList();
+                    var boxSets = _libraryManager.GetItemList(new InternalItemsQuery(user)
+                    {
+                        IncludeItemTypes = [BaseItemKind.BoxSet],
+                        Recursive = true,
+                    });
+                    foreach (var box in boxSets)
+                    {
+                        var boxName = TermCatalog.Normalize(box.Name);
+                        if (!wantedNames.Any(w => boxName.Contains(w, StringComparison.Ordinal)))
+                        {
+                            continue;
+                        }
+
+                        if (box is Folder folder)
+                        {
+                            result.UnionWith(folder.GetLinkedChildren().Select(c => c.Id).Where(allowed.Contains));
+                        }
+                    }
+
+                    break;
+                }
+
+                case CustomLinkKind.Title:
+                {
+                    var parts = link.Values.Select(TermCatalog.Normalize).Where(v => v.Length > 0).ToList();
+                    result.UnionWith(items
+                        .Where(i => parts.Any(p => TermCatalog.Normalize(i.Name).Contains(p, StringComparison.Ordinal)))
+                        .Select(i => i.Id));
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Eigener Tag \"{Name}\" konnte nicht ausgewertet werden", link.Name);
+        }
+
+        return result;
     }
 
     private HashSet<Guid> LookupIds(SearchProviderQuery query, User? user, BaseItemKind kind, bool? isPlayed = null, bool? isFavorite = null)

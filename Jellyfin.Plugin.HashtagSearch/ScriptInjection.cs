@@ -132,6 +132,11 @@ public class HashtagSearchScriptMiddleware
     {
         try
         {
+            if (!Plugin.IsActiveCopy)
+            {
+                return false;
+            }
+
             var config = Plugin.Instance?.Configuration;
             return (config?.EnableSuggestions ?? true) || (config?.EnableGrid ?? true) || (config?.ShowHelpButton ?? true);
         }
@@ -160,6 +165,7 @@ public class HashtagSearchScriptMiddleware
         var data = new
         {
             terms = groups.SelectMany(g => g).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            links = TermCatalog.ActiveLinks().Select(l => l.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
             special = TermCatalog.SpecialFilterNames,
             suggest = config?.EnableSuggestions ?? true,
             grid = config?.EnableGrid ?? true,
