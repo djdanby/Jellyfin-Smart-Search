@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Jellyfin.Plugin.HashtagSearch.Configuration;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
@@ -29,6 +30,31 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// Gets the current plugin instance (für den Zugriff auf die Einstellungen).
     /// </summary>
     public static Plugin? Instance { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether this is the newest loaded copy of the plugin.
+    /// Jellyfin kann bei Neustarts über das Dashboard alte Versionen mitladen (gesperrte Dateien);
+    /// dann arbeitet nur die neueste Kopie, alle älteren tun nichts.
+    /// </summary>
+    internal static bool IsActiveCopy
+    {
+        get
+        {
+            try
+            {
+                var own = typeof(Plugin).Assembly.GetName();
+                var newest = AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(a => a.GetName())
+                    .Where(n => string.Equals(n.Name, own.Name, StringComparison.Ordinal))
+                    .Max(n => n.Version);
+                return own.Version is null || newest is null || own.Version >= newest;
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+    }
 
     /// <inheritdoc />
     public override string Name => "Hashtag Search";

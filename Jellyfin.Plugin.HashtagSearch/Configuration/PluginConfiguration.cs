@@ -37,4 +37,10 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether the help button (?) is shown next to the search field.
     /// </summary>
     public bool ShowHelpButton { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the custom tags bound to people, collections or titles.
+    /// One per line: "Name|Art|Wert1;Wert2" with Art = person, collection or title.
+    /// </summary>
+    public string CustomLinks { get; set; } = string.Empty;
 }

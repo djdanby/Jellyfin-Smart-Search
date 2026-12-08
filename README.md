@@ -24,6 +24,19 @@ Benutzerrechte und Bibliotheksfreigaben werden beachtet.
 Gesucht wird in **Genres und Tags**. Sammel-Genres wie „Action & Adventure“
 werden auch über ihre Teile gefunden (`#adventure`).
 
+## Eigene Tags für Schauspieler, Filmreihen und Titel
+
+In den Einstellungen unter „Eigene Tags“ kannst du Begriffe selbst anlegen:
+
+| Tag | gebunden an | Werte | findet |
+|---|---|---|---|
+| `buddy` | Schauspieler | `Bud Spencer, Terence Hill` | `#buddy` = alle Filme mit einem der beiden |
+| `marvel` | Filmreihe | `Marvel` | alle Filme aus Sammlungen mit „Marvel“ im Namen |
+| `terminator` | Titel enthält | `Terminator` | alle Filme mit „Terminator“ im Titel |
+
+Neue Filme werden automatisch mitgefunden. Mit `##buddy` geht es genauso für Serien,
+und alles lässt sich kombinieren: `#buddy #Western`, `#buddy -#Komödie`.
+
 ## Spezialfilter
 
 | Filter | findet |
@@ -66,6 +79,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Vorschläge beim Tippen**: an/aus
 - **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
 - **Hilfe-Button (?)**: an/aus
+- **Eigene Tags**: Begriff an Schauspieler, Filmreihe oder Titel binden
 - **Tag-Übersicht**: alle Genres und Tags deiner Bibliothek mit Anzahl Filme/Serien, anklickbar
 - **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
   ```
@@ -132,7 +146,7 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ## Installieren
 
-1. Den Ordner `HashtagSearch_1.6.3.0` in den Plugin-Ordner von Jellyfin kopieren
+1. Den Ordner `HashtagSearch_1.7.1.0` in den Plugin-Ordner von Jellyfin kopieren
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`

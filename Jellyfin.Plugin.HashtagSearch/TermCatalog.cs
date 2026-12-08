@@ -138,6 +138,54 @@ internal static class TermCatalog
     }
 
     /// <summary>
+    /// Liest eigene Tags aus den Einstellungen: "Name|Art|Wert1;Wert2" pro Zeile.
+    /// </summary>
+    /// <param name="text">Der Text aus den Einstellungen.</param>
+    /// <returns>Die eigenen Tags.</returns>
+    internal static List<CustomLink> ParseCustomLinks(string? text)
+    {
+        var result = new List<CustomLink>();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return result;
+        }
+
+        foreach (var rawLine in text.Split('\n'))
+        {
+            var parts = rawLine.Split('|');
+            if (parts.Length < 3)
+            {
+                continue;
+            }
+
+            var name = parts[0].Trim().TrimStart('#').Trim();
+            var kind = parts[1].Trim().ToLowerInvariant() switch
+            {
+                "person" or "schauspieler" or "people" => CustomLinkKind.Person,
+                "collection" or "filmreihe" or "boxset" or "sammlung" => CustomLinkKind.Collection,
+                "title" or "titel" => CustomLinkKind.Title,
+                _ => (CustomLinkKind?)null,
+            };
+            var values = parts[2]
+                .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(v => v.Length > 0)
+                .ToArray();
+            if (name.Length > 0 && kind is not null && values.Length > 0)
+            {
+                result.Add(new CustomLink(name, kind.Value, values));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Alle eigenen Tags laut Einstellungen.
+    /// </summary>
+    /// <returns>Die eigenen Tags.</returns>
+    internal static List<CustomLink> ActiveLinks() => ParseCustomLinks(SafeConfig()?.CustomLinks);
+
+    /// <summary>
     /// Alle aktiven Synonym-Gruppen laut Einstellungen.
     /// </summary>
     /// <returns>Die Gruppen.</returns>
@@ -237,3 +285,26 @@ internal static class TermCatalog
         }
     }
 }
+
+/// <summary>
+/// Woran ein eigener Tag gebunden ist.
+/// </summary>
+internal enum CustomLinkKind
+{
+    /// <summary>Schauspieler/Regie/Mitwirkende.</summary>
+    Person,
+
+    /// <summary>Filmreihe (Jellyfin-Sammlung).</summary>
+    Collection,
+
+    /// <summary>Titel enthält.</summary>
+    Title,
+}
+
+/// <summary>
+/// Ein eigener Tag, z. B. "buddy" → Personen "Bud Spencer", "Terence Hill".
+/// </summary>
+/// <param name="Name">Name des Tags (ohne #).</param>
+/// <param name="Kind">Art der Bindung.</param>
+/// <param name="Values">Personen, Sammlungen oder Titelteile.</param>
+internal sealed record CustomLink(string Name, CustomLinkKind Kind, string[] Values);

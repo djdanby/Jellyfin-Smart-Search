@@ -70,6 +70,7 @@
             seen[k] = true;
             list.push({ text: t, key: k, kind: kind });
         }
+        (data.links || []).forEach(function (t) { add(t, 'Eigener Tag'); });
         (libraryTerms || []).forEach(function (t) { add(t, 'Bibliothek'); });
         (data.terms || []).forEach(function (t) { add(t, 'Begriff'); });
         (data.special || []).forEach(function (t) { add(t, 'Filter'); });
@@ -157,6 +158,7 @@
         var lib = (libraryTerms || []).slice().sort(function (a, b) { return a.localeCompare(b, 'de'); });
         var seen = {};
         var list = [];
+        (data.links || []).forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Eigener Tag' }); } });
         lib.forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Genre/Tag' }); } });
         (data.special || []).forEach(function (t) { var k = norm(t); if (k && !seen[k]) { seen[k] = 1; list.push({ text: t, kind: 'Filter' }); } });
         browseMode = true;
@@ -451,6 +453,10 @@
             ex('#Action 1990-1999', 'nur aus diesen Jahren (auch <code>#90er</code>)') +
             '</table>' +
             '<p class="hs-muted">Groß-/Kleinschreibung und Umlaute sind egal, deutsch und englisch gehen beide (<code>#comedy</code> = <code>#Komödie</code>), der Wortanfang reicht (<code>#komö</code>).</p>' +
+            ((data.links && data.links.length) ?
+                '<h3>Eigene Tags</h3><div class="hs-chips">' +
+                    data.links.map(function (l) { return chip('#' + l, '#' + l); }).join('') +
+                '</div>' : '') +
             '<h3>Filter</h3>' +
             '<div class="hs-chips">' +
                 ['FSK0', 'FSK6', 'FSK12', 'FSK16', 'FSK18', '4K', 'FullHD', 'HD', 'SD', 'Ungesehen', 'Gesehen', 'Favorit', 'Neu', '80er', '90er', '2000er', '2010er', '2020er']
