@@ -7,10 +7,6 @@
 
 Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.4**
 
-> Formerly **Hashtag Search** / früher **Hashtag Search**. Updating from it: delete the old `HashtagSearch_…` folder in the plugin folder –
-> settings and the AI index are taken over automatically. / Beim Update den alten Ordner `HashtagSearch_…` im Plugin-Ordner löschen –
-> Einstellungen und KI-Index werden automatisch übernommen.
-
 **[English](#english)** · **[Deutsch](#deutsch)**
 
 ---
