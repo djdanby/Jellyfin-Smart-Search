@@ -3,11 +3,19 @@
     "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
     "name": "Hashtag Search",
     "overview": "Genre and tag search with # (movies) and ## (series) – Genre- und Tag-Suche per # und ##",
-    "description": "Extends the Jellyfin search: #Action finds movies, ##Action series with this genre or tag. Combine, OR, exclude (-#Horror), years and decades, special filters (age rating, 4K, unwatched, favorites, new, stars e.g. #Stars>7), custom tags for actors, movie series, titles and own terms, clickable suggestions while typing, help button and grid view. AI search by meaning with ?text (locally with Ollama), also knows actors and directors. 10 languages.\n\nErweitert die Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren, ODER, ausschließen (-#Horror), Jahre und Jahrzehnte, Spezialfilter (FSK, 4K, ungesehen, Favoriten, neu, Sterne z. B. #Sterne>7), eigene Tags für Schauspieler, Filmreihen, Titel und eigene Begriffe, anklickbare Vorschläge beim Tippen, Hilfe-Button und Raster-Ansicht. KI-Bedeutungssuche mit ?Text (lokal mit Ollama), kennt auch Darsteller und Regie. 10 Sprachen.",
+    "description": "Extends the Jellyfin search: #Action finds movies, ##Action series with this genre or tag. Combine, OR, exclude (-#Horror), years and decades, special filters (age rating, 4K, unwatched, favorites, new, stars e.g. #Stars>7), custom tags for actors, movie series, titles and own terms, clickable suggestions while typing, help button with number of results and grid view. AI search by meaning with ?text (locally with Ollama), also knows actors and directors. Admins and moderators can also search by file, video and audio format and resolution (#mkv, #hevc, #dts, #<720). 10 languages.\n\nErweitert die Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren, ODER, ausschließen (-#Horror), Jahre und Jahrzehnte, Spezialfilter (FSK, 4K, ungesehen, Favoriten, neu, Sterne z. B. #Sterne>7), eigene Tags für Schauspieler, Filmreihen, Titel und eigene Begriffe, anklickbare Vorschläge beim Tippen, Hilfe-Button mit Trefferanzahl und Raster-Ansicht. KI-Bedeutungssuche mit ?Text (lokal mit Ollama), kennt auch Darsteller und Regie. Admins und Moderatoren suchen zusätzlich nach Datei-, Video- und Tonformat sowie Auflösung (#mkv, #hevc, #dts, #<720). 10 Sprachen.",
     "owner": "RostigerSpieler",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
     "versions": [
+      {
+        "version": "1.9.9.1",
+        "changelog": "Nur Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (#mkv, #hevc, #dts, #<720); Moderatoren in den Einstellungen anhaken. Trefferanzahl rechts neben dem (?). / Admins/moderators only: search by file, video and audio format and resolution (#mkv, #hevc, #dts, #<720); moderators are ticked in the settings. Number of results next to the (?).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.1.zip",
+        "checksum": "29febe31ce2ed09323081992373bc45f",
+        "timestamp": "2026-12-09T12:30:00Z"
+      },
       {
         "version": "1.9.9.0",
         "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie. / New rating filter: #Stars<3, #Stars>7 (also <= and >=). AI search now also knows actors and director.",

@@ -60,7 +60,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override string Name => "Hashtag Search";
 
     /// <inheritdoc />
-    public override string Description => "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern.";
+    public override string Description => "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern. Admins/Moderatoren: Format- und Auflösungssuche.";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("fdd55f58-da0e-45a4-84ea-27ca5e8d5edb");

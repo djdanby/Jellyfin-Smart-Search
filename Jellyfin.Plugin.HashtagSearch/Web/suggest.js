@@ -68,7 +68,27 @@
         });
     }
 
+    // ---------- Admins/Moderatoren: Format- und Auflösungssuche ----------
+    var PRIV = null; // null = noch unbekannt
+    var RES = ['<480', '<720', '>=1080', '>=2160'];
+    function privTerms() {
+        var f = data.formats || {};
+        return [].concat(f.container || [], f.video || [], f.audio || [], RES);
+    }
+    function withPriv(cb) {
+        if (PRIV !== null) { cb(PRIV); return; }
+        var api = apiClient();
+        if (!api || typeof api.getCurrentUserId !== 'function') { cb(false); return; }
+        var id = String(api.getCurrentUserId() || '').replace(/-/g, '').toLowerCase();
+        if ((data.mods || []).indexOf(id) >= 0) { PRIV = true; cb(true); return; }
+        api.getCurrentUser().then(function (u) {
+            PRIV = !!(u && u.Policy && u.Policy.IsAdministrator);
+            cb(PRIV);
+        }, function () { cb(false); });
+    }
+
     function loadLibraryTerms() {
+        withPriv(function () { /* vorab klären, damit Vorschläge passen */ });
         if (libraryTerms || loadingLibrary) { return; }
         var api = apiClient();
         if (!api || typeof api.getCurrentUserId !== 'function') { return; }
@@ -93,6 +113,7 @@
         (libraryTerms || []).forEach(function (x) { add(x, t('lib')); });
         (data.terms || []).forEach(function (x) { add(x, t('termk')); });
         SPECIAL.forEach(function (x) { add(x, t('filter')); });
+        if (PRIV) { privTerms().forEach(function (x) { add(x, t('adm_k')); }); }
         return list;
     }
 
@@ -185,6 +206,7 @@
         (data.links || []).forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('own') }); } });
         lib.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('gt') }); } });
         SPECIAL.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('filter') }); } });
+        if (PRIV) { privTerms().forEach(function (x) { var k = norm(x) + '~'; if (!seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('adm_k') }); } }); }
         browseMode = true;
         entries = list.slice(0, 200).map(function (t) { return { text: t.text, kind: t.kind, prefix: prefix, append: true }; });
         selected = -1; // Enter soll weiter normal suchen
@@ -421,6 +443,9 @@
                 'width:30px;height:30px;min-width:30px;padding:0;margin:0 0 0 .6em;cursor:pointer;font-weight:bold;font-size:15px;' +
                 'line-height:28px;text-align:center;position:relative;flex-shrink:0;}' +
             '.hs-help-btn:hover{background:#00a4dc;border-color:#00a4dc;color:#fff;}' +
+            '.hs-count{display:none;box-sizing:border-box;height:30px;min-width:30px;padding:0 .7em;margin:0 0 0 .5em;border-radius:15px;' +
+                'background:rgba(0,164,220,.18);border:1px solid rgba(0,164,220,.6);color:inherit;font-size:14px;font-weight:bold;' +
+                'line-height:28px;text-align:center;white-space:nowrap;position:relative;flex-shrink:0;cursor:default;}' +
             '#hs-help-overlay{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 2vw;}' +
             '#hs-help{background:#1c1c1c;color:#ddd;border-radius:10px;max-width:980px;width:100%;padding:1.4em 1.8em;box-shadow:0 10px 40px rgba(0,0,0,.7);position:relative;}' +
             '#hs-help h2{margin:.2em 0 .6em;font-size:1.4em;}' +
@@ -464,6 +489,24 @@
         }
     }
 
+    function admHelp() {
+        if (!PRIV) { return ''; }
+        var f = data.formats || {};
+        function chips(list) { return '<div class="hs-chips">' + list.map(function (x) { return chip('#' + x, '#' + x); }).join('') + '</div>'; }
+        return '<h3>' + esc(t('adm_h')) + '</h3>' +
+            '<p class="hs-muted" style="margin:.2em 0 .6em">' + esc(t('adm_d')) + '</p>' +
+            '<table>' +
+            ex('#mkv', esc(t('adm_ex_fmt'))) +
+            ex('#hevc', esc(t('adm_ex_vid'))) +
+            ex('#dts', esc(t('adm_ex_aud'))) +
+            ex('#<720', esc(t('adm_ex_res'))) +
+            '</table>' +
+            '<h4 style="margin:.8em 0 .3em">' + esc(t('adm_fmt')) + '</h4>' + chips(f.container || []) +
+            '<h4 style="margin:.8em 0 .3em">' + esc(t('adm_vid')) + '</h4>' + chips(f.video || []) +
+            '<h4 style="margin:.8em 0 .3em">' + esc(t('adm_aud')) + '</h4>' + chips(f.audio || []) +
+            '<h4 style="margin:.8em 0 .3em">' + esc(t('adm_res')) + '</h4>' + chips(RES);
+    }
+
     function openHelp() {
         injectHelpCss();
         closeHelp();
@@ -483,6 +526,7 @@
             ex('#' + FK.stars + '<3', esc(t('ex_stars')).replace('{a}', '<code>#' + FK.stars + '>7</code>').replace('{b}', '<code>#Action #' + FK.stars + '>7</code>')) +
             (data.semantic === true ? ex(t('sem_example'), esc(t('ex_sem'))) : '') +
             '</table>' +
+            '<p class="hs-muted">' + esc(t('count_help')) + '</p>' +
             '<p class="hs-muted">' + esc(t('help_note')).replace('{a}', '<code>#comedy</code>').replace('{b}', '<code>#Komödie</code>').replace('{c}', '<code>' + esc(t('prefix_ex')) + '</code>') + '</p>' +
             (data.semantic === true ?
                 '<h3>' + esc(t('sem_help_h')) + '</h3>' +
@@ -497,6 +541,7 @@
                 '<h3>' + esc(t('own_tags')) + '</h3><div class="hs-chips">' +
                     data.links.map(function (l) { return chip('#' + l, '#' + l); }).join('') +
                 '</div>' : '') +
+            admHelp() +
             '<h3>' + esc(t('filters')) + '</h3>' +
             '<div class="hs-chips">' +
                 SPECIAL.filter(function (f) { return f !== '70' + FK.dec; })
@@ -533,9 +578,47 @@
         btn.className = 'hs-help-btn';
         btn.title = t('btn_t');
         btn.textContent = '?';
-        btn.addEventListener('click', function (e) { e.preventDefault(); openHelp(); });
+        btn.addEventListener('click', function (e) { e.preventDefault(); withPriv(function () { openHelp(); }); });
         inner.appendChild(btn);
+        var cnt = document.createElement('span');
+        cnt.className = 'hs-count';
+        inner.appendChild(cnt);
+        lastCountQuery = null;
         alignHelpButton();
+    }
+
+    // ---------- Anzahl der Treffer rechts neben dem (?) ----------
+    var lastCountQuery = null;
+    var countTimer = null;
+    var countSeq = 0;
+    function updateCount() {
+        var el = document.querySelector('#searchPage .hs-count');
+        if (!el) { return; }
+        var q = currentQuery().trim();
+        if (q === lastCountQuery) { return; }
+        lastCountQuery = q;
+        clearTimeout(countTimer);
+        var isHash = /^-?#/.test(q) && q.replace(/[-#\s|]/g, '').length > 0;
+        var isSem = data.semantic === true && /^\?/.test(q) && q.replace(/^\?\s*/, '').length >= 3;
+        if (!isHash && !isSem) { el.style.display = 'none'; return; }
+        var types = isSem ? 'Movie,Series' : (/^-?##/.test(q) ? 'Series' : 'Movie');
+        var seq = ++countSeq;
+        countTimer = setTimeout(function () {
+            var api = apiClient();
+            if (!api) { return; }
+            el.textContent = '…';
+            el.title = '';
+            el.style.display = 'inline-block';
+            alignHelpButton();
+            api.getJSON(api.getUrl('Search/Hints', { searchTerm: q, UserId: api.getCurrentUserId(), IncludeItemTypes: types, Limit: 10000 }))
+                .then(function (r) {
+                    if (seq !== countSeq) { return; }
+                    var n = (r && typeof r.TotalRecordCount === 'number') ? r.TotalRecordCount : ((r && r.SearchHints) || []).length;
+                    el.textContent = String(n);
+                    el.title = t('count_t', { n: n });
+                    alignHelpButton();
+                }, function () { if (seq === countSeq) { el.style.display = 'none'; } });
+        }, 450);
     }
 
     // Senkrecht genau auf die Mitte des Eingabefelds setzen (der Container hat oben Platz fürs Label).
@@ -548,11 +631,18 @@
         var bb = btn.getBoundingClientRect();
         var diff = Math.round((bi.top + bi.height / 2) - (bb.top + bb.height / 2));
         btn.style.top = diff + 'px';
+        // Anzahl genauso auf die Mitte des Eingabefelds setzen.
+        var cnt = document.querySelector('#searchPage .hs-count');
+        if (cnt && cnt.offsetParent) {
+            cnt.style.top = '0px';
+            var bc = cnt.getBoundingClientRect();
+            cnt.style.top = Math.round((bi.top + bi.height / 2) - (bc.top + bc.height / 2)) + 'px';
+        }
     }
 
     window.addEventListener('resize', alignHelpButton);
 
-    setInterval(function () { ensureHelpButton(); alignHelpButton(); }, 500);
+    setInterval(function () { ensureHelpButton(); alignHelpButton(); updateCount(); }, 500);
 
     // Jellyfin baut die Seiten ohne Neuladen um – leicht und regelmäßig nachsehen.
     setInterval(updateGrid, 400);

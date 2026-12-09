@@ -46,6 +46,12 @@ internal enum TermKind
 
     /// <summary>Bewertung (Sterne 0–10), z. B. #Sterne&lt;3.</summary>
     Rating,
+
+    /// <summary>Dateiformat, Video- oder Tonformat, z. B. #mkv, #hevc, #dts (nur Admins/Moderatoren).</summary>
+    Format,
+
+    /// <summary>Auflösung (Bildhöhe), z. B. #&lt;720 oder #&gt;=1080 (nur Admins/Moderatoren).</summary>
+    Height,
 }
 
 /// <summary>
@@ -177,6 +183,13 @@ internal sealed partial class HashtagQuery
             return years;
         }
 
+        // "#<720", "#>=1080", "#>360p" → Bildhöhe (nur Admins/Moderatoren)
+        var height = HeightRegex().Match(body.Trim());
+        if (height.Success)
+        {
+            return new Term(TermKind.Height, body, Op: height.Groups[1].Value, Value: int.Parse(height.Groups[2].Value, CultureInfo.InvariantCulture));
+        }
+
         // "#Sterne<3", "#Sterne >= 7,5", "#Stars>7", "#Bewertung<=4"
         var rating = RatingRegex().Match(body.Trim());
         if (rating.Success
@@ -189,6 +202,11 @@ internal sealed partial class HashtagQuery
         if (fsk.Success)
         {
             return new Term(TermKind.Fsk, body, Number: int.Parse(fsk.Groups[2].Value, CultureInfo.InvariantCulture));
+        }
+
+        if (MediaFormats.IsKnown(norm))
+        {
+            return new Term(TermKind.Format, body);
         }
 
         return norm switch
@@ -259,4 +277,7 @@ internal sealed partial class HashtagQuery
 
     [GeneratedRegex(@"^(?:sterne?|stars?|rating|bewertung|wertung)\s*(<=|>=|=<|=>|<|>|=)\s*(\d{1,2}(?:[.,]\d+)?)$", RegexOptions.IgnoreCase)]
     private static partial Regex RatingRegex();
+
+    [GeneratedRegex(@"^(<=|>=|=<|=>|<|>|=)\s*(\d{3,4})\s*p?$", RegexOptions.IgnoreCase)]
+    private static partial Regex HeightRegex();
 }
