@@ -4,7 +4,7 @@
 
 **Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
 
-Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.3.0**
+Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.4.0**
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
@@ -75,7 +75,7 @@ Mit `?` sucht Jellyfin nach **Bedeutung** statt nach genauen Wörtern:
 Ausgewertet werden Titel, Genres, Tags und Inhaltsangaben. Das passiert **lokal** mit
 [Ollama](https://ollama.com) – nichts geht ins Internet, es kostet nichts.
 
-**Einrichten:**
+**Einrichten:** (Tipp: das kleine **?** neben „Bedeutungssuche mit KI“ in den Einstellungen zeigt die passende Anleitung für Windows, Linux oder Docker)
 
 1. Ollama installieren (Windows, Linux, macOS oder Docker) – auf dem Jellyfin-Server oder einem anderen Rechner im Netzwerk.
 2. In den Plugin-Einstellungen unter „Bedeutungssuche mit KI“:
@@ -243,6 +243,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ## Änderungen
 
+- **1.9.4** – ? neben „Bedeutungssuche mit KI“: Hilfe zum Einrichten von Ollama für Windows, Linux und Docker
 - **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen
 - **1.9.2** – KI-Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist
 - **1.9.1** – Bedeutungssuche mit KI (`?Text`, lokal mit Ollama), Index als geplante Aufgabe, Einstellungsseite neu geordnet

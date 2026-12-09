@@ -75,7 +75,34 @@ public class SemanticController : ControllerBase
             step = SemanticIndex.Step,
             progress = SemanticIndex.Progress,
             lastError = SemanticIndex.LastError,
+            platform = DetectPlatform(),
         });
+    }
+
+    /// <summary>
+    /// Worauf läuft Jellyfin? "docker", "windows", "macos" oder "linux" – für die passende Ollama-Anleitung.
+    /// </summary>
+    private static string DetectPlatform()
+    {
+        try
+        {
+            if (System.IO.File.Exists("/.dockerenv")
+                || string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                return "docker";
+            }
+        }
+        catch (Exception)
+        {
+            // ignorieren
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            return "windows";
+        }
+
+        return OperatingSystem.IsMacOS() ? "macos" : "linux";
     }
 
     /// <summary>
