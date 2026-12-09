@@ -1,6 +1,6 @@
 @echo off
 REM Baut das Plugin mit dem .NET 10 SDK (kein Docker noetig).
-REM Ergebnis: Ordner HashtagSearch_1.9.9.1 mit DLL, meta.json und logo.png
+REM Ergebnis: Ordner HashtagSearch_1.9.9.3 mit DLL, meta.json und logo.png
 REM Die Ausgabe des Builds landet zusaetzlich in build.log.
 cd /d "%~dp0"
 
@@ -21,11 +21,11 @@ if not "%BUILD_ERR%"=="0" (
   exit /b 1
 )
 
-if exist HashtagSearch_1.9.9.1 rmdir /s /q HashtagSearch_1.9.9.1
-mkdir HashtagSearch_1.9.9.1
-copy out\Jellyfin.Plugin.HashtagSearch.dll HashtagSearch_1.9.9.1\ >nul
-copy meta.json HashtagSearch_1.9.9.1\ >nul
-copy logo.png HashtagSearch_1.9.9.1\ >nul
+if exist HashtagSearch_1.9.9.3 rmdir /s /q HashtagSearch_1.9.9.3
+mkdir HashtagSearch_1.9.9.3
+copy out\Jellyfin.Plugin.HashtagSearch.dll HashtagSearch_1.9.9.3\ >nul
+copy meta.json HashtagSearch_1.9.9.3\ >nul
+copy logo.png HashtagSearch_1.9.9.3\ >nul
 echo BUILD OK >> build.log
-echo Fertig: Ordner HashtagSearch_1.9.9.1 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten.
+echo Fertig: Ordner HashtagSearch_1.9.9.3 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten.
 timeout /t 5 >nul

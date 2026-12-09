@@ -173,7 +173,8 @@ public class HashtagSearchScriptMiddleware
             columns = Math.Clamp(config?.GridColumns ?? 10, 2, 20),
             help = config?.ShowHelpButton ?? true,
             lang = string.IsNullOrWhiteSpace(config?.Language) ? "de" : config!.Language,
-            semantic = config?.EnableSemantic ?? false,
+            semantic = (config?.EnableSemantic ?? false) || (config?.EnableQueryRewrite ?? false),
+            smart = config?.EnableQueryRewrite ?? false,
 
             // Für die Admin-/Moderatoren-Suche: wer darf (Admins prüft der Browser selbst) und welche Formate gibt es.
             mods = (config?.ModeratorUserIds ?? string.Empty)

@@ -76,7 +76,7 @@ public sealed class SemanticAutoStart : IHostedService
         try
         {
             var config = Plugin.Instance?.Configuration;
-            if (!Plugin.IsActiveCopy || config is null || !config.EnableSemantic || SemanticIndex.Running)
+            if (!Plugin.IsActiveCopy || config is null || !(config.EnableSemantic || config.EnableQueryRewrite) || SemanticIndex.Running)
             {
                 return;
             }
@@ -87,12 +87,14 @@ public sealed class SemanticAutoStart : IHostedService
                 OllamaClient.NormalizeModel(data.Model),
                 OllamaClient.NormalizeModel(model),
                 StringComparison.Ordinal);
-            if (data.Entries.Count > 0 && sameModel)
+            // Index vollständig und kein Sprachmodell zu prüfen: nichts zu tun.
+            // (Mit Sprachmodell kurz laufen lassen – fehlt es, wird es heruntergeladen; der Index rechnet nur Geändertes neu.)
+            if ((!config.EnableSemantic || (data.Entries.Count > 0 && sameModel)) && !config.EnableQueryRewrite)
             {
                 return;
             }
 
-            _logger.LogInformation("Hashtag Search: Bedeutungs-Index fehlt oder Modell geändert ({Reason}) – starte Aufbau", reason);
+            _logger.LogInformation("Hashtag Search: Modelle/Index prüfen ({Reason}) – starte Aufgabe", reason);
             _taskManager.QueueScheduledTask<SemanticIndexTask>();
         }
         catch (Exception ex)

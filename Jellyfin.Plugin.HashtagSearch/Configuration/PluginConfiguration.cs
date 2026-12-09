@@ -65,6 +65,17 @@ public class PluginConfiguration : BasePluginConfiguration
     public string OllamaModel { get; set; } = "bge-m3";
 
     /// <summary>
+    /// Gets or sets a value indicating whether a ?-search is first rewritten by a small language model
+    /// (e.g. "actor from King of Queens" → "Kevin James").
+    /// </summary>
+    public bool EnableQueryRewrite { get; set; }
+
+    /// <summary>
+    /// Gets or sets the language model used to rewrite ?-searches.
+    /// </summary>
+    public string OllamaChatModel { get; set; } = "qwen2.5:3b";
+
+    /// <summary>
     /// Gets or sets the maximum number of results of a ?-search.
     /// </summary>
     public int SemanticMaxResults { get; set; } = 20;

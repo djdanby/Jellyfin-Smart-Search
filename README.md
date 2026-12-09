@@ -5,7 +5,7 @@
 **Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
 **Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.1**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.3**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -22,7 +22,7 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 - **custom tags** for actors, movie series, titles and own terms (`#buddy` = Bud Spencer & Terence Hill)
 - clickable suggestions while typing, help button (?) for all users, results as a grid; the number of results is shown next to the (?)
 - settings under Dashboard → Plugins and in the dashboard side menu
-- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`)
+- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`); optionally with a language model also indirect references (`?movie with the actor from King of Queens`)
 - **admins and moderators only**: search by file format (`#mkv`, `#m2ts` …), video format (`#hevc`, `#av1` …), audio format (`#dts`, `#truehd`, `#atmos` …) and resolution (`#<720`, `#>=1080`); moderators are ticked in the settings
 - **multilingual**: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish – selectable at the top of the settings
 
@@ -85,9 +85,13 @@ Only **one** `?` at the very start. Titles, genres, tags and plot summaries are 
 
 1. Install Ollama (Windows, Linux, macOS or Docker) – on the Jellyfin server or another computer in your network. The plugin does **not** install Ollama itself.
 2. In the plugin settings under “AI search by meaning”:
-   - **enable** it
    - **Ollama address**: `http://localhost:11434` (same computer) or e.g. `http://192.168.1.50:11434`
-   - **Model**: default `bge-m3` (multilingual, about 1.2 GB). If it is missing, the plugin tells Ollama to download it automatically.
+   - choose the AI models – **none, one or both**, each can be switched on separately; the `?` search is on as soon as one is enabled:
+     - **Embedding model** (meaning index): recommended `bge-m3` (multilingual, about 1.2 GB). Compares your description with the plots of all titles.
+     - **Language model** (rewrites the search first, optional): recommended `qwen2.5:3b` (about 1.9 GB, also runs without a graphics card). Resolves indirect references,
+       e.g. `?movie with the actor from King of Queens` → “movie with Kevin James”. Without the embedding model it searches directly in titles, genres, tags,
+       plots and cast – no index needed. Costs 1–3 seconds of computing time per search.
+   - Missing models are downloaded into Ollama automatically.
 3. Save. The index is built automatically as soon as the AI search is enabled (or via **Build index now**). After that it is updated every night
    (Dashboard → Scheduled Tasks → “Hashtag Search: Bedeutungs-Index aktualisieren”). Only changed titles are recalculated.
 
@@ -151,7 +155,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Help button (?)**: on/off
 - **Custom tags**: bind a term to an actor, movie series, title – or, with “Terms”, to existing genres/tags (your own words, e.g. `Undead` → Terms → `Zombie, Zombies`)
 - **Special filters**, **built-in terms** and **tag overview** of your library (clickable)
-- **AI search by meaning (Ollama)**: on/off, address, model, max. results, check connection, build index – with a **?** setup guide
+- **AI search by meaning (Ollama)**: address, embedding model and language model (each on/off), max. results, check connection, build index – with a **?** setup guide
 
 ### Built-in terms (synonyms)
 
@@ -183,6 +187,8 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.3** – clearer labels in the settings: “recommended for the meaning search: bge-m3” and “recommended for rewriting (optional): qwen2.5:3b” instead of “default” twice (all 10 languages)
+- **1.9.9.2** – optional language model (default `qwen2.5:3b`) rewrites `?` searches first (`?movie with the actor from King of Queens` → Kevin James); embedding model and language model can each be switched on separately (none, one or both)
 - **1.9.9.1** – admins/moderators only: search by file, video and audio format and resolution (`#mkv`, `#hevc`, `#dts`, `#<720`), moderators are ticked in the settings; number of results next to the (?)
 - **1.9.9** – new filter for the rating: `#Stars<3`, `#Stars>7` (also `#Sterne`); AI search (`?`) now also knows actors and director; a person named in the text (e.g. `?movie with Kevin James`) comes first
 - **1.9.8** – terms (bound to: Terms) that are not a genre or tag, e.g. “Matrix”, are searched in the title
@@ -209,7 +215,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 - **eigene Tags** für Schauspieler, Filmreihen, Titel und eigene Begriffe (`#buddy` = Bud Spencer & Terence Hill)
 - anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster; die Anzahl der Treffer steht neben dem (?)
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
-- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`)
+- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`); optional mit Sprachmodell auch Umwege (`?Film mit dem Darsteller aus King of Queens`)
 - **nur für Admins und Moderatoren**: Suche nach Dateiformat (`#mkv`, `#m2ts` …), Videoformat (`#hevc`, `#av1` …), Tonformat (`#dts`, `#truehd`, `#atmos` …) und Auflösung (`#<720`, `#>=1080`); Moderatoren werden in den Einstellungen angehakt
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
@@ -275,9 +281,13 @@ Nur **ein** `?` ganz vorne. Ausgewertet werden Titel, Genres, Tags und Inhaltsan
 
 1. Ollama installieren (Windows, Linux, macOS oder Docker) – auf dem Jellyfin-Server oder einem anderen Rechner im Netzwerk. Ollama selbst installiert das Plugin **nicht**.
 2. In den Plugin-Einstellungen unter „Bedeutungssuche mit KI“:
-   - **aktivieren**
    - **Ollama-Adresse**: `http://localhost:11434` (gleicher Rechner) oder z. B. `http://192.168.1.50:11434`
-   - **Modell**: Standard `bge-m3` (mehrsprachig, ca. 1,2 GB). Fehlt es, lässt das Plugin es automatisch von Ollama herunterladen.
+   - KI-Modelle wählen – **keins, eins oder beide**, jedes ist einzeln schaltbar; die `?`-Suche ist an, sobald eins eingeschaltet ist:
+     - **Embedding-Modell** (Bedeutungs-Index): empfohlen `bge-m3` (mehrsprachig, ca. 1,2 GB). Vergleicht deine Beschreibung mit den Inhaltsangaben aller Titel.
+     - **Sprachmodell** (schreibt die Suche vorher um, optional): empfohlen `qwen2.5:3b` (ca. 1,9 GB, läuft auch ohne Grafikkarte). Löst Umwege auf,
+       z. B. `?Film mit dem Darsteller aus King of Queens` → „Film mit Kevin James“. Ohne Embedding-Modell sucht es direkt in Titeln, Genres, Tags,
+       Inhaltsangaben und Darstellern – ganz ohne Index. Kostet pro Suche 1–3 Sekunden Rechenzeit.
+   - Fehlende Modelle lädt das Plugin automatisch in Ollama herunter.
 3. Speichern. Der Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist (oder über **Index jetzt aufbauen**). Danach wird er jede Nacht aktualisiert
    (Dashboard → Geplante Aufgaben → „Hashtag Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
 
@@ -344,7 +354,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Hilfe-Button (?)**: an/aus
 - **Eigene Tags**: Begriff an Schauspieler, Filmreihe, Titel binden – oder mit „Begriffe“ an vorhandene Genres/Tags (eigene Wörter, z. B. `Untote` → Begriffe → `Zombie, Zombies`). Die früheren „Eigenen Begriffe“ aus dem Textfeld werden automatisch in diese Tabelle übernommen.
 - **Spezialfilter**, **Eingebaute Begriffe** und **Tag-Übersicht** deiner Bibliothek (anklickbar)
-- **Bedeutungssuche mit KI (Ollama)**: an/aus, Adresse, Modell, max. Treffer, Verbindung prüfen, Index aufbauen – mit **?**-Einrichtungshilfe
+- **Bedeutungssuche mit KI (Ollama)**: Adresse, Embedding-Modell und Sprachmodell (je an/aus), max. Treffer, Verbindung prüfen, Index aufbauen – mit **?**-Einrichtungshilfe
 
 ### Eingebaute Begriffe (Synonyme)
 
@@ -436,6 +446,8 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.3** – klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“ (alle 10 Sprachen)
+- **1.9.9.2** – optionales Sprachmodell (Standard `qwen2.5:3b`) schreibt `?`-Suchen vorher um (`?Film mit dem Darsteller aus King of Queens` → Kevin James); Embedding-Modell und Sprachmodell sind einzeln schaltbar (keins, eins oder beide)
 - **1.9.9.1** – nur für Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (`#mkv`, `#hevc`, `#dts`, `#<720`), Moderatoren in den Einstellungen anhaken; Trefferanzahl neben dem (?)
 - **1.9.9** – neuer Filter für die Bewertung: `#Sterne<3`, `#Sterne>7` (auch `#Stars`); KI-Suche (`?`) kennt jetzt auch Darsteller und Regie; steht ein Name im Text (z. B. `?Film mit Kevin James`), kommen dessen Filme zuerst
 - **1.9.8** – Begriffe (gebunden an: Begriffe), die kein Genre oder Tag sind, z. B. „Matrix“, werden im Titel gesucht

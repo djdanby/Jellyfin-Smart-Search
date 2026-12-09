@@ -194,21 +194,34 @@
 
                     <h3 style="margin-top:2em;"><span data-t="sem_h">Bedeutungssuche mit KI (Ollama)</span><button type="button" id="HsOllamaHelpBtn" class="hs-qbtn" title="Ollama einrichten" aria-label="Ollama einrichten">?</button></h3>
                     <p class="fieldDescription" style="margin-top:0;" data-h="sem_d">Mit <code>?</code> sucht Jellyfin nach Bedeutung statt nach genauen Wörtern.</p>
-                    <div class="checkboxContainer">
-                        <label class="emby-checkbox-label">
-                            <input id="EnableSemantic" name="EnableSemantic" type="checkbox" is="emby-checkbox" />
-                            <span data-t="sem_on">Bedeutungssuche (?) aktivieren</span>
-                        </label>
-                    </div>
+                    <p class="fieldDescription" data-t="sem_choice">Beide KI-Modelle sind einzeln wählbar: keins, eins oder beide. Die ?-Suche ist an, sobald eines davon eingeschaltet ist.</p>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="OllamaUrl" data-t="sem_url">Ollama-Adresse</label>
                         <input is="emby-input" id="OllamaUrl" name="OllamaUrl" type="text" placeholder="http://localhost:11434" />
                         <div class="fieldDescription" data-h="sem_url_d"></div>
                     </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableSemantic" name="EnableSemantic" type="checkbox" is="emby-checkbox" />
+                            <span data-t="sem_on">Embedding-Modell nutzen (Bedeutungs-Index)</span>
+                        </label>
+                    </div>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="OllamaModel" data-t="sem_model">Modell</label>
                         <input is="emby-input" id="OllamaModel" name="OllamaModel" type="text" placeholder="bge-m3" />
                         <div class="fieldDescription" data-h="sem_model_d"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableQueryRewrite" name="EnableQueryRewrite" type="checkbox" is="emby-checkbox" />
+                            <span data-t="sem_rw_on">Suche vorher von einem Sprachmodell umschreiben lassen</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-h="sem_rw_d"></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OllamaChatModel" data-t="sem_rw_model">Sprachmodell</label>
+                        <input is="emby-input" id="OllamaChatModel" name="OllamaChatModel" type="text" placeholder="qwen2.5:3b" />
+                        <div class="fieldDescription" data-h="sem_rw_model_d"></div>
                     </div>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="SemanticMaxResults" data-t="sem_max">Höchstens Treffer pro ?-Suche</label>
@@ -311,6 +324,8 @@ volumes:
                         sem_d: { a: c('?'), b: c(t('sem_example')) },
                         sem_url_d: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
                         sem_model_d: { a: c('bge-m3') },
+                        sem_rw_d: { a: c(t('sem_rw_ex_in')), b: c(t('sem_rw_ex_out')) },
+                        sem_rw_model_d: { a: c('qwen2.5:3b') },
                         oh_remote: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
                         oh_sec: { b: c('OLLAMA_HOST=0.0.0.0') }
                     };
@@ -376,17 +391,22 @@ volumes:
                 // ---------- Bedeutungssuche: Status und Index ----------
                 var semTimer = null;
                 function semFields() {
-                    return { url: page.querySelector('#OllamaUrl').value.trim(), model: page.querySelector('#OllamaModel').value.trim() };
+                    return { url: page.querySelector('#OllamaUrl').value.trim(), model: page.querySelector('#OllamaModel').value.trim(), chatModel: page.querySelector('#OllamaChatModel').value.trim() };
                 }
                 function semStatus(useFields) {
                     var f = useFields ? semFields() : {};
                     var box = page.querySelector('#HsSemStatus');
-                    return ApiClient.getJSON(ApiClient.getUrl('HashtagSearch/Semantic/Status', { url: f.url || '', model: f.model || '' })).then(function (st) {
+                    return ApiClient.getJSON(ApiClient.getUrl('HashtagSearch/Semantic/Status', { url: f.url || '', model: f.model || '', chatModel: f.chatModel || '' })).then(function (st) {
                         if (st.platform) { platform = st.platform; }
                         var parts = [];
                         if (st.reachable) {
                             parts.push('<span class="hs-ok">✓ ' + esc(t('st_ok', { v: st.version })) + '</span>');
-                            parts.push(st.hasModel ? '<span class="hs-ok">✓ ' + esc(t('st_model_ok')) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_model_missing')) + '</span>');
+                            if (page.querySelector('#EnableSemantic').checked) {
+                                parts.push(st.hasModel ? '<span class="hs-ok">✓ ' + esc(t('st_model_ok')) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_model_missing')) + '</span>');
+                            }
+                            if (page.querySelector('#EnableQueryRewrite').checked) {
+                                parts.push(st.hasChatModel ? '<span class="hs-ok">✓ ' + esc(t('st_rw_ok', { m: st.chatModel })) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_rw_missing', { m: st.chatModel })) + '</span>');
+                            }
                         } else {
                             parts.push('<span class="hs-bad">✗ ' + esc(t('st_fail')) + (st.error ? ' (' + esc(st.error) + ')' : '') + '</span>');
                         }
@@ -398,7 +418,8 @@ volumes:
                             if (st.updated) { line2.push(esc(t('st_updated', { d: new Date(st.updated).toLocaleString(lang) }))); }
                             if (st.lastError) { line2.push('<span class="hs-bad">' + esc(t('st_error', { e: st.lastError })) + '</span>'); }
                         }
-                        if (!st.enabled) { line2.push('<i>' + esc(t('st_off')) + '</i>'); }
+                        if (!page.querySelector('#EnableSemantic').checked && !page.querySelector('#EnableQueryRewrite').checked) { line2.push('<i>' + esc(t('st_off')) + '</i>'); }
+                        else if (!page.querySelector('#EnableSemantic').checked && !st.running) { line2 = ['<i>' + esc(t('st_rw_only')) + '</i>']; }
                         box.innerHTML = parts.join('') + '<br>' + line2.join(' &nbsp;·&nbsp; ');
                         clearTimeout(semTimer);
                         if (st.running) { semTimer = setTimeout(function () { semStatus(false); }, 2000); }
@@ -810,6 +831,8 @@ volumes:
                         page.querySelector('#EnableSemantic').checked = config.EnableSemantic === true;
                         page.querySelector('#OllamaUrl').value = config.OllamaUrl || 'http://localhost:11434';
                         page.querySelector('#OllamaModel').value = config.OllamaModel || 'bge-m3';
+                        page.querySelector('#EnableQueryRewrite').checked = config.EnableQueryRewrite === true;
+                        page.querySelector('#OllamaChatModel').value = config.OllamaChatModel || 'qwen2.5:3b';
                         page.querySelector('#SemanticMaxResults').value = config.SemanticMaxResults || 20;
                         semStatus(false);
                         Dashboard.hideLoadingMsg();
@@ -832,6 +855,8 @@ volumes:
                         config.EnableSemantic = page.querySelector('#EnableSemantic').checked;
                         config.OllamaUrl = page.querySelector('#OllamaUrl').value.trim() || 'http://localhost:11434';
                         config.OllamaModel = page.querySelector('#OllamaModel').value.trim() || 'bge-m3';
+                        config.EnableQueryRewrite = page.querySelector('#EnableQueryRewrite').checked;
+                        config.OllamaChatModel = page.querySelector('#OllamaChatModel').value.trim() || 'qwen2.5:3b';
                         var mx = parseInt(page.querySelector('#SemanticMaxResults').value, 10);
                         config.SemanticMaxResults = isNaN(mx) ? 20 : Math.min(200, Math.max(1, mx));
                         return ApiClient.updatePluginConfiguration(pluginId, config);

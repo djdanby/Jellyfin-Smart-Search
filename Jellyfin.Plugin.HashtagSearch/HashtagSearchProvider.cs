@@ -107,12 +107,13 @@ public class HashtagSearchProvider : IExternalSearchProvider
     }
 
     /// <summary>
-    /// "?düsterer Film über Zeitreisen" → "düsterer Film über Zeitreisen", wenn die Bedeutungssuche an ist; sonst null.
+    /// "?düsterer Film über Zeitreisen" → "düsterer Film über Zeitreisen", wenn die ?-Suche an ist
+    /// (Embedding-Modell und/oder Sprachmodell); sonst null.
     /// </summary>
     private static string? SemanticText(string? searchTerm)
     {
         var config = TermCatalog.SafeConfig();
-        if (config is null || !config.EnableSemantic || string.IsNullOrWhiteSpace(searchTerm))
+        if (config is null || !(config.EnableSemantic || config.EnableQueryRewrite) || string.IsNullOrWhiteSpace(searchTerm))
         {
             return null;
         }
@@ -151,8 +152,8 @@ public class HashtagSearchProvider : IExternalSearchProvider
     }
 
     /// <summary>
-    /// Bedeutungssuche: Anfrage mit Ollama in einen Vektor umwandeln und mit dem Index vergleichen.
-    /// Liefert Filme und Serien, sortiert nach Ähnlichkeit.
+    /// ?-Suche. Je nach Einstellung mit Embedding-Modell (Vergleich mit dem Index), mit Sprachmodell
+    /// (löst Umwege wie „Darsteller aus King of Queens“ auf) oder mit beidem.
     /// </summary>
     private async Task<IReadOnlyList<SearchResult>> SemanticSearchAsync(SearchProviderQuery query, string text, CancellationToken cancellationToken)
     {
@@ -168,14 +169,16 @@ public class HashtagSearchProvider : IExternalSearchProvider
             kinds = kinds.Where(k => !exclude.Contains(k)).ToList();
         }
 
-        var index = SemanticIndex.Data;
-        if (kinds.Count == 0 || index.Entries.Count == 0)
+        if (kinds.Count == 0)
         {
             return [];
         }
 
-        var model = string.IsNullOrWhiteSpace(config.OllamaModel) ? "bge-m3" : config.OllamaModel.Trim();
-        var vector = await SemanticIndex.QueryVectorAsync(config.OllamaUrl, model, text, cancellationToken).ConfigureAwait(false);
+        var useEmbedding = config.EnableSemantic && SemanticIndex.Data.Entries.Count > 0;
+        if (!useEmbedding && !config.EnableQueryRewrite)
+        {
+            return [];
+        }
 
         User? user = query.UserId.HasValue && query.UserId.Value != Guid.Empty
             ? _userManager.GetUserById(query.UserId.Value)
@@ -188,37 +191,60 @@ public class HashtagSearchProvider : IExternalSearchProvider
             ParentId = query.ParentId ?? Guid.Empty,
             Recursive = true,
         });
-
-        var scored = new List<(Guid Id, float Score)>();
-        foreach (var id in allowed)
-        {
-            if (index.Entries.TryGetValue(id, out var entry))
-            {
-                scored.Add((id, SemanticIndex.Similarity(vector, entry.Vector)));
-            }
-        }
-
-        if (scored.Count == 0)
+        if (allowed.Count == 0)
         {
             return [];
         }
 
-        // Die besten Treffer; deutlich schlechtere als der beste fallen weg.
+        // Optional: Sprachmodell löst Umwege auf ("Darsteller aus King of Queens" → "Kevin James").
+        var rewritten = await RewriteAsync(config, text, cancellationToken).ConfigureAwait(false);
+
         var max = Math.Clamp(config.SemanticMaxResults, 1, 200);
         if (query.Limit is > 0)
         {
             max = Math.Min(max, query.Limit.Value);
         }
 
-        var best = scored.Max(s => s.Score);
-
         // Steht ein Name aus der Bibliothek im Text ("?Film mit Kevin James"), kommen dessen Titel zuerst.
         var personHits = FindPersonItems(text, user, kinds, query.ParentId, allowed);
+        if (rewritten is not null)
+        {
+            personHits.UnionWith(FindPersonItems(rewritten, user, kinds, query.ParentId, allowed));
+        }
+
+        List<(Guid Id, float Score)> scored;
+        float cutoff;
+        if (useEmbedding)
+        {
+            var searchText = rewritten is null ? text : rewritten + ". " + text;
+            var model = string.IsNullOrWhiteSpace(config.OllamaModel) ? "bge-m3" : config.OllamaModel.Trim();
+            var vector = await SemanticIndex.QueryVectorAsync(config.OllamaUrl, model, searchText, cancellationToken).ConfigureAwait(false);
+            var index = SemanticIndex.Data;
+            scored = new List<(Guid Id, float Score)>();
+            foreach (var id in allowed)
+            {
+                if (index.Entries.TryGetValue(id, out var entry))
+                {
+                    scored.Add((id, SemanticIndex.Similarity(vector, entry.Vector)));
+                }
+            }
+
+            // Deutlich schlechtere Treffer als der beste fallen weg.
+            cutoff = scored.Count > 0 ? scored.Max(s => s.Score) - 0.15f : 0;
+        }
+        else
+        {
+            // Nur Sprachmodell: mit den (umgeschriebenen) Wörtern in Titeln, Genres, Tags und Inhaltsangaben suchen.
+            scored = KeywordScores(rewritten ?? text, text, allowed);
+            cutoff = 0.0001f;
+        }
+
         var ordered = scored
             .Where(s => personHits.Contains(s.Id))
             .OrderByDescending(s => s.Score)
+            .Concat(personHits.Where(id => !scored.Any(s => s.Id == id)).Select(id => (Id: id, Score: 0f)))
             .Concat(scored
-                .Where(s => !personHits.Contains(s.Id) && s.Score >= best - 0.15f)
+                .Where(s => !personHits.Contains(s.Id) && s.Score >= cutoff)
                 .OrderByDescending(s => s.Score));
 
         var results = ordered
@@ -226,8 +252,112 @@ public class HashtagSearchProvider : IExternalSearchProvider
             .Select((s, i) => new SearchResult(s.Id, 100f - (i * 0.001f)))
             .ToList();
 
-        _logger.LogDebug("Bedeutungssuche \"{Query}\": {Count} Treffer (beste Ähnlichkeit {Best:0.000})", text, results.Count, best);
+        _logger.LogDebug(
+            "?-Suche \"{Query}\" ({Mode}): {Count} Treffer",
+            text,
+            useEmbedding ? (rewritten is null ? "Embedding" : "Embedding + Sprachmodell") : "Sprachmodell",
+            results.Count);
         return results;
+    }
+
+    /// <summary>Häufige Füllwörter, die bei der Wortsuche (nur Sprachmodell) nichts aussagen.</summary>
+    private static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "film", "filme", "movie", "movies", "serie", "serien", "series", "show", "mit", "with", "und", "and", "oder", "or",
+        "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "the", "a", "an", "of", "from",
+        "von", "vom", "aus", "in", "im", "auf", "über", "about", "für", "for", "wo", "where", "wie", "ich", "suche", "zeig",
+        "mir", "gibt", "es", "is", "are", "ist", "sind", "spielt", "plays", "played", "zu", "zum", "zur", "to", "by", "um",
+    };
+
+    /// <summary>
+    /// Wortsuche ohne Index: zählt, wie gut die Wörter zu Titel (stark), Genres/Tags (mittel) und Inhaltsangabe (schwach) passen.
+    /// </summary>
+    private List<(Guid Id, float Score)> KeywordScores(string searchText, string original, IReadOnlyCollection<Guid> allowed)
+    {
+        static string Norm(string? x) => (x ?? string.Empty).ToLowerInvariant();
+        var words = (searchText + " " + original)
+            .Split([' ', ',', '.', ';', ':', '!', '?', '"', '\'', '(', ')', '/', '-'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => w.ToLowerInvariant())
+            .Where(w => w.Length >= 3 && !StopWords.Contains(w))
+            .Distinct()
+            .ToList();
+        var result = new List<(Guid Id, float Score)>();
+        if (words.Count == 0)
+        {
+            return result;
+        }
+
+        foreach (var id in allowed)
+        {
+            var item = _libraryManager.GetItemById(id);
+            if (item is null)
+            {
+                continue;
+            }
+
+            var name = Norm(item.Name) + " " + Norm(item.OriginalTitle);
+            var meta = Norm(string.Join(' ', item.Genres ?? [])) + " " + Norm(string.Join(' ', item.Tags ?? []));
+            var overview = Norm(item.Overview) + " " + Norm(item.Tagline);
+            float score = 0;
+            foreach (var w in words)
+            {
+                if (name.Contains(w, StringComparison.Ordinal))
+                {
+                    score += 3;
+                }
+
+                if (meta.Contains(w, StringComparison.Ordinal))
+                {
+                    score += 2;
+                }
+
+                if (overview.Contains(w, StringComparison.Ordinal))
+                {
+                    score += 1;
+                }
+            }
+
+            if (score > 0)
+            {
+                result.Add((id, score));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Lässt die Anfrage vom Sprachmodell umschreiben. Liefert null, wenn ausgeschaltet, unverändert oder fehlgeschlagen –
+    /// dann wird ganz normal mit dem Originaltext gesucht.
+    /// </summary>
+    private async Task<string?> RewriteAsync(Configuration.PluginConfiguration config, string text, CancellationToken cancellationToken)
+    {
+        if (!config.EnableQueryRewrite)
+        {
+            return null;
+        }
+
+        try
+        {
+            var model = QueryRewriter.ModelOrDefault(config.OllamaChatModel);
+            var result = await QueryRewriter.RewriteAsync(config.OllamaUrl, model, text, cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(result) || string.Equals(result.Trim(), text.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            _logger.LogDebug("Bedeutungssuche: \"{Query}\" umgeschrieben zu \"{Rewritten}\"", text, result);
+            return result;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Umschreiben der Suche \"{Query}\" fehlgeschlagen, suche mit dem Originaltext", text);
+            return null;
+        }
     }
 
     /// <summary>

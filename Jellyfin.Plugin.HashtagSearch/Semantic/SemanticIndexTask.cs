@@ -34,7 +34,7 @@ public class SemanticIndexTask : IScheduledTask
     public string Key => "HashtagSearchSemanticIndex";
 
     /// <inheritdoc />
-    public string Description => "Wertet Titel, Genres, Tags und Inhaltsangaben mit Ollama aus, damit die ?-Suche nach Bedeutung funktioniert. Nur geänderte Titel werden neu berechnet.";
+    public string Description => "Wertet Titel, Genres, Tags und Inhaltsangaben mit Ollama aus, damit die ?-Suche nach Bedeutung funktioniert. Nur geänderte Titel werden neu berechnet. Lädt fehlende Modelle (auch das Sprachmodell) herunter.";
 
     /// <inheritdoc />
     public string Category => "Hashtag Search";
@@ -42,7 +42,7 @@ public class SemanticIndexTask : IScheduledTask
     /// <inheritdoc />
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
     {
-        if (!Plugin.IsActiveCopy || Plugin.Instance?.Configuration.EnableSemantic != true)
+        if (!Plugin.IsActiveCopy || Plugin.Instance?.Configuration is not { } c || !(c.EnableSemantic || c.EnableQueryRewrite))
         {
             return Task.CompletedTask;
         }

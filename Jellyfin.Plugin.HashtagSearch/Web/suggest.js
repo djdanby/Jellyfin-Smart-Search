@@ -536,6 +536,9 @@
                 '</div>' +
                 '<p style="margin:.6em 0 .3em">' + esc(t('sem_people')).replace('{a}', '') + '</p>' +
                 '<div class="hs-chips">' + chip(t('sem_ex_person'), t('sem_ex_person')) + '</div>' +
+                (data.smart === true ?
+                    '<p style="margin:.6em 0 .3em">' + esc(t('sem_smart')) + '</p>' +
+                    '<div class="hs-chips">' + chip(t('sem_ex_smart'), t('sem_ex_smart')) + '</div>' : '') +
                 '<p class="hs-muted">' + esc(t('sem_help_note')).replace('{q}', '<code>?</code>') + '</p>' : '') +
             ((data.links && data.links.length) ?
                 '<h3>' + esc(t('own_tags')) + '</h3><div class="hs-chips">' +

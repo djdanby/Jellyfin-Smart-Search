@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Nur Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (#mkv, #hevc, #dts, #<720). Trefferanzahl rechts neben dem (?).",
-  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern. Admins/Moderatoren: Format- und Auflösungssuche.",
+  "changelog": "Klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“.",
+  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
   "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-09T12:30:00Z",
-  "version": "1.9.9.1",
+  "timestamp": "2026-12-09T17:15:00Z",
+  "version": "1.9.9.3",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [
