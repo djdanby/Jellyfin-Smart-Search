@@ -1,9 +1,9 @@
 using MediaBrowser.Model.Plugins;
 
-namespace Jellyfin.Plugin.HashtagSearch.Configuration;
+namespace Jellyfin.Plugin.SmartSearch.Configuration;
 
 /// <summary>
-/// Einstellungen der Hashtag-Suche.
+/// Einstellungen von Jellyfin Smart Search.
 /// </summary>
 public class PluginConfiguration : BasePluginConfiguration
 {

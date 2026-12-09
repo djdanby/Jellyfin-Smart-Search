@@ -5,5 +5,5 @@ obj/
 *.zip
 build.log
 out/
-HashtagSearch_*/
+SmartSearch_*/
 dist/

@@ -5,7 +5,7 @@ using System.Linq;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Model.Entities;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
 /// Datei-, Video- und Tonformate für die Format-Suche (#mkv, #hevc, #dts …), nur für Admins/Moderatoren.

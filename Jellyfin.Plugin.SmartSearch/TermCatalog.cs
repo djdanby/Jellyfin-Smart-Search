@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
-/// Begriffe, Synonyme und Spezialfilter der Hashtag-Suche.
+/// Begriffe, Synonyme und Spezialfilter der #-Suche.
 /// </summary>
 internal static class TermCatalog
 {

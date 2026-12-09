@@ -6,7 +6,7 @@ using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Startet den Index-Aufbau automatisch, wenn die Bedeutungssuche an ist, aber noch kein passender Index existiert:
@@ -94,12 +94,12 @@ public sealed class SemanticAutoStart : IHostedService
                 return;
             }
 
-            _logger.LogInformation("Hashtag Search: Modelle/Index prüfen ({Reason}) – starte Aufgabe", reason);
+            _logger.LogInformation("Jellyfin Smart Search: Modelle/Index prüfen ({Reason}) – starte Aufgabe", reason);
             _taskManager.QueueScheduledTask<SemanticIndexTask>();
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Hashtag Search: automatischer Index-Start fehlgeschlagen");
+            _logger.LogWarning(ex, "Jellyfin Smart Search: automatischer Index-Start fehlgeschlagen");
         }
     }
 }

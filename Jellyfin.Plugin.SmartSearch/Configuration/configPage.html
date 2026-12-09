@@ -2,37 +2,37 @@
 <html lang="de">
 <head>
     <meta charset="utf-8">
-    <title>Hashtag Search</title>
+    <title>Jellyfin Smart Search</title>
 </head>
 <body>
-    <div id="HashtagSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea,emby-select">
+    <div id="SmartSearchConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea,emby-select">
         <style>
-            #HashtagSearchConfigPage table.hs { border-collapse: collapse; margin-top: .8em; }
-            #HashtagSearchConfigPage table.hs th, #HashtagSearchConfigPage table.hs td { text-align: left; padding: .25em 1.5em .25em 0; vertical-align: top; }
-            #HashtagSearchConfigPage table.hs th { opacity: .7; font-weight: normal; }
-            #HashtagSearchConfigPage code { background: rgba(255,255,255,.08); padding: 0 .3em; border-radius: 3px; }
-            #HashtagSearchConfigPage details { margin-top: 1.5em; }
-            #HashtagSearchConfigPage summary { cursor: pointer; font-weight: bold; }
-            #HashtagSearchConfigPage a.hs-tag { color: #00a4dc; cursor: pointer; text-decoration: none; }
-            #HashtagSearchConfigPage a.hs-tag:hover { text-decoration: underline; }
-            #HashtagSearchConfigPage #HsLinksTable input, #HashtagSearchConfigPage #HsLinksTable select {
+            #SmartSearchConfigPage table.hs { border-collapse: collapse; margin-top: .8em; }
+            #SmartSearchConfigPage table.hs th, #SmartSearchConfigPage table.hs td { text-align: left; padding: .25em 1.5em .25em 0; vertical-align: top; }
+            #SmartSearchConfigPage table.hs th { opacity: .7; font-weight: normal; }
+            #SmartSearchConfigPage code { background: rgba(255,255,255,.08); padding: 0 .3em; border-radius: 3px; }
+            #SmartSearchConfigPage details { margin-top: 1.5em; }
+            #SmartSearchConfigPage summary { cursor: pointer; font-weight: bold; }
+            #SmartSearchConfigPage a.hs-tag { color: #00a4dc; cursor: pointer; text-decoration: none; }
+            #SmartSearchConfigPage a.hs-tag:hover { text-decoration: underline; }
+            #SmartSearchConfigPage #HsLinksTable input, #SmartSearchConfigPage #HsLinksTable select {
                 width: 100%; box-sizing: border-box; background: rgba(255,255,255,.08); color: inherit;
                 border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: .45em .5em; font-size: .95em; }
-            #HashtagSearchConfigPage #HsLinksTable select option, #HashtagSearchConfigPage #HsLanguage option { color: #000; }
-            #HashtagSearchConfigPage #HsLinksTable td { padding: .3em .6em .3em 0; }
-            #HashtagSearchConfigPage .hs-del { background: none; border: none; color: #e57373; cursor: pointer; font-size: 1.3em; }
-            #HashtagSearchConfigPage .hs-test { color: #00a4dc; cursor: pointer; font-size: .85em; white-space: nowrap; }
-            #HashtagSearchConfigPage .hs-hashwrap { display: flex; align-items: center; }
-            #HashtagSearchConfigPage .hs-hash { font-weight: bold; font-size: 1.15em; margin-right: .3em; color: #00a4dc; }
-            #HashtagSearchConfigPage .hs-valwrap { position: relative; }
-            #HashtagSearchConfigPage .hs-drop { position: absolute; left: 0; right: 0; top: 100%; z-index: 1000; background: #202020;
+            #SmartSearchConfigPage #HsLinksTable select option, #SmartSearchConfigPage #HsLanguage option { color: #000; }
+            #SmartSearchConfigPage #HsLinksTable td { padding: .3em .6em .3em 0; }
+            #SmartSearchConfigPage .hs-del { background: none; border: none; color: #e57373; cursor: pointer; font-size: 1.3em; }
+            #SmartSearchConfigPage .hs-test { color: #00a4dc; cursor: pointer; font-size: .85em; white-space: nowrap; }
+            #SmartSearchConfigPage .hs-hashwrap { display: flex; align-items: center; }
+            #SmartSearchConfigPage .hs-hash { font-weight: bold; font-size: 1.15em; margin-right: .3em; color: #00a4dc; }
+            #SmartSearchConfigPage .hs-valwrap { position: relative; }
+            #SmartSearchConfigPage .hs-drop { position: absolute; left: 0; right: 0; top: 100%; z-index: 1000; background: #202020;
                 border: 1px solid #444; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.6); max-height: 260px; overflow-y: auto; display: none; }
-            #HashtagSearchConfigPage .hs-drop div { padding: .45em .7em; cursor: pointer; display: flex; justify-content: space-between; gap: 1em; }
-            #HashtagSearchConfigPage .hs-drop div:hover, #HashtagSearchConfigPage .hs-drop div.sel { background: #00a4dc; color: #fff; }
-            #HashtagSearchConfigPage .hs-drop .hs-sub2 { opacity: .6; font-size: .85em; white-space: nowrap; }
-            #HashtagSearchConfigPage .hs-check { font-size: .85em; padding: 0 0 .5em 0; }
-            #HashtagSearchConfigPage .hs-qbtn { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; margin-left:.5em; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit; font-weight:bold; font-size:.8em; cursor:pointer; vertical-align:middle; padding:0; }
-            #HashtagSearchConfigPage .hs-qbtn:hover, #HashtagSearchConfigPage .hs-qbtn:focus { background:#00a4dc; border-color:#00a4dc; color:#fff; outline:none; }
+            #SmartSearchConfigPage .hs-drop div { padding: .45em .7em; cursor: pointer; display: flex; justify-content: space-between; gap: 1em; }
+            #SmartSearchConfigPage .hs-drop div:hover, #SmartSearchConfigPage .hs-drop div.sel { background: #00a4dc; color: #fff; }
+            #SmartSearchConfigPage .hs-drop .hs-sub2 { opacity: .6; font-size: .85em; white-space: nowrap; }
+            #SmartSearchConfigPage .hs-check { font-size: .85em; padding: 0 0 .5em 0; }
+            #SmartSearchConfigPage .hs-qbtn { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; margin-left:.5em; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit; font-weight:bold; font-size:.8em; cursor:pointer; vertical-align:middle; padding:0; }
+            #SmartSearchConfigPage .hs-qbtn:hover, #SmartSearchConfigPage .hs-qbtn:focus { background:#00a4dc; border-color:#00a4dc; color:#fff; outline:none; }
             #HsOllamaHelp { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:1em; }
             #HsOllamaHelp.hs-open { display:flex; }
             #HsOllamaHelp .hs-dlg { position:relative; background:#202020; color:#eee; border-radius:8px; max-width:40em; width:100%; max-height:90vh; overflow:auto; padding:1.2em 1.4em; box-shadow:0 10px 40px rgba(0,0,0,.6); }
@@ -51,12 +51,12 @@
             #HsOllamaHelp .hs-copy:hover, #HsOllamaHelp .hs-act:hover { background:#00a4dc; border-color:#00a4dc; color:#fff; }
             #HsOllamaHelp .hs-note { font-size:.85em; opacity:.75; margin-top:1em; border-top:1px solid #333; padding-top:.8em; }
             #HsOllamaHelp .hs-det { font-size:.85em; opacity:.8; }
-            #HashtagSearchConfigPage .hs-ok { color: #81c784; margin-right: 1em; }
-            #HashtagSearchConfigPage .hs-bad { color: #e57373; margin-right: 1em; }
+            #SmartSearchConfigPage .hs-ok { color: #81c784; margin-right: 1em; }
+            #SmartSearchConfigPage .hs-bad { color: #e57373; margin-right: 1em; }
         </style>
         <div data-role="content">
             <div class="content-primary">
-                <h2 class="sectionTitle">Hashtag Search</h2>
+                <h2 class="sectionTitle">Jellyfin Smart Search</h2>
 
                 <div class="selectContainer" style="max-width:22em;">
                     <label class="selectLabel" for="HsLanguage" data-t="lang">Sprache</label>
@@ -75,7 +75,7 @@
                     <tr><td><code class="hs-v-prefix">#komö</code></td><td data-t="ex_prefix">Wortanfang reicht; Groß-/Kleinschreibung und Umlaute sind egal</td></tr>
                 </table>
 
-                <form id="HashtagSearchConfigForm" style="margin-top:1.5em;">
+                <form id="SmartSearchConfigForm" style="margin-top:1.5em;">
                     <div class="checkboxContainer">
                         <label class="emby-checkbox-label">
                             <input id="UseBuiltInTerms" name="UseBuiltInTerms" type="checkbox" is="emby-checkbox" />
@@ -186,10 +186,10 @@
                         <p data-h="builtin_d">Jeder Begriff geht mit <code>#</code> (Filme) und <code>##</code> (Serien).</p>
                     </details>
 
-                    <details id="HashtagSearchOverview">
+                    <details id="SmartSearchOverview">
                         <summary data-t="overview">Tag-Übersicht deiner Bibliothek</summary>
                         <p class="fieldDescription" data-t="overview_d">Alle Genres und Tags mit Anzahl. Ein Klick startet die Suche.</p>
-                        <div id="HashtagSearchOverviewBody" data-t="loading">wird geladen …</div>
+                        <div id="SmartSearchOverviewBody" data-t="loading">wird geladen …</div>
                     </details>
 
                     <h3 style="margin-top:2em;"><span data-t="sem_h">Bedeutungssuche mit KI (Ollama)</span><button type="button" id="HsOllamaHelpBtn" class="hs-qbtn" title="Ollama einrichten" aria-label="Ollama einrichten">?</button></h3>
@@ -293,7 +293,7 @@ volumes:
         <script type="text/javascript">
             (function () {
                 var pluginId = 'fdd55f58-da0e-45a4-84ea-27ca5e8d5edb';
-                var page = document.querySelector('#HashtagSearchConfigPage');
+                var page = document.querySelector('#SmartSearchConfigPage');
                 var overviewLoaded = false;
 
                 // ---------- Sprache ----------
@@ -373,7 +373,7 @@ volumes:
                     page.querySelectorAll('#HsLinksTable tbody tr').forEach(function (tr) { var i = tr.querySelector('.hs-l-values'); if (i) { i.placeholder = valuesPlaceholder(tr.querySelector('.hs-l-kind').value); } });
                     page.querySelectorAll('#HsLinksTable .hs-test').forEach(function (a) { a.textContent = t('test'); a.title = t('test_t'); });
                     page.querySelectorAll('#HsLinksTable .hs-del').forEach(function (b2) { b2.title = t('del_t'); });
-                    if (overviewLoaded) { overviewLoaded = false; if (page.querySelector('#HashtagSearchOverview').open) { loadOverview(); } }
+                    if (overviewLoaded) { overviewLoaded = false; if (page.querySelector('#SmartSearchOverview').open) { loadOverview(); } }
                 }
 
                 function fillLanguageSelect() {
@@ -396,7 +396,7 @@ volumes:
                 function semStatus(useFields) {
                     var f = useFields ? semFields() : {};
                     var box = page.querySelector('#HsSemStatus');
-                    return ApiClient.getJSON(ApiClient.getUrl('HashtagSearch/Semantic/Status', { url: f.url || '', model: f.model || '', chatModel: f.chatModel || '' })).then(function (st) {
+                    return ApiClient.getJSON(ApiClient.getUrl('SmartSearch/Semantic/Status', { url: f.url || '', model: f.model || '', chatModel: f.chatModel || '' })).then(function (st) {
                         if (st.platform) { platform = st.platform; }
                         var parts = [];
                         if (st.reachable) {
@@ -432,7 +432,7 @@ volumes:
                 page.querySelector('#HsSemBuild').addEventListener('click', function () {
                     // Erst speichern, dann den Index-Aufbau starten.
                     saveConfig().then(function () {
-                        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HashtagSearch/Semantic/Rebuild') });
+                        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('SmartSearch/Semantic/Rebuild') });
                     }).then(function () {
                         page.querySelector('#HsSemStatus').innerHTML = esc(t('st_started'));
                         setTimeout(function () { semStatus(false); }, 1500);
@@ -517,7 +517,7 @@ volumes:
                 function loadOverview() {
                     if (overviewLoaded) { return; }
                     overviewLoaded = true;
-                    var body = page.querySelector('#HashtagSearchOverviewBody');
+                    var body = page.querySelector('#SmartSearchOverviewBody');
                     body.textContent = t('loading');
                     Promise.all([fetchItems('Movie'), fetchItems('Series')]).then(function (res) {
                         var map = {};
@@ -802,11 +802,11 @@ volumes:
 
                 page.querySelector('#HsAddLink').addEventListener('click', function () { addLinkRow('', 'person', ''); });
 
-                page.querySelector('#HashtagSearchOverview').addEventListener('toggle', function (e) {
+                page.querySelector('#SmartSearchOverview').addEventListener('toggle', function (e) {
                     if (e.target.open) { loadOverview(); }
                 });
 
-                page.querySelector('#HashtagSearchOverviewBody').addEventListener('click', function (e) {
+                page.querySelector('#SmartSearchOverviewBody').addEventListener('click', function (e) {
                     var a = e.target.closest('a.hs-tag');
                     if (!a) { return; }
                     e.preventDefault();
@@ -866,7 +866,7 @@ volumes:
                     });
                 }
 
-                page.querySelector('#HashtagSearchConfigForm').addEventListener('submit', function (e) {
+                page.querySelector('#SmartSearchConfigForm').addEventListener('submit', function (e) {
                     e.preventDefault();
                     saveConfig().then(function () { semStatus(false); });
                     return false;

@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Jellyfin.Plugin.HashtagSearch.Configuration;
+using Jellyfin.Plugin.SmartSearch.Configuration;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
-/// Hashtag-Suche: "#Action" durchsucht Filme, "##Action" Serien (Genres und Tags).
-/// Die eigentliche Arbeit macht <see cref="HashtagSearchProvider"/>, den Jellyfin automatisch findet.
+/// Jellyfin Smart Search: "#Action" durchsucht Filme, "##Action" Serien (Genres und Tags).
+/// Die eigentliche Arbeit macht <see cref="SmartSearchProvider"/>, den Jellyfin automatisch findet.
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
@@ -56,8 +56,45 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         }
     }
 
+    /// <summary>Dateiname der Einstellungen unter dem alten Namen (Hashtag Search, bis 1.9.9.3).</summary>
+    internal const string OldConfigurationFileName = "Jellyfin.Plugin.HashtagSearch.xml";
+
+    private bool _configMigrated;
+
+    /// <summary>
+    /// Gets the configuration file name. Beim ersten Zugriff werden die Einstellungen
+    /// unter dem alten Namen (Hashtag Search) übernommen, damit nach dem Umbenennen nichts verloren geht.
+    /// </summary>
+    public override string ConfigurationFileName
+    {
+        get
+        {
+            var name = base.ConfigurationFileName;
+            if (!_configMigrated)
+            {
+                _configMigrated = true;
+                try
+                {
+                    var dir = ApplicationPaths.PluginConfigurationsPath;
+                    var newPath = System.IO.Path.Combine(dir, name);
+                    var oldPath = System.IO.Path.Combine(dir, OldConfigurationFileName);
+                    if (!System.IO.File.Exists(newPath) && System.IO.File.Exists(oldPath))
+                    {
+                        System.IO.File.Copy(oldPath, newPath);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Ohne Übernahme starten die Einstellungen mit den Standardwerten.
+                }
+            }
+
+            return name;
+        }
+    }
+
     /// <inheritdoc />
-    public override string Name => "Hashtag Search";
+    public override string Name => "Jellyfin Smart Search";
 
     /// <inheritdoc />
     public override string Description => "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.";
@@ -73,7 +110,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = Name,
-                DisplayName = "Hashtag Search",
+                DisplayName = "Jellyfin Smart Search",
                 EmbeddedResourcePath = GetType().Namespace + ".Configuration.configPage.html",
 
                 // Zusätzlich links im Dashboard-Menü anzeigen (Bereich „Plugins“).

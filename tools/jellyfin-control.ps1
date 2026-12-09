@@ -1,6 +1,6 @@
 # Jellyfin-Steuerung: start | stop | restart
 # Funktioniert mit Jellyfin als Windows-Dienst ODER als Programm (wie von der Jellyfin Tray App gestartet).
-# restart raeumt zusaetzlich alte HashtagSearch-Plugin-Ordner auf (behaelt nur die neueste Version).
+# restart raeumt zusaetzlich alte SmartSearch-Plugin-Ordner auf (behaelt nur die neueste Version).
 param([ValidateSet('start','stop','restart')][string]$Action = 'restart')
 
 $ErrorActionPreference = 'Continue'
@@ -39,10 +39,15 @@ function Start-Jellyfin {
     Log "Gestartet."
 }
 
-function Remove-OldHashtagSearch {
-    $dirs = @(Get-ChildItem -Path $plugins -Directory -Filter 'HashtagSearch_*' -ErrorAction SilentlyContinue)
-    if ($dirs.Count -le 1) { Log "Keine alten HashtagSearch-Ordner."; return }
-    $sorted = $dirs | Sort-Object { try { [version]($_.Name -replace '^HashtagSearch_', '') } catch { [version]'0.0' } } -Descending
+function Remove-OldSmartSearch {
+    # Ordner unter dem alten Namen (Hashtag Search, bis 1.9.9.3) immer entfernen - sonst laeuft das Plugin doppelt.
+    foreach ($old in @(Get-ChildItem -Path $plugins -Directory -Filter 'HashtagSearch_*' -ErrorAction SilentlyContinue)) {
+        try { Remove-Item -Path $old.FullName -Recurse -Force -ErrorAction Stop; Log "Geloescht (alter Name): $($old.Name)" }
+        catch { Log "Konnte nicht loeschen: $($old.Name) - $($_.Exception.Message)" }
+    }
+    $dirs = @(Get-ChildItem -Path $plugins -Directory -Filter 'SmartSearch_*' -ErrorAction SilentlyContinue)
+    if ($dirs.Count -le 1) { Log "Keine alten SmartSearch-Ordner."; return }
+    $sorted = $dirs | Sort-Object { try { [version]($_.Name -replace '^SmartSearch_', '') } catch { [version]'0.0' } } -Descending
     foreach ($d in ($sorted | Select-Object -Skip 1)) {
         try { Remove-Item -Path $d.FullName -Recurse -Force -ErrorAction Stop; Log "Geloescht: $($d.Name)" }
         catch { Log "Konnte nicht loeschen: $($d.Name) - $($_.Exception.Message)" }
@@ -54,5 +59,5 @@ Log "Aktion '$Action' ($(if ($svc) { "Dienst $($svc.Name)" } else { 'Programm-Mo
 switch ($Action) {
     'start'   { Start-Jellyfin }
     'stop'    { Stop-Jellyfin }
-    'restart' { Stop-Jellyfin; Remove-OldHashtagSearch; Start-Jellyfin }
+    'restart' { Stop-Jellyfin; Remove-OldSmartSearch; Start-Jellyfin }
 }

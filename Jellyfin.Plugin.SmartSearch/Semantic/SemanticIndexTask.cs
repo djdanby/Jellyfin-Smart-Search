@@ -6,7 +6,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Geplante Aufgabe: Bedeutungs-Index für die ?-Suche aktualisieren (Dashboard → Geplante Aufgaben).
@@ -28,16 +28,16 @@ public class SemanticIndexTask : IScheduledTask
     }
 
     /// <inheritdoc />
-    public string Name => "Hashtag Search: Bedeutungs-Index aktualisieren";
+    public string Name => "Jellyfin Smart Search: Bedeutungs-Index aktualisieren";
 
     /// <inheritdoc />
-    public string Key => "HashtagSearchSemanticIndex";
+    public string Key => "SmartSearchSemanticIndex";
 
     /// <inheritdoc />
     public string Description => "Wertet Titel, Genres, Tags und Inhaltsangaben mit Ollama aus, damit die ?-Suche nach Bedeutung funktioniert. Nur geänderte Titel werden neu berechnet. Lädt fehlende Modelle (auch das Sprachmodell) herunter.";
 
     /// <inheritdoc />
-    public string Category => "Hashtag Search";
+    public string Category => "Jellyfin Smart Search";
 
     /// <inheritdoc />
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)

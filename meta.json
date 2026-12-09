@@ -1,18 +1,18 @@
 {
   "category": "General",
-  "changelog": "Klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“.",
+  "changelog": "Neuer Name: Jellyfin Smart Search (früher Hashtag Search), neues Logo. Einstellungen und KI-Index werden automatisch übernommen – alten Ordner HashtagSearch_… im Plugin-Ordner löschen.",
   "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
-  "name": "Hashtag Search",
-  "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
+  "name": "Jellyfin Smart Search",
+  "overview": "Genre-, Tag- und KI-Suche per #, ## und ? direkt in der Jellyfin-Suche",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-09T17:15:00Z",
-  "version": "1.9.9.3",
+  "timestamp": "2026-12-09T17:45:00Z",
+  "version": "1.9.9.4",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [
-    "Jellyfin.Plugin.HashtagSearch.dll"
+    "Jellyfin.Plugin.SmartSearch.dll"
   ],
   "imagePath": "logo.png"
 }
