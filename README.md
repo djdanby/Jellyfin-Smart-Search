@@ -1,10 +1,190 @@
-# Hashtag Search – Jellyfin-Plugin
+# Hashtag Search – Jellyfin Plugin
 
 <img src="logo.png" alt="Hashtag Search" width="200" align="right" />
 
-**Genre- und Tag-Suche per Hashtag direkt in der normalen Jellyfin-Suchleiste.**
+**Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
+**Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
 
-Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.4.0**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.4.0**
+
+**[English](#english)** · **[Deutsch](#deutsch)**
+
+---
+
+## English
+
+### Features
+
+- `#Action` finds movies, `##Action` finds series – in genres **and** tags
+- combine (AND), OR, exclude, years and decades
+- special filters: German age rating (FSK), 4K/HD/SD, watched/unwatched, favorites, new
+- English and German terms (`#comedy` = `#Komödie`), case does not matter
+- **custom tags** for actors, movie series and titles (`#buddy` = Bud Spencer & Terence Hill)
+- suggestions while typing, help button (?) for all users, results as a grid
+- settings under Dashboard → Plugins and in the dashboard side menu
+- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama
+- **multilingual**: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish – selectable at the top of the settings
+
+### Installation via plugin repository (recommended)
+
+1. Jellyfin → **Dashboard → Plugins → Manage repositories → +**
+2. Name: `#Search`
+   URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
+3. Install “Hashtag Search” from the **catalog** and restart Jellyfin.
+
+Jellyfin then shows developer and repository and offers new versions as updates automatically.
+
+> Note: this only works while this GitHub repository is **public**.
+
+### Usage
+
+| Input | Result |
+|---|---|
+| `#Action` | all **movies** with the genre or tag “Action” |
+| `##Action` | all **series** with the genre or tag “Action” |
+| `#comedy` | same as `#Komödie` (English and German both work) |
+| `#War #Drama` | only titles with **both** (AND) |
+| `#Action\|#Thriller` | titles with **either** (OR) |
+| `#Action -#Horror` | action, but **without** horror |
+| `#Action 1990-1999` | only from these years (also `#Action 1995`, `#90s`) |
+| `#scifi` | finds “Science Fiction” and “Sci-Fi & Fantasy” |
+| `#comed` | the start of a word is enough if there is no exact match |
+| `War` (without #) | normal Jellyfin search as before |
+
+Case, accents/umlauts, spaces and hyphens do not matter. User permissions and library access are respected.
+The search covers **genres and tags**. Combined genres like “Action & Adventure” are also found by their parts (`#adventure`).
+
+### Custom tags for actors, movie series and titles
+
+In the settings under “Custom tags” you can create your own terms:
+
+| Tag | bound to | Values | finds |
+|---|---|---|---|
+| `buddy` | Actor | `Bud Spencer, Terence Hill` | `#buddy` = all movies with either of them |
+| `marvel` | Movie series | `Marvel` | all movies from collections with “Marvel” in the name |
+| `terminator` | Title contains | `Terminator` | all movies with “Terminator” in the title |
+
+New movies are found automatically. `##buddy` works the same for series, and everything can be combined: `#buddy #Western`, `#buddy -#Comedy`.
+
+### AI search by meaning (`?`)
+
+With `?` Jellyfin searches by **meaning** instead of exact words:
+
+| Input | finds e.g. |
+|---|---|
+| `?revenge in the desert` | westerns and thrillers where someone takes revenge in the desert |
+| `?funny movie for kids with animals` | family and animated movies with animals |
+| `?time travel` | also movies where “time travel” only appears in the plot summary |
+
+Only **one** `?` at the very start. Titles, genres, tags and plot summaries are analyzed – **locally** with
+[Ollama](https://ollama.com). Nothing is sent to the internet and it costs nothing.
+
+**Setup** (tip: the small **?** next to “AI search by meaning” in the settings shows the right guide for Windows, Linux or Docker):
+
+1. Install Ollama (Windows, Linux, macOS or Docker) – on the Jellyfin server or another computer in your network. The plugin does **not** install Ollama itself.
+2. In the plugin settings under “AI search by meaning”:
+   - **enable** it
+   - **Ollama address**: `http://localhost:11434` (same computer) or e.g. `http://192.168.1.50:11434`
+   - **Model**: default `bge-m3` (multilingual, about 1.2 GB). If it is missing, the plugin tells Ollama to download it automatically.
+3. Save. The index is built automatically as soon as the AI search is enabled (or via **Build index now**). After that it is updated every night
+   (Dashboard → Scheduled Tasks → “Hashtag Search: Bedeutungs-Index aktualisieren”). Only changed titles are recalculated.
+
+If Ollama runs on **another computer**, it must be opened to the network there: set the environment variable
+`OLLAMA_HOST=0.0.0.0` and restart Ollama. When moving Ollama, just change the address; with the same model the index stays valid,
+with a different model it is rebuilt once.
+
+### Special filters
+
+| Filter | finds |
+|---|---|
+| `#FSK0` `#FSK6` `#FSK12` `#FSK16` `#FSK18` | German age rating (also `#ab12`) |
+| `#4K` | 4K and up (also `#UHD`, `#2160p`) |
+| `#FullHD` | 1080p |
+| `#HD` | 720p and 1080p |
+| `#SD` | below 720p |
+| `#Unwatched` / `#Watched` | by your watched status (German: `#Ungesehen` / `#Gesehen`) |
+| `#Favorite` | your favorites (`#Favorit`) |
+| `#New` | added in the last 30 days (`#Neu`) |
+| `#90s` `#2010s` | decade (`#90er`) |
+
+Everything can be combined: `#Action #Unwatched #FSK16 -#Horror`. Resolution applies to movies only.
+
+### Help for all users
+
+- **? button** next to the search field: syntax, filters, AI search and all genres/tags of the library (movies and series separately), clickable.
+- **List when clicking into the search field**: all genres/tags and filters to browse, with a short explanation at the top.
+
+### Suggestions while typing
+
+After `#` or `##` a list of matching terms appears below the search bar (genres and tags from your library, synonyms, special filters).
+Arrow keys to select, Enter or Tab to apply, Esc to close. Can be turned off in the settings.
+
+### Grid view
+
+For #-searches the results are shown as a grid instead of a scrolling row: 10 covers side by side, then continuing downwards,
+all results without a limit. Covers per row are adjustable; fewer on narrow screens automatically.
+
+### Settings
+
+Dashboard → Plugins → Hashtag Search:
+
+- **Language** (at the top): settings, help button and suggestions in the selected language
+- **Use built-in terms**: on/off
+- **Suggestions while typing**: on/off
+- **Results as grid** and **covers per row** (default 10)
+- **Help button (?)**: on/off
+- **Custom tags**: bind a term to an actor, movie series or title
+- **Custom terms**: one line per term, everything on one line is equivalent, e.g.
+  ```
+  Zombie = Zombies, Undead
+  Christmas = Xmas, Holiday
+  Shooter = Action
+  ```
+- **Special filters**, **built-in terms** and **tag overview** of your library (clickable)
+- **AI search by meaning (Ollama)**: on/off, address, model, max. results, check connection, build index – with a **?** setup guide
+
+### Built-in terms (synonyms)
+
+Based on the official TMDB genres for movies and series (English + German) plus common IMDb genres.
+Every line means the same (with `#` for movies and `##` for series) – see the [table in the German section](#eingebaute-begriffe-synonyme).
+All other tags from your library (e.g. TMDB keywords or your own tags) work too, just put `#` in front.
+
+### Building
+
+Install the **.NET 10 SDK** once (Windows: `winget install Microsoft.DotNet.SDK.10`, Ubuntu/Debian: `sudo apt install dotnet-sdk-10.0`). Then:
+- Windows: double-click `build.bat` (output also in `build.log`)
+- Linux: `sh build.sh`
+
+**Offline (without nuget.org):** the folder `offline-packages/` contains the Jellyfin packages (12.4.0):
+`bash tools/build-offline.sh` – the finished plugin is in `dist/` (folder and ZIP).
+
+The SDK is only needed for building, not on the Jellyfin server.
+
+### Manual installation
+
+1. Unzip the ZIP from [`releases/`](releases/) into a folder `HashtagSearch_<version>` inside the Jellyfin plugin folder
+   - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (or `<data folder>\plugins\`)
+   - Docker: `/config/plugins/` (or `/config/data/plugins/`, depending on the image)
+   - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
+2. Restart Jellyfin
+3. Check: Dashboard → Plugins → “Hashtag Search” is active.
+
+With manual installation Jellyfin shows “Developer/Repository: Unknown” – that is normal.
+
+### Changelog
+
+- **1.9.4** – ? next to “AI search by meaning”: setup guide for Ollama on Windows, Linux and Docker
+- **1.9.3** – help (?) explains the AI search with clickable examples
+- **1.9.2** – AI index is built automatically as soon as the AI search is enabled
+- **1.9.1** – AI search by meaning (`?text`, locally with Ollama), index as scheduled task, settings page reordered
+- **1.8.0** – multilingual: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish
+- **1.7.3** – first published version: #/## search, filters, custom tags, suggestions, help button, grid view
+
+---
+
+## Deutsch
+
+### Funktionen
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
@@ -16,7 +196,7 @@ Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.4.0**
 - **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
-## Installation über das Plugin-Repository (empfohlen)
+### Installation über das Plugin-Repository (empfohlen)
 
 1. Jellyfin → **Dashboard → Plugins → Repositories verwalten → +**
 2. Name: `#Search`
@@ -27,9 +207,7 @@ So zeigt Jellyfin Entwickler und Repository an und bietet neue Versionen automat
 
 > Hinweis: Das funktioniert nur, solange dieses GitHub-Repository **öffentlich** ist.
 
-## Benutzung
-
-Genre- und Tag-Suche direkt in der normalen Suchleiste:
+### Benutzung
 
 | Eingabe | Ergebnis |
 |---|---|
@@ -49,7 +227,7 @@ Benutzerrechte und Bibliotheksfreigaben werden beachtet.
 Gesucht wird in **Genres und Tags**. Sammel-Genres wie „Action & Adventure“
 werden auch über ihre Teile gefunden (`#adventure`).
 
-## Eigene Tags für Schauspieler, Filmreihen und Titel
+### Eigene Tags für Schauspieler, Filmreihen und Titel
 
 In den Einstellungen unter „Eigene Tags“ kannst du Begriffe selbst anlegen:
 
@@ -62,7 +240,7 @@ In den Einstellungen unter „Eigene Tags“ kannst du Begriffe selbst anlegen:
 Neue Filme werden automatisch mitgefunden. Mit `##buddy` geht es genauso für Serien,
 und alles lässt sich kombinieren: `#buddy #Western`, `#buddy -#Komödie`.
 
-## Bedeutungssuche mit KI (`?`)
+### Bedeutungssuche mit KI (`?`)
 
 Mit `?` sucht Jellyfin nach **Bedeutung** statt nach genauen Wörtern:
 
@@ -72,24 +250,24 @@ Mit `?` sucht Jellyfin nach **Bedeutung** statt nach genauen Wörtern:
 | `?lustiger Film für Kinder mit Tieren` | Familien- und Animationsfilme mit Tieren |
 | `?Zeitreise` | auch Filme, bei denen „Zeitreise“ nur in der Inhaltsangabe steckt |
 
-Ausgewertet werden Titel, Genres, Tags und Inhaltsangaben. Das passiert **lokal** mit
-[Ollama](https://ollama.com) – nichts geht ins Internet, es kostet nichts.
+Nur **ein** `?` ganz vorne. Ausgewertet werden Titel, Genres, Tags und Inhaltsangaben – **lokal** mit
+[Ollama](https://ollama.com). Nichts geht ins Internet, es kostet nichts.
 
-**Einrichten:** (Tipp: das kleine **?** neben „Bedeutungssuche mit KI“ in den Einstellungen zeigt die passende Anleitung für Windows, Linux oder Docker)
+**Einrichten** (Tipp: das kleine **?** neben „Bedeutungssuche mit KI“ in den Einstellungen zeigt die passende Anleitung für Windows, Linux oder Docker):
 
-1. Ollama installieren (Windows, Linux, macOS oder Docker) – auf dem Jellyfin-Server oder einem anderen Rechner im Netzwerk.
+1. Ollama installieren (Windows, Linux, macOS oder Docker) – auf dem Jellyfin-Server oder einem anderen Rechner im Netzwerk. Ollama selbst installiert das Plugin **nicht**.
 2. In den Plugin-Einstellungen unter „Bedeutungssuche mit KI“:
    - **aktivieren**
    - **Ollama-Adresse**: `http://localhost:11434` (gleicher Rechner) oder z. B. `http://192.168.1.50:11434`
-   - **Modell**: Standard `bge-m3` (mehrsprachig, ca. 1,2 GB) – fehlt es, lädt das Plugin es selbst herunter
-3. **Index jetzt aufbauen** klicken. Danach wird der Index jede Nacht automatisch aktualisiert
+   - **Modell**: Standard `bge-m3` (mehrsprachig, ca. 1,2 GB). Fehlt es, lässt das Plugin es automatisch von Ollama herunterladen.
+3. Speichern. Der Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist (oder über **Index jetzt aufbauen**). Danach wird er jede Nacht aktualisiert
    (Dashboard → Geplante Aufgaben → „Hashtag Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
 
 Läuft Ollama auf einem **anderen Rechner**, muss es dort fürs Netzwerk freigegeben sein:
 Umgebungsvariable `OLLAMA_HOST=0.0.0.0` setzen und Ollama neu starten. Beim Umzug genügt es, die Adresse zu ändern;
 bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal neu aufgebaut.
 
-## Spezialfilter
+### Spezialfilter
 
 | Filter | findet |
 |---|---|
@@ -105,36 +283,34 @@ bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal 
 
 Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung gilt nur für Filme.
 
-## Hilfe für alle Benutzer
+### Hilfe für alle Benutzer
 
-- **?-Button** neben dem Suchfeld: Schreibweise, Filter und alle Genres/Tags der Bibliothek (Filme und Serien getrennt) zum Anklicken.
+- **?-Button** neben dem Suchfeld: Schreibweise, Filter, KI-Suche und alle Genres/Tags der Bibliothek (Filme und Serien getrennt) zum Anklicken.
 - **Liste beim Klick ins Suchfeld**: alle Genres/Tags und Filter zum Durchblättern, mit kurzer Erklärung oben.
 
-## Vorschläge beim Tippen
+### Vorschläge beim Tippen
 
 Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
 (Genres und Tags aus deiner Bibliothek, Synonyme, Spezialfilter).
 Pfeiltasten zum Auswählen, Enter oder Tab zum Übernehmen, Esc zum Schließen.
 In den Einstellungen abschaltbar.
 
-## Raster-Ansicht
+### Raster-Ansicht
 
 Bei #-Suchen stehen die Treffer nicht mehr in einer scrollenden Zeile, sondern als Raster:
 10 Cover nebeneinander, dann geht es nach unten weiter, alle Treffer ohne Begrenzung.
 Anzahl pro Zeile einstellbar; auf schmalen Bildschirmen automatisch weniger.
 
-## Einstellungen
+### Einstellungen
 
 Dashboard → Plugins → Hashtag Search:
 
 - **Sprache** (ganz oben): Einstellungen, Hilfe-Button und Vorschläge in der gewählten Sprache
-
 - **Eingebaute Begriffe verwenden**: an/aus
 - **Vorschläge beim Tippen**: an/aus
 - **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
 - **Hilfe-Button (?)**: an/aus
 - **Eigene Tags**: Begriff an Schauspieler, Filmreihe oder Titel binden
-- **Tag-Übersicht**: alle Genres und Tags deiner Bibliothek mit Anzahl Filme/Serien, anklickbar
 - **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
   ```
   Zombie = Zombies, Untote
@@ -142,8 +318,10 @@ Dashboard → Plugins → Hashtag Search:
   Ballern = Action
   ```
   Dann finden `#Untote` (Filme) und `##Zombie` (Serien) alles mit einem dieser Wörter als Genre oder Tag.
+- **Spezialfilter**, **Eingebaute Begriffe** und **Tag-Übersicht** deiner Bibliothek (anklickbar)
+- **Bedeutungssuche mit KI (Ollama)**: an/aus, Adresse, Modell, max. Treffer, Verbindung prüfen, Index aufbauen – mit **?**-Einrichtungshilfe
 
-## Eingebaute Begriffe (Synonyme)
+### Eingebaute Begriffe (Synonyme)
 
 Grundlage sind die offiziellen TMDB-Genres für Filme und Serien (deutsch + englisch)
 plus gängige IMDb-Genres. Jede Zeile meint dasselbe (jeweils mit `#` für Filme und `##` für Serien):
@@ -186,7 +364,7 @@ plus gängige IMDb-Genres. Jede Zeile meint dasselbe (jeweils mit `#` für Filme
 Alle anderen Tags aus deiner Bibliothek (z. B. TMDB-Schlagwörter oder eigene Tags)
 funktionieren ebenfalls, einfach mit `#` davor.
 
-## Bauen (ohne Docker)
+### Bauen
 
 Einmalig das **.NET 10 SDK** installieren:
 - Windows: `winget install Microsoft.DotNet.SDK.10` (oder Installer von dotnet.microsoft.com)
@@ -196,24 +374,15 @@ Dann:
 - Windows: `build.bat` doppelklicken (Ausgabe steht auch in `build.log`)
 - Linux: `sh build.sh`
 
+**Ohne Internet (offline):** Im Ordner `offline-packages/` liegen die Jellyfin-Pakete (Version 12.4.0).
+`bash tools/build-offline.sh` baut das Plugin ohne Zugriff auf nuget.org; das Ergebnis liegt in `dist/` (Ordner und ZIP).
+
 Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
-## Bauen ohne Internet (offline)
+### Manuell installieren
 
-Im Ordner `offline-packages/` liegen die Jellyfin-Pakete (Version 12.4.0). Damit lässt sich das Plugin auch
-ohne Zugriff auf nuget.org bauen (Linux/macOS/WSL, .NET 10 SDK):
-
-```bash
-bash tools/build-offline.sh
-```
-
-Das fertige Plugin liegt danach in `dist/` (Ordner und ZIP).
-
-## Manuell installieren
-
-1. Das ZIP aus dem Ordner [`releases/`](releases/) (oder aus den [Releases](https://github.com/djdanby/Tagsearch-Plugin/releases)) entpacken
-   bzw. den gebauten Ordner `HashtagSearch_1.9.1.0` in den Plugin-Ordner von Jellyfin kopieren
-   - Windows: `C:\ProgramData\Jellyfin\Server\plugins\`
+1. Das ZIP aus dem Ordner [`releases/`](releases/) in einen Ordner `HashtagSearch_<Version>` im Plugin-Ordner von Jellyfin entpacken
+   - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (bzw. `<Datenordner>\plugins\`)
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
 2. Jellyfin neu starten
@@ -221,14 +390,13 @@ Das fertige Plugin liegt danach in `dist/` (Ordner und ZIP).
 
 Bei manueller Installation zeigt Jellyfin „Entwickler/Repository: Unbekannt“ – das ist normal.
 
-## Neue Version veröffentlichen
+### Neue Version veröffentlichen
 
-1. Version in `meta.json` und `.csproj` erhöhen, `build.bat` ausführen
-2. Ordner-Inhalt (`Jellyfin.Plugin.HashtagSearch.dll`, `meta.json`, `logo.png`) als `hashtagsearch_<version>.zip` packen
-3. GitHub-Release `v<version>` mit dem ZIP anlegen
-4. In `manifest.json` einen neuen Eintrag oben in `versions` ergänzen (Version, Changelog, `targetAbi`, `sourceUrl`, MD5-`checksum`, `timestamp`)
+1. Version in `meta.json` und `.csproj` erhöhen, `build.bat` bzw. `tools/build-offline.sh` ausführen
+2. Ordner-Inhalt (`Jellyfin.Plugin.HashtagSearch.dll`, `meta.json`, `logo.png`) als `hashtagsearch_<version>.zip` in `releases/` legen
+3. In `manifest.json` einen neuen Eintrag oben in `versions` ergänzen (Version, Changelog, `targetAbi`, `sourceUrl`, MD5-`checksum`, `timestamp`)
 
-## Jellyfin steuern (Windows, Ordner `tools/`)
+### Jellyfin steuern (Windows, Ordner `tools/`)
 
 Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
 
@@ -236,12 +404,12 @@ Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
 - `Jellyfin starten.bat` / `Jellyfin stoppen.bat`
 - `Jellyfin neu starten.bat` – stoppt Jellyfin, löscht alte `HashtagSearch_*`-Ordner (behält die neueste Version) und startet neu
 
-## Hinweis
+### Hinweis
 
 Gibt es zu einem `#Begriff` keinen Treffer, fällt Jellyfin auf die normale Titelsuche zurück.
 Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
-## Änderungen
+### Änderungen
 
 - **1.9.4** – ? neben „Bedeutungssuche mit KI“: Hilfe zum Einrichten von Ollama für Windows, Linux und Docker
 - **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen
@@ -250,6 +418,6 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 - **1.8.0** – Mehrsprachig: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch
 - **1.7.3** – erste veröffentlichte Version: #/##-Suche, Filter, eigene Tags, Vorschläge, Hilfe-Button, Raster-Ansicht
 
-## Autor
+---
 
-RostigerSpieler
+**Author / Autor:** RostigerSpieler
