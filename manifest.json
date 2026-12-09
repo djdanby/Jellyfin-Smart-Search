@@ -2,8 +2,8 @@
   {
     "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
     "name": "Hashtag Search",
-    "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
-    "description": "Erweitert die normale Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren (#Action #Komödie), ODER (#Action|#Thriller), ausschließen (-#Horror), Jahre (#Action 1990-1999, #90er), Spezialfilter (#FSK12, #4K, #Ungesehen, #Favorit, #Neu), eigene Tags für Schauspieler, Filmreihen und Titel, Vorschläge beim Tippen, Hilfe-Button und Raster-Ansicht. Neu: ?Text sucht nach Bedeutung (KI, lokal mit Ollama). Mehrsprachig (10 Sprachen).",
+    "overview": "Genre and tag search with # (movies) and ## (series) – Genre- und Tag-Suche per # und ##",
+    "description": "Extends the Jellyfin search: #Action finds movies, ##Action series with this genre or tag. Combine, OR, exclude (-#Horror), years and decades, special filters (age rating, 4K, unwatched, favorites, new), custom tags for actors, movie series and titles, suggestions while typing, help button and grid view. AI search by meaning with ?text (locally with Ollama). 10 languages.\n\nErweitert die Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren, ODER, ausschließen (-#Horror), Jahre und Jahrzehnte, Spezialfilter (FSK, 4K, ungesehen, Favoriten, neu), eigene Tags für Schauspieler, Filmreihen und Titel, Vorschläge beim Tippen, Hilfe-Button und Raster-Ansicht. KI-Bedeutungssuche mit ?Text (lokal mit Ollama). 10 Sprachen.",
     "owner": "RostigerSpieler",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
