@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
 /// Art eines Suchbausteins.

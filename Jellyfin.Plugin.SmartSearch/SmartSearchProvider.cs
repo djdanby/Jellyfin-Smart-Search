@@ -10,13 +10,13 @@ using Jellyfin.Data;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
-using Jellyfin.Plugin.HashtagSearch.Semantic;
+using Jellyfin.Plugin.SmartSearch.Semantic;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
 /// Such-Provider für Jellyfin 12.4+.
@@ -25,7 +25,7 @@ namespace Jellyfin.Plugin.HashtagSearch;
 /// dazu Spezialfilter (#FSK12, #4K, #Ungesehen, #Favorit, #Neu) und Jahre (#Action 1990-1999, #90er).
 /// Ohne '#' bleibt alles bei der normalen Jellyfin-Suche.
 /// </summary>
-public class HashtagSearchProvider : IExternalSearchProvider
+public class SmartSearchProvider : IExternalSearchProvider
 {
     /// <summary>
     /// Synonym-Gruppen: alle Begriffe einer Zeile gelten als gleich.
@@ -35,20 +35,20 @@ public class HashtagSearchProvider : IExternalSearchProvider
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IMediaSourceManager _mediaSourceManager;
-    private readonly ILogger<HashtagSearchProvider> _logger;
+    private readonly ILogger<SmartSearchProvider> _logger;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="HashtagSearchProvider"/> class.
+    /// Initializes a new instance of the <see cref="SmartSearchProvider"/> class.
     /// </summary>
     /// <param name="libraryManager">Library manager.</param>
     /// <param name="userManager">User manager.</param>
     /// <param name="mediaSourceManager">Media source manager (Video- und Tonspuren).</param>
     /// <param name="logger">Logger.</param>
-    public HashtagSearchProvider(
+    public SmartSearchProvider(
         ILibraryManager libraryManager,
         IUserManager userManager,
         IMediaSourceManager mediaSourceManager,
-        ILogger<HashtagSearchProvider> logger)
+        ILogger<SmartSearchProvider> logger)
     {
         _libraryManager = libraryManager;
         _userManager = userManager;
@@ -79,7 +79,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
     }
 
     /// <inheritdoc />
-    public string Name => "Hashtag Search";
+    public string Name => "Jellyfin Smart Search";
 
     /// <inheritdoc />
     public MetadataPluginType Type => MetadataPluginType.SearchProvider;
@@ -482,7 +482,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
         catch (Exception ex)
         {
             // Ein Fehler in der #-Suche darf die normale Jellyfin-Suche nie lahmlegen.
-            _logger.LogError(ex, "Hashtag-Suche fehlgeschlagen für \"{Query}\"", query.SearchTerm);
+            _logger.LogError(ex, "#-Suche fehlgeschlagen für \"{Query}\"", query.SearchTerm);
             return [];
         }
     }
@@ -704,7 +704,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
         var limit = query.Limit is > 0 ? query.Limit.Value : int.MaxValue;
 
         _logger.LogDebug(
-            "Hashtag-Suche ({Kind}) \"{Query}\": {Count} Treffer",
+            "#-Suche ({Kind}) \"{Query}\": {Count} Treffer",
             kind,
             query.SearchTerm,
             results.Count);

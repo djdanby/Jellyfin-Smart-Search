@@ -6,14 +6,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Status und Steuerung der Bedeutungssuche für die Einstellungsseite (nur Administratoren).
 /// </summary>
 [ApiController]
 [Authorize]
-[Route("HashtagSearch/Semantic")]
+[Route("SmartSearch/Semantic")]
 public class SemanticController : ControllerBase
 {
     private readonly ITaskManager _taskManager;

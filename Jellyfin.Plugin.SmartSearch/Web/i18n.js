@@ -1,4 +1,4 @@
-/* Hashtag Search – Übersetzungen (Deutsch ist Hauptsprache). */
+/* Jellyfin Smart Search – Übersetzungen (Deutsch ist Hauptsprache). */
 window.__hsI18n = {
  "de": {
   "name": "Deutsch",

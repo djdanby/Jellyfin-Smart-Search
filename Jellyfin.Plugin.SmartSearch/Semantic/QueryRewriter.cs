@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Formuliert eine ?-Suche mit einem kleinen Sprachmodell um, bevor sie mit dem Index verglichen wird.

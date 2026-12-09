@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Schlanker Zugriff auf die Ollama-API (Version, Modelle, Modell laden, Embeddings).

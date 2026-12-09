@@ -13,7 +13,7 @@ using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.HashtagSearch.Semantic;
+namespace Jellyfin.Plugin.SmartSearch.Semantic;
 
 /// <summary>
 /// Der Bedeutungs-Index: pro Film/Serie ein Vektor aus Titel, Genres, Tags, Darstellern, Regie und Inhaltsangabe.
@@ -163,7 +163,7 @@ internal static class SemanticIndex
                 {
                     if (!await OllamaClient.HasModelAsync(url, chatModel, ct).ConfigureAwait(false))
                     {
-                        logger.LogInformation("Hashtag Search: lade Sprachmodell {Model} in Ollama herunter", chatModel);
+                        logger.LogInformation("Jellyfin Smart Search: lade Sprachmodell {Model} in Ollama herunter", chatModel);
                         Progress = 0;
                         await OllamaClient.PullAsync(url, chatModel, (p, _) => Progress = Math.Round(p * 100, 1), ct).ConfigureAwait(false);
                     }
@@ -171,7 +171,7 @@ internal static class SemanticIndex
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // Ohne Sprachmodell funktioniert die Suche trotzdem, nur ohne Umschreiben.
-                    logger.LogWarning(ex, "Hashtag Search: Sprachmodell {Model} konnte nicht geladen werden", chatModel);
+                    logger.LogWarning(ex, "Jellyfin Smart Search: Sprachmodell {Model} konnte nicht geladen werden", chatModel);
                 }
             }
 
@@ -186,7 +186,7 @@ internal static class SemanticIndex
 
             if (!await OllamaClient.HasModelAsync(url, model, ct).ConfigureAwait(false))
             {
-                logger.LogInformation("Hashtag Search: lade Modell {Model} in Ollama herunter", model);
+                logger.LogInformation("Jellyfin Smart Search: lade Modell {Model} in Ollama herunter", model);
                 await OllamaClient.PullAsync(
                     url,
                     model,
@@ -225,7 +225,7 @@ internal static class SemanticIndex
                 }
             }
 
-            logger.LogInformation("Hashtag Search: Bedeutungs-Index – {Todo} von {Total} Titeln werden neu ausgewertet", todo.Count, items.Count);
+            logger.LogInformation("Jellyfin Smart Search: Bedeutungs-Index – {Todo} von {Total} Titeln werden neu ausgewertet", todo.Count, items.Count);
             for (var i = 0; i < todo.Count; i += BatchSize)
             {
                 ct.ThrowIfCancellationRequested();
@@ -252,7 +252,7 @@ internal static class SemanticIndex
             Step = "done";
             Progress = 100;
             progress?.Report(100);
-            logger.LogInformation("Hashtag Search: Bedeutungs-Index fertig, {Count} Titel", entries.Count);
+            logger.LogInformation("Jellyfin Smart Search: Bedeutungs-Index fertig, {Count} Titel", entries.Count);
         }
         catch (OperationCanceledException)
         {
@@ -264,7 +264,7 @@ internal static class SemanticIndex
         {
             Step = "error";
             LastError = ex.Message;
-            logger.LogError(ex, "Hashtag Search: Bedeutungs-Index fehlgeschlagen");
+            logger.LogError(ex, "Jellyfin Smart Search: Bedeutungs-Index fehlgeschlagen");
             throw;
         }
         finally
@@ -317,10 +317,53 @@ internal static class SemanticIndex
     private static string Hash(string text)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
 
+    /// <summary>
+    /// Übernimmt einen vorhandenen Index aus einem Plugin-Ordner unter dem alten Namen (Hashtag Search),
+    /// damit nach dem Umbenennen nicht alles neu berechnet werden muss.
+    /// </summary>
+    private static void MigrateOldIndex()
+    {
+        try
+        {
+            var dataDir = Path.GetDirectoryName(FilePath);
+            var parent = dataDir is null ? null : Path.GetDirectoryName(dataDir);
+            if (parent is null || !Directory.Exists(parent))
+            {
+                return;
+            }
+
+            var old = Directory.EnumerateDirectories(parent)
+                .Where(d =>
+                {
+                    var n = Path.GetFileName(d);
+                    return n.StartsWith("HashtagSearch", StringComparison.OrdinalIgnoreCase)
+                        || n.StartsWith("Jellyfin.Plugin.HashtagSearch", StringComparison.OrdinalIgnoreCase);
+                })
+                .Select(d => Path.Combine(d, "semantic-index.json"))
+                .Where(File.Exists)
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .FirstOrDefault();
+            if (old is not null)
+            {
+                Directory.CreateDirectory(dataDir!);
+                File.Copy(old, FilePath);
+            }
+        }
+        catch (Exception)
+        {
+            // Dann wird der Index eben neu aufgebaut.
+        }
+    }
+
     private static IndexData Load()
     {
         try
         {
+            if (!File.Exists(FilePath))
+            {
+                MigrateOldIndex();
+            }
+
             if (File.Exists(FilePath))
             {
                 var dto = JsonSerializer.Deserialize<IndexFile>(File.ReadAllText(FilePath));

@@ -1,10 +1,10 @@
-/* Hashtag Search – Vorschläge beim Tippen von #Begriffen und Raster-Ansicht der Treffer in der Jellyfin-Suche. */
+/* Jellyfin Smart Search – Vorschläge beim Tippen von #Begriffen und Raster-Ansicht der Treffer in der Jellyfin-Suche. */
 (function () {
     'use strict';
-    if (window.__hashtagSearchLoaded) { return; }
-    window.__hashtagSearchLoaded = true;
+    if (window.__smartSearchLoaded) { return; }
+    window.__smartSearchLoaded = true;
 
-    var data = window.__hashtagSearchData || { terms: [], special: [] };
+    var data = window.__smartSearchData || { terms: [], special: [] };
 
     // ---------- Sprache ----------
     var I18N = window.__hsI18n || {};
@@ -132,7 +132,7 @@
     function ensureBox() {
         if (box) { return box; }
         box = document.createElement('div');
-        box.id = 'hashtagsearch-suggest-box';
+        box.id = 'smartsearch-suggest-box';
         box.style.cssText = 'position:fixed;z-index:100000;display:none;max-height:320px;overflow-y:auto;' +
             'background:#202020;border:1px solid #444;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6);' +
             'font-size:0.95em;min-width:220px;';
@@ -314,10 +314,10 @@
 
     // ---------- Raster-Ansicht: Cover 10 nebeneinander, dann nach unten, ohne Begrenzung ----------
 
-    var GRID_CLASS = 'hashtagsearch-grid';
+    var GRID_CLASS = 'smartsearch-grid';
 
     function injectGridCss() {
-        if (document.getElementById('hashtagsearch-grid-css')) { return; }
+        if (document.getElementById('smartsearch-grid-css')) { return; }
         var cols = parseInt(data.columns, 10) || 10;
         var css =
             '#searchPage.' + GRID_CLASS + ' .searchResults .emby-scroller{overflow:visible!important;padding-left:3.3%;padding-right:3.3%;}' +
@@ -331,7 +331,7 @@
             '@media (max-width:1100px){#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider{grid-template-columns:repeat(' + Math.min(cols, 6) + ',minmax(0,1fr));}}' +
             '@media (max-width:700px){#searchPage.' + GRID_CLASS + ' .searchResults .itemsContainer.scrollSlider{grid-template-columns:repeat(' + Math.min(cols, 3) + ',minmax(0,1fr));}}';
         var style = document.createElement('style');
-        style.id = 'hashtagsearch-grid-css';
+        style.id = 'smartsearch-grid-css';
         style.textContent = css;
         document.head.appendChild(style);
     }
@@ -437,7 +437,7 @@
     }
 
     function injectHelpCss() {
-        if (document.getElementById('hashtagsearch-help-css')) { return; }
+        if (document.getElementById('smartsearch-help-css')) { return; }
         var css =
             '.hs-help-btn{background:none;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:50%;' +
                 'width:30px;height:30px;min-width:30px;padding:0;margin:0 0 0 .6em;cursor:pointer;font-weight:bold;font-size:15px;' +
@@ -466,7 +466,7 @@
             '#hs-help .hs-more{margin-top:.6em;background:none;border:1px solid #555;color:#00a4dc;border-radius:6px;padding:.35em .9em;cursor:pointer;}' +
             '#hs-help .hs-more:hover{border-color:#00a4dc;}';
         var style = document.createElement('style');
-        style.id = 'hashtagsearch-help-css';
+        style.id = 'smartsearch-help-css';
         style.textContent = css;
         document.head.appendChild(style);
     }

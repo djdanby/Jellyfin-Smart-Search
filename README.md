@@ -1,11 +1,15 @@
-# Hashtag Search – Jellyfin Plugin
+# Jellyfin Smart Search – Jellyfin Plugin
 
-<img src="logo.png" alt="Hashtag Search" width="200" align="right" />
+<img src="logo.png" alt="Jellyfin Smart Search" width="200" align="right" />
 
-**Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
-**Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
+**Genre, tag and AI search – right in the normal Jellyfin search bar.**
+**Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.3**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.4**
+
+> Formerly **Hashtag Search** / früher **Hashtag Search**. Updating from it: delete the old `HashtagSearch_…` folder in the plugin folder –
+> settings and the AI index are taken over automatically. / Beim Update den alten Ordner `HashtagSearch_…` im Plugin-Ordner löschen –
+> Einstellungen und KI-Index werden automatisch übernommen.
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -31,7 +35,7 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 1. Jellyfin → **Dashboard → Plugins → Manage repositories → +**
 2. Name: `#Search`
    URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
-3. Install “Hashtag Search” from the **catalog** and restart Jellyfin.
+3. Install “Jellyfin Smart Search” from the **catalog** and restart Jellyfin.
 
 Jellyfin then shows developer and repository and offers new versions as updates automatically.
 
@@ -93,7 +97,7 @@ Only **one** `?` at the very start. Titles, genres, tags and plot summaries are 
        plots and cast – no index needed. Costs 1–3 seconds of computing time per search.
    - Missing models are downloaded into Ollama automatically.
 3. Save. The index is built automatically as soon as the AI search is enabled (or via **Build index now**). After that it is updated every night
-   (Dashboard → Scheduled Tasks → “Hashtag Search: Bedeutungs-Index aktualisieren”). Only changed titles are recalculated.
+   (Dashboard → Scheduled Tasks → “Jellyfin Smart Search: Bedeutungs-Index aktualisieren”). Only changed titles are recalculated.
 
 If Ollama runs on **another computer**, it must be opened to the network there: set the environment variable
 `OLLAMA_HOST=0.0.0.0` and restart Ollama. When moving Ollama, just change the address; with the same model the index stays valid,
@@ -146,7 +150,7 @@ all results without a limit. Covers per row are adjustable; fewer on narrow scre
 
 ### Settings
 
-Dashboard → Plugins → Hashtag Search:
+Dashboard → Plugins → Jellyfin Smart Search:
 
 - **Language** (at the top): settings, help button and suggestions in the selected language
 - **Use built-in terms**: on/off
@@ -176,17 +180,18 @@ The SDK is only needed for building, not on the Jellyfin server.
 
 ### Manual installation
 
-1. Unzip the ZIP from [`releases/`](releases/) into a folder `HashtagSearch_<version>` inside the Jellyfin plugin folder
+1. Unzip the ZIP from [`releases/`](releases/) into a folder `SmartSearch_<version>` inside the Jellyfin plugin folder
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (or `<data folder>\plugins\`)
    - Docker: `/config/plugins/` (or `/config/data/plugins/`, depending on the image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
 2. Restart Jellyfin
-3. Check: Dashboard → Plugins → “Hashtag Search” is active.
+3. Check: Dashboard → Plugins → “Jellyfin Smart Search” is active.
 
 With manual installation Jellyfin shows “Developer/Repository: Unknown” – that is normal.
 
 ### Changelog
 
+- **1.9.9.4** – new name: **Jellyfin Smart Search** (formerly Hashtag Search), new logo; settings and AI index are taken over automatically, delete the old `HashtagSearch_…` folder
 - **1.9.9.3** – clearer labels in the settings: “recommended for the meaning search: bge-m3” and “recommended for rewriting (optional): qwen2.5:3b” instead of “default” twice (all 10 languages)
 - **1.9.9.2** – optional language model (default `qwen2.5:3b`) rewrites `?` searches first (`?movie with the actor from King of Queens` → Kevin James); embedding model and language model can each be switched on separately (none, one or both)
 - **1.9.9.1** – admins/moderators only: search by file, video and audio format and resolution (`#mkv`, `#hevc`, `#dts`, `#<720`), moderators are ticked in the settings; number of results next to the (?)
@@ -224,7 +229,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 1. Jellyfin → **Dashboard → Plugins → Repositories verwalten → +**
 2. Name: `#Search`
    URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
-3. Im **Katalog** „Hashtag Search“ installieren und Jellyfin neu starten.
+3. Im **Katalog** „Jellyfin Smart Search“ installieren und Jellyfin neu starten.
 
 So zeigt Jellyfin Entwickler und Repository an und bietet neue Versionen automatisch als Update an.
 
@@ -289,7 +294,7 @@ Nur **ein** `?` ganz vorne. Ausgewertet werden Titel, Genres, Tags und Inhaltsan
        Inhaltsangaben und Darstellern – ganz ohne Index. Kostet pro Suche 1–3 Sekunden Rechenzeit.
    - Fehlende Modelle lädt das Plugin automatisch in Ollama herunter.
 3. Speichern. Der Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist (oder über **Index jetzt aufbauen**). Danach wird er jede Nacht aktualisiert
-   (Dashboard → Geplante Aufgaben → „Hashtag Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
+   (Dashboard → Geplante Aufgaben → „Jellyfin Smart Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
 
 Läuft Ollama auf einem **anderen Rechner**, muss es dort fürs Netzwerk freigegeben sein:
 Umgebungsvariable `OLLAMA_HOST=0.0.0.0` setzen und Ollama neu starten. Beim Umzug genügt es, die Adresse zu ändern;
@@ -345,7 +350,7 @@ Anzahl pro Zeile einstellbar; auf schmalen Bildschirmen automatisch weniger.
 
 ### Einstellungen
 
-Dashboard → Plugins → Hashtag Search:
+Dashboard → Plugins → Jellyfin Smart Search:
 
 - **Sprache** (ganz oben): Einstellungen, Hilfe-Button und Vorschläge in der gewählten Sprache
 - **Eingebaute Begriffe verwenden**: an/aus
@@ -416,19 +421,19 @@ Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
 
 ### Manuell installieren
 
-1. Das ZIP aus dem Ordner [`releases/`](releases/) in einen Ordner `HashtagSearch_<Version>` im Plugin-Ordner von Jellyfin entpacken
+1. Das ZIP aus dem Ordner [`releases/`](releases/) in einen Ordner `SmartSearch_<Version>` im Plugin-Ordner von Jellyfin entpacken
    - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (bzw. `<Datenordner>\plugins\`)
    - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
    - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
 2. Jellyfin neu starten
-3. Prüfen: Dashboard → Plugins → „Hashtag Search“ ist aktiv.
+3. Prüfen: Dashboard → Plugins → „Jellyfin Smart Search“ ist aktiv.
 
 Bei manueller Installation zeigt Jellyfin „Entwickler/Repository: Unbekannt“ – das ist normal.
 
 ### Neue Version veröffentlichen
 
 1. Version in `meta.json` und `.csproj` erhöhen, `build.bat` bzw. `tools/build-offline.sh` ausführen
-2. Ordner-Inhalt (`Jellyfin.Plugin.HashtagSearch.dll`, `meta.json`, `logo.png`) als `hashtagsearch_<version>.zip` in `releases/` legen
+2. Ordner-Inhalt (`Jellyfin.Plugin.SmartSearch.dll`, `meta.json`, `logo.png`) als `smartsearch_<version>.zip` in `releases/` legen
 3. In `manifest.json` einen neuen Eintrag oben in `versions` ergänzen (Version, Changelog, `targetAbi`, `sourceUrl`, MD5-`checksum`, `timestamp`)
 
 ### Jellyfin steuern (Windows, Ordner `tools/`)
@@ -437,7 +442,7 @@ Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
 
 - `Einrichten (einmalig).bat` – legt drei geplante Aufgaben mit Admin-Rechten an (einmal bestätigen)
 - `Jellyfin starten.bat` / `Jellyfin stoppen.bat`
-- `Jellyfin neu starten.bat` – stoppt Jellyfin, löscht alte `HashtagSearch_*`-Ordner (behält die neueste Version) und startet neu
+- `Jellyfin neu starten.bat` – stoppt Jellyfin, löscht alte `SmartSearch_*`-Ordner (behält die neueste Version) und startet neu
 
 ### Hinweis
 
@@ -446,6 +451,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.4** – neuer Name: **Jellyfin Smart Search** (früher Hashtag Search), neues Logo; Einstellungen und KI-Index werden automatisch übernommen, alten Ordner `HashtagSearch_…` löschen
 - **1.9.9.3** – klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“ (alle 10 Sprachen)
 - **1.9.9.2** – optionales Sprachmodell (Standard `qwen2.5:3b`) schreibt `?`-Suchen vorher um (`?Film mit dem Darsteller aus King of Queens` → Kevin James); Embedding-Modell und Sprachmodell sind einzeln schaltbar (keins, eins oder beide)
 - **1.9.9.1** – nur für Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (`#mkv`, `#hevc`, `#dts`, `#<720`), Moderatoren in den Einstellungen anhaken; Trefferanzahl neben dem (?)

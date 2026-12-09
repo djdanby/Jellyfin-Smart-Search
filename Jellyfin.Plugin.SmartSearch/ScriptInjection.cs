@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Jellyfin.Plugin.HashtagSearch;
+namespace Jellyfin.Plugin.SmartSearch;
 
 /// <summary>
 /// Registriert die Vorschlags-Funktion bei Jellyfin.
@@ -22,7 +22,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     /// <inheritdoc />
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddTransient<IStartupFilter, HashtagSearchStartupFilter>();
+        serviceCollection.AddTransient<IStartupFilter, SmartSearchStartupFilter>();
         serviceCollection.AddHostedService<Semantic.SemanticAutoStart>();
     }
 }
@@ -30,13 +30,13 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 /// <summary>
 /// Hängt die Middleware vorne in die Jellyfin-Pipeline.
 /// </summary>
-public class HashtagSearchStartupFilter : IStartupFilter
+public class SmartSearchStartupFilter : IStartupFilter
 {
     /// <inheritdoc />
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next)
         => app =>
         {
-            app.UseMiddleware<HashtagSearchScriptMiddleware>();
+            app.UseMiddleware<SmartSearchScriptMiddleware>();
             next(app);
         };
 }
@@ -44,19 +44,19 @@ public class HashtagSearchStartupFilter : IStartupFilter
 /// <summary>
 /// Fügt das Vorschlags-Script in die index.html von Jellyfin Web ein.
 /// </summary>
-public class HashtagSearchScriptMiddleware
+public class SmartSearchScriptMiddleware
 {
-    private const string Marker = "hashtagsearch-suggest-script";
+    private const string Marker = "smartsearch-suggest-script";
 
     private static readonly Lazy<string> ScriptSource = new(LoadScript);
 
     private readonly RequestDelegate _next;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="HashtagSearchScriptMiddleware"/> class.
+    /// Initializes a new instance of the <see cref="SmartSearchScriptMiddleware"/> class.
     /// </summary>
     /// <param name="next">Next middleware.</param>
-    public HashtagSearchScriptMiddleware(RequestDelegate next)
+    public SmartSearchScriptMiddleware(RequestDelegate next)
     {
         _next = next;
     }
@@ -192,7 +192,7 @@ public class HashtagSearchScriptMiddleware
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.
         var json = JsonSerializer.Serialize(data);
-        return "<script id=\"" + Marker + "\">window.__hashtagSearchData=" + json + ";\n" + ScriptSource.Value + "</script>";
+        return "<script id=\"" + Marker + "\">window.__smartSearchData=" + json + ";\n" + ScriptSource.Value + "</script>";
     }
 
     private static string LoadScript()

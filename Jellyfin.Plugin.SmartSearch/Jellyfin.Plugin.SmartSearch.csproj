@@ -2,11 +2,11 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Jellyfin.Plugin.HashtagSearch</RootNamespace>
+    <RootNamespace>Jellyfin.Plugin.SmartSearch</RootNamespace>
     <Authors>RostigerSpieler</Authors>
     <Company>RostigerSpieler</Company>
-    <AssemblyVersion>1.9.9.3</AssemblyVersion>
-    <FileVersion>1.9.9.3</FileVersion>
+    <AssemblyVersion>1.9.9.4</AssemblyVersion>
+    <FileVersion>1.9.9.4</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
