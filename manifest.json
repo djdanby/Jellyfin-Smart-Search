@@ -9,12 +9,12 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
     "versions": [
       {
-        "version": "1.9.4.0",
-        "changelog": "KI-Suche (?Text) mit Ollama, automatischer Index, Hilfe zur KI-Suche für Zuschauer und neue Einrichtungshilfe für Ollama (Windows, Linux, Docker) in den Einstellungen. 10 Sprachen.",
+        "version": "1.9.5.0",
+        "changelog": "KI-Suche (?Text) mit Ollama, automatischer Index, Einrichtungshilfe für Ollama (Windows, Linux, Docker) mit Sicherheitshinweis. 10 Sprachen. / AI search (?text) with Ollama, automatic index, Ollama setup guide (Windows, Linux, Docker) with security note. 10 languages.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.4.0.zip",
-        "checksum": "56b53d21c30ce331ca86a0c501c9e115",
-        "timestamp": "2026-12-09T07:10:00Z"
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.5.0.zip",
+        "checksum": "33ad425ef41fefa713aebd7a2cdd48ea",
+        "timestamp": "2026-12-09T07:25:00Z"
       },
       {
         "version": "1.7.3.0",

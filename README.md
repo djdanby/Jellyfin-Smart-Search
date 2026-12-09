@@ -5,7 +5,7 @@
 **Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
 **Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.4.0**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.5.0**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -93,6 +93,10 @@ If Ollama runs on **another computer**, it must be opened to the network there: 
 `OLLAMA_HOST=0.0.0.0` and restart Ollama. When moving Ollama, just change the address; with the same model the index stays valid,
 with a different model it is rebuilt once.
 
+> **Security:** Ollama has **no login**. As long as it only listens on `localhost` this is fine.
+> With `OLLAMA_HOST=0.0.0.0` **anyone on your network** can use it (load or delete models, use computing power).
+> **Never expose Ollama to the internet** (no port forwarding to 11434) – ideally allow only the Jellyfin server via firewall.
+
 ### Special filters
 
 | Filter | finds |
@@ -173,6 +177,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.5** – security note on Ollama in the setup help and README
 - **1.9.4** – ? next to “AI search by meaning”: setup guide for Ollama on Windows, Linux and Docker
 - **1.9.3** – help (?) explains the AI search with clickable examples
 - **1.9.2** – AI index is built automatically as soon as the AI search is enabled
@@ -266,6 +271,10 @@ Nur **ein** `?` ganz vorne. Ausgewertet werden Titel, Genres, Tags und Inhaltsan
 Läuft Ollama auf einem **anderen Rechner**, muss es dort fürs Netzwerk freigegeben sein:
 Umgebungsvariable `OLLAMA_HOST=0.0.0.0` setzen und Ollama neu starten. Beim Umzug genügt es, die Adresse zu ändern;
 bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal neu aufgebaut.
+
+> **Sicherheit:** Ollama hat **keine Anmeldung**. Solange es nur auf `localhost` lauscht, ist das unkritisch.
+> Mit `OLLAMA_HOST=0.0.0.0` kann **jeder im Netzwerk** Ollama benutzen (Modelle laden oder löschen, Rechenleistung verbrauchen).
+> **Ollama nie ins Internet freigeben** (keine Portweiterleitung auf 11434) – am besten per Firewall nur den Jellyfin-Server zulassen.
 
 ### Spezialfilter
 
@@ -411,6 +420,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.5** – Sicherheitshinweis zu Ollama in der Einrichtungshilfe und README
 - **1.9.4** – ? neben „Bedeutungssuche mit KI“: Hilfe zum Einrichten von Ollama für Windows, Linux und Docker
 - **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen
 - **1.9.2** – KI-Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist

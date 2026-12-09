@@ -147,7 +147,8 @@ window.__hsI18n = {
   "oh_copy": "Kopieren",
   "oh_copied": "Kopiert ✓",
   "oh_then": "Danach „Verbindung prüfen“ klicken. Das Modell lädt das Plugin beim Index-Aufbau selbst herunter.",
-  "oh_remote": "Ollama auf einem anderen Rechner: Dort {b} setzen, Ollama neu starten und hier dessen Adresse eintragen, z. B. {a}."
+  "oh_remote": "Ollama auf einem anderen Rechner: Dort {b} setzen, Ollama neu starten und hier dessen Adresse eintragen, z. B. {a}.",
+  "oh_sec": "Sicherheit: Ollama hat keine Anmeldung. Nicht ins Internet freigeben (keine Portweiterleitung auf 11434). Mit {b} kann jeder im Heimnetz Ollama benutzen – am besten per Firewall nur den Jellyfin-Server zulassen."
  },
  "en": {
   "name": "English",
@@ -296,7 +297,8 @@ window.__hsI18n = {
   "oh_copy": "Copy",
   "oh_copied": "Copied ✓",
   "oh_then": "Then click “Check connection”. The plugin downloads the model itself when building the index.",
-  "oh_remote": "Ollama on another computer: set {b} there, restart Ollama and enter its address here, e.g. {a}."
+  "oh_remote": "Ollama on another computer: set {b} there, restart Ollama and enter its address here, e.g. {a}.",
+  "oh_sec": "Security: Ollama has no login. Never expose it to the internet (no port forwarding to 11434). With {b} anyone on your home network can use Ollama – ideally allow only the Jellyfin server via firewall."
  },
  "es": {
   "name": "Español",
@@ -439,6 +441,7 @@ window.__hsI18n = {
   "oh_copied": "Copiado ✓",
   "oh_then": "Luego pulsa «Comprobar conexión». El plugin descarga el modelo él mismo al crear el índice.",
   "oh_remote": "Ollama en otro equipo: configura allí {b}, reinicia Ollama e introduce aquí su dirección, p. ej. {a}.",
+  "oh_sec": "Seguridad: Ollama no tiene inicio de sesión. No lo expongas a internet (sin redirección de puertos al 11434). Con {b} cualquiera en tu red puede usar Ollama; lo mejor es permitir solo el servidor de Jellyfin mediante el cortafuegos.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -588,6 +591,7 @@ window.__hsI18n = {
   "oh_copied": "Copié ✓",
   "oh_then": "Cliquez ensuite sur « Vérifier la connexion ». Le plugin télécharge le modèle lui-même lors de la création de l’index.",
   "oh_remote": "Ollama sur un autre ordinateur : définissez-y {b}, redémarrez Ollama et saisissez ici son adresse, p. ex. {a}.",
+  "oh_sec": "Sécurité : Ollama n’a pas de connexion. Ne l’exposez jamais à Internet (pas de redirection du port 11434). Avec {b}, tout le monde sur votre réseau peut utiliser Ollama – autorisez de préférence uniquement le serveur Jellyfin via le pare-feu.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -737,6 +741,7 @@ window.__hsI18n = {
   "oh_copied": "Copiato ✓",
   "oh_then": "Poi clicca su “Verifica connessione”. Il plugin scarica il modello da solo durante la creazione dell’indice.",
   "oh_remote": "Ollama su un altro computer: imposta lì {b}, riavvia Ollama e inserisci qui il suo indirizzo, ad es. {a}.",
+  "oh_sec": "Sicurezza: Ollama non ha login. Non esporlo mai a Internet (nessun port forwarding sulla 11434). Con {b} chiunque nella rete di casa può usare Ollama – meglio consentire solo il server Jellyfin tramite firewall.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -886,6 +891,7 @@ window.__hsI18n = {
   "oh_copied": "Gekopieerd ✓",
   "oh_then": "Klik daarna op “Verbinding controleren”. De plug-in downloadt het model zelf bij het opbouwen van de index.",
   "oh_remote": "Ollama op een andere computer: stel daar {b} in, herstart Ollama en vul hier het adres in, bijv. {a}.",
+  "oh_sec": "Beveiliging: Ollama heeft geen login. Stel het nooit open voor internet (geen port forwarding naar 11434). Met {b} kan iedereen in je thuisnetwerk Ollama gebruiken – sta bij voorkeur via de firewall alleen de Jellyfin-server toe.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -1035,6 +1041,7 @@ window.__hsI18n = {
   "oh_copied": "Skopiowano ✓",
   "oh_then": "Następnie kliknij „Sprawdź połączenie”. Wtyczka sama pobierze model podczas budowania indeksu.",
   "oh_remote": "Ollama na innym komputerze: ustaw tam {b}, uruchom ponownie Ollama i wpisz tutaj jej adres, np. {a}.",
+  "oh_sec": "Bezpieczeństwo: Ollama nie ma logowania. Nigdy nie udostępniaj jej w internecie (bez przekierowania portu 11434). Z {b} każdy w sieci domowej może używać Ollama – najlepiej zezwól w zaporze tylko serwerowi Jellyfin.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -1184,6 +1191,7 @@ window.__hsI18n = {
   "oh_copied": "Copiado ✓",
   "oh_then": "Depois clique em “Verificar ligação”. O plugin descarrega o modelo sozinho ao criar o índice.",
   "oh_remote": "Ollama noutro computador: defina lá {b}, reinicie o Ollama e introduza aqui o endereço, p. ex. {a}.",
+  "oh_sec": "Segurança: o Ollama não tem início de sessão. Nunca o exponha à internet (sem reencaminhamento da porta 11434). Com {b} qualquer pessoa na rede de casa pode usar o Ollama – idealmente permita só o servidor Jellyfin na firewall.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -1333,6 +1341,7 @@ window.__hsI18n = {
   "oh_copied": "Скопировано ✓",
   "oh_then": "Затем нажмите «Проверить подключение». Плагин сам загрузит модель при построении индекса.",
   "oh_remote": "Ollama на другом компьютере: задайте там {b}, перезапустите Ollama и укажите здесь её адрес, например {a}.",
+  "oh_sec": "Безопасность: у Ollama нет входа по паролю. Никогда не открывайте её в интернет (без проброса порта 11434). С {b} любой в домашней сети может пользоваться Ollama – лучше разрешить в брандмауэре доступ только серверу Jellyfin.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
@@ -1482,6 +1491,7 @@ window.__hsI18n = {
   "oh_copied": "Kopyalandı ✓",
   "oh_then": "Ardından “Bağlantıyı kontrol et”e tıklayın. Eklenti, dizin oluşturulurken modeli kendisi indirir.",
   "oh_remote": "Ollama başka bir bilgisayardaysa: orada {b} ayarlayın, Ollama’yı yeniden başlatın ve adresini buraya girin, örn. {a}.",
+  "oh_sec": "Güvenlik: Ollama’da oturum açma yoktur. Asla internete açmayın (11434 için port yönlendirme yok). {b} ile ev ağındaki herkes Ollama’yı kullanabilir – en iyisi güvenlik duvarında yalnızca Jellyfin sunucusuna izin verin.",
   "comedy": "Comedy",
   "prefix_ex": "#comed",
   "dec": "s",
