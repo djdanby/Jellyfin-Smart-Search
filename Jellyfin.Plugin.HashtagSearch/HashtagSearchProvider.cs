@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -183,15 +184,72 @@ public class HashtagSearchProvider : IExternalSearchProvider
         }
 
         var best = scored.Max(s => s.Score);
-        var results = scored
-            .Where(s => s.Score >= best - 0.15f)
+
+        // Steht ein Name aus der Bibliothek im Text ("?Film mit Kevin James"), kommen dessen Titel zuerst.
+        var personHits = FindPersonItems(text, user, kinds, query.ParentId, allowed);
+        var ordered = scored
+            .Where(s => personHits.Contains(s.Id))
             .OrderByDescending(s => s.Score)
-            .Take(max)
+            .Concat(scored
+                .Where(s => !personHits.Contains(s.Id) && s.Score >= best - 0.15f)
+                .OrderByDescending(s => s.Score));
+
+        var results = ordered
+            .Take(Math.Max(max, personHits.Count))
             .Select((s, i) => new SearchResult(s.Id, 100f - (i * 0.001f)))
             .ToList();
 
         _logger.LogDebug("Bedeutungssuche \"{Query}\": {Count} Treffer (beste Ähnlichkeit {Best:0.000})", text, results.Count, best);
         return results;
+    }
+
+    /// <summary>
+    /// Sucht Personennamen (2–3 Wörter am Stück) im Text und liefert deren Filme/Serien.
+    /// </summary>
+    private HashSet<Guid> FindPersonItems(string text, User? user, List<BaseItemKind> kinds, Guid? parentId, IReadOnlyCollection<Guid> allowed)
+    {
+        var result = new HashSet<Guid>();
+        try
+        {
+            var words = text
+                .Split([' ', ',', '.', ';', ':', '!', '?', '"', '\'', '(', ')', '/'], StringSplitOptions.RemoveEmptyEntries)
+                .ToArray();
+            var allowedSet = allowed.ToHashSet();
+            var tried = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (var n = 3; n >= 2; n--)
+            {
+                for (var i = 0; i + n <= words.Length; i++)
+                {
+                    var candidate = string.Join(' ', words.Skip(i).Take(n));
+                    if (candidate.Length < 5 || !tried.Add(candidate))
+                    {
+                        continue;
+                    }
+
+                    var person = _libraryManager.GetPerson(candidate)
+                        ?? _libraryManager.GetPerson(CultureInfo.CurrentCulture.TextInfo.ToTitleCase(candidate.ToLowerInvariant()));
+                    if (person is null)
+                    {
+                        continue;
+                    }
+
+                    var ids = _libraryManager.GetItemIds(new InternalItemsQuery(user)
+                    {
+                        IncludeItemTypes = kinds.ToArray(),
+                        ParentId = parentId ?? Guid.Empty,
+                        Recursive = true,
+                        PersonIds = [person.Id],
+                    });
+                    result.UnionWith(ids.Where(allowedSet.Contains));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Personensuche in \"{Text}\" fehlgeschlagen", text);
+        }
+
+        return result;
     }
 
     private static IEnumerable<string> ItemValues(BaseItem item)
@@ -221,6 +279,18 @@ public class HashtagSearchProvider : IExternalSearchProvider
         }
 
         return letters.Length == 0 || letters is "de" or "fsk" or "defsk" or "fskde" or "ab" or "usk";
+    }
+
+    private static bool MatchesRating(float rating, string op, double value)
+    {
+        return op switch
+        {
+            "<" => rating < value,
+            "<=" or "=<" => rating <= value,
+            ">" => rating > value,
+            ">=" or "=>" => rating >= value,
+            _ => Math.Abs(rating - value) < 0.05 || (value == Math.Floor(value) && rating >= value && rating < value + 1),
+        };
     }
 
     private static bool MatchesResolution(BaseItem item, TermKind kind)
@@ -287,6 +357,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
             : null;
 
         var aliasLookup = TermCatalog.BuildAliasLookup(TermCatalog.ActiveGroups());
+        var customLookup = TermCatalog.BuildAliasLookup(TermCatalog.ParseCustomTerms(TermCatalog.SafeConfig()?.CustomTerms));
         var links = TermCatalog.ActiveLinks();
 
         var items = _libraryManager.GetItemList(BuildQuery(query, user, kind));
@@ -307,6 +378,28 @@ public class HashtagSearchProvider : IExternalSearchProvider
 
         var newSince = DateTime.UtcNow.AddDays(-30);
 
+        // Alle Genre/Tag-Schlüssel der Bibliothek (für eigene Begriffe, die kein Genre/Tag sind).
+        HashSet<string>? allKeys = null;
+        HashSet<string> AllKeys() => allKeys ??= keysById.Values.SelectMany(k => k).ToHashSet(StringComparer.Ordinal);
+
+        // Eigene Begriffe, die es nicht als Genre/Tag gibt (z. B. "Matrix"), im Titel suchen.
+        HashSet<Guid> MatchCustomTitles(string termText)
+        {
+            var result = new HashSet<Guid>();
+            var self = TermCatalog.Normalize(termText);
+            var words = TermCatalog.Expand(termText, customLookup);
+            words.Remove(self);
+            foreach (var word in words.Where(w => w.Length >= 2 && !AllKeys().Contains(w)))
+            {
+                result.UnionWith(items
+                    .Where(i => TermCatalog.Normalize(i.Name ?? string.Empty).Contains(word, StringComparison.Ordinal)
+                        || TermCatalog.Normalize(i.OriginalTitle ?? string.Empty).Contains(word, StringComparison.Ordinal))
+                    .Select(i => i.Id));
+            }
+
+            return result;
+        }
+
         HashSet<Guid> MatchTerm(Term term)
         {
             switch (term.Kind)
@@ -321,6 +414,8 @@ public class HashtagSearchProvider : IExternalSearchProvider
                     {
                         exact.UnionWith(MatchLink(link, items, query, user, kind));
                     }
+
+                    exact.UnionWith(MatchCustomTitles(term.Text));
 
                     if (exact.Count > 0)
                     {
@@ -349,6 +444,12 @@ public class HashtagSearchProvider : IExternalSearchProvider
                     return Favorites();
                 case TermKind.New:
                     return items.Where(i => i.DateCreated >= newSince).Select(i => i.Id).ToHashSet();
+                case TermKind.Rating:
+                    return items
+                        // Ohne Bewertung (fehlt oder 0) zählt nie mit.
+                        .Where(i => i.CommunityRating is { } r && r > 0 && MatchesRating(r, term.Op, term.Value))
+                        .Select(i => i.Id)
+                        .ToHashSet();
                 case TermKind.Years:
                     return items
                         .Where(i => i.ProductionYear is { } y && y >= term.FromYear && y <= term.ToYear)

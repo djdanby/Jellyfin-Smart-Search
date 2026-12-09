@@ -43,6 +43,9 @@ internal enum TermKind
 
     /// <summary>Jahr oder Jahresbereich.</summary>
     Years,
+
+    /// <summary>Bewertung (Sterne 0–10), z. B. #Sterne&lt;3.</summary>
+    Rating,
 }
 
 /// <summary>
@@ -53,7 +56,9 @@ internal enum TermKind
 /// <param name="Number">Zahl (FSK-Alter).</param>
 /// <param name="FromYear">Jahr von.</param>
 /// <param name="ToYear">Jahr bis.</param>
-internal sealed record Term(TermKind Kind, string Text, int Number = 0, int FromYear = 0, int ToYear = 0);
+/// <param name="Op">Vergleich für die Bewertung: "&lt;", "&lt;=", "&gt;", "&gt;=" oder "=".</param>
+/// <param name="Value">Vergleichswert für die Bewertung.</param>
+internal sealed record Term(TermKind Kind, string Text, int Number = 0, int FromYear = 0, int ToYear = 0, string Op = "", double Value = 0);
 
 /// <summary>
 /// Eine Gruppe von Alternativen ("#Action|#Thriller"), optional ausgeschlossen ("-#Horror").
@@ -172,6 +177,14 @@ internal sealed partial class HashtagQuery
             return years;
         }
 
+        // "#Sterne<3", "#Sterne >= 7,5", "#Stars>7", "#Bewertung<=4"
+        var rating = RatingRegex().Match(body.Trim());
+        if (rating.Success
+            && double.TryParse(rating.Groups[2].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var ratingValue))
+        {
+            return new Term(TermKind.Rating, body, Op: rating.Groups[1].Value, Value: ratingValue);
+        }
+
         var fsk = FskRegex().Match(norm);
         if (fsk.Success)
         {
@@ -243,4 +256,7 @@ internal sealed partial class HashtagQuery
 
     [GeneratedRegex(@"^(fsk|ab|usk)(\d{1,2})$")]
     private static partial Regex FskRegex();
+
+    [GeneratedRegex(@"^(?:sterne?|stars?|rating|bewertung|wertung)\s*(<=|>=|=<|=>|<|>|=)\s*(\d{1,2}(?:[.,]\d+)?)$", RegexOptions.IgnoreCase)]
+    private static partial Regex RatingRegex();
 }

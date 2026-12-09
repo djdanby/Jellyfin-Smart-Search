@@ -18,10 +18,11 @@
     }
     // Filter-Schlüsselwörter: deutsch oder englisch (der Server versteht beide).
     var FK = LANG === 'de'
-        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er' }
-        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's' };
+        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er', stars: 'Sterne' }
+        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's', stars: 'Stars' };
     var SPECIAL = ['FSK0', 'FSK6', 'FSK12', 'FSK16', 'FSK18', '4K', 'FullHD', 'HD', 'SD', FK.seen, FK.unseen, FK.fav, FK.neu]
-        .concat(['70', '80', '90', '2000', '2010', '2020'].map(function (d) { return d + FK.dec; }));
+        .concat(['70', '80', '90', '2000', '2010', '2020'].map(function (d) { return d + FK.dec; }))
+        .concat([FK.stars + '>7', FK.stars + '<5']);
     var libraryTerms = null;
     var loadingLibrary = false;
     var box = null;
@@ -39,9 +40,10 @@
     // sonst überschreibt Jellyfin ihn wieder und es wird nicht gesucht.
     var nativeValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
 
-    function setInputValue(input, value) {
+    function setInputValue(input, value, quiet) {
         nativeValueSetter.call(input, value);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
+        suppressSuggest = !!quiet;
+        try { input.dispatchEvent(new Event('input', { bubbles: true })); } finally { suppressSuggest = false; }
     }
 
     function apiClient() {
@@ -114,9 +116,10 @@
             'background:#202020;border:1px solid #444;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6);' +
             'font-size:0.95em;min-width:220px;';
         box.addEventListener('mousedown', function (e) {
+            // Suchfeld behält immer den Fokus – auch bei Klick auf die Kopfzeile oder die Bildlaufleiste.
+            e.preventDefault();
             var row = e.target.closest('[data-idx]');
             if (!row) { return; }
-            e.preventDefault();
             accept(parseInt(row.getAttribute('data-idx'), 10));
         });
         document.body.appendChild(box);
@@ -130,6 +133,8 @@
     }
 
     var browseMode = false;
+    // Nach dem Übernehmen eines Vorschlags die Liste nicht sofort wieder aufklappen.
+    var suppressSuggest = false;
 
     function render(input) {
         var b = ensureBox();
@@ -187,6 +192,9 @@
     }
 
     function update(input) {
+        // "#Action " (Leerzeichen am Ende): wieder alle Begriffe zum Dazuklicken anbieten.
+        var caretPos = input.selectionStart == null ? input.value.length : input.selectionStart;
+        if (caretPos === input.value.length && /\s$/.test(input.value)) { browse(input); return; }
         var tok = currentToken(input);
         if (!tok) { browse(input); return; }
         browseMode = false;
@@ -213,10 +221,12 @@
     function accept(idx) {
         var input = activeInput;
         if (!input || idx < 0 || idx >= entries.length) { return; }
-        if (entries[idx].append) {
+        // Eintrag merken, bevor hide() die Liste leert.
+        var entry = entries[idx];
+        if (entry.append) {
             var base = input.value.trim() === '' ? '' : input.value;
             hide();
-            setInputValue(input, base + entries[idx].prefix + entries[idx].text + ' ');
+            setInputValue(input, base + entry.prefix + entry.text + ' ', true);
             try { input.setSelectionRange(input.value.length, input.value.length); } catch (e2) { /* ignorieren */ }
             input.focus();
             return;
@@ -224,9 +234,9 @@
         var tok = currentToken(input);
         if (!tok) { hide(); return; }
         var value = input.value;
-        var insert = entries[idx].text + ' ';
+        var insert = entry.text + ' ';
         hide();
-        setInputValue(input, value.slice(0, tok.start) + insert + value.slice(tok.end).replace(/^\s+/, ''));
+        setInputValue(input, value.slice(0, tok.start) + insert + value.slice(tok.end).replace(/^\s+/, ''), true);
         var caret = tok.start + insert.length;
         try { input.setSelectionRange(caret, caret); } catch (e) { /* ignorieren */ }
         input.focus();
@@ -241,7 +251,7 @@
         if (!isSearchInput(e.target)) { return; }
         updateGrid();
         // Vorschläge nur, wenn jemand selbst im Feld tippt (nicht beim Klick auf einen Tag in der Hilfe).
-        if (data.suggest === false || document.activeElement !== e.target) { return; }
+        if (data.suggest === false || suppressSuggest || document.activeElement !== e.target) { return; }
         activeInput = e.target;
         update(e.target);
     }, true);
@@ -470,6 +480,7 @@
             ex('#Action|#Thriller', esc(t('oneof'))) +
             ex('#Action -#Horror', esc(t('ex_not'))) +
             ex('#Action 1990-1999', esc(t('years2')).replace('{a}', '<code>#90' + FK.dec + '</code>')) +
+            ex('#' + FK.stars + '<3', esc(t('ex_stars')).replace('{a}', '<code>#' + FK.stars + '>7</code>').replace('{b}', '<code>#Action #' + FK.stars + '>7</code>')) +
             (data.semantic === true ? ex(t('sem_example'), esc(t('ex_sem'))) : '') +
             '</table>' +
             '<p class="hs-muted">' + esc(t('help_note')).replace('{a}', '<code>#comedy</code>').replace('{b}', '<code>#Komödie</code>').replace('{c}', '<code>' + esc(t('prefix_ex')) + '</code>') + '</p>' +
@@ -479,6 +490,8 @@
                 '<div class="hs-chips">' +
                     [t('sem_example'), t('sem_ex2'), t('sem_ex3')].map(function (x) { return chip(x, x); }).join('') +
                 '</div>' +
+                '<p style="margin:.6em 0 .3em">' + esc(t('sem_people')).replace('{a}', '') + '</p>' +
+                '<div class="hs-chips">' + chip(t('sem_ex_person'), t('sem_ex_person')) + '</div>' +
                 '<p class="hs-muted">' + esc(t('sem_help_note')).replace('{q}', '<code>?</code>') + '</p>' : '') +
             ((data.links && data.links.length) ?
                 '<h3>' + esc(t('own_tags')) + '</h3><div class="hs-chips">' +

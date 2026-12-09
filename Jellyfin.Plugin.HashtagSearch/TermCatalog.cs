@@ -62,6 +62,7 @@ internal static class TermCatalog
         "Favorit",
         "Neu",
         "70er", "80er", "90er", "2000er", "2010er", "2020er",
+        "Sterne>7", "Sterne<5",
     ];
 
     private static readonly char[] PartSeparators = ['&', '/', ',', '+', ';', '|'];
