@@ -5,7 +5,7 @@
 **Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
 **Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.0**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.1**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -20,9 +20,10 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 - special filters: German age rating (FSK), 4K/HD/SD, watched/unwatched, favorites, new, **stars** (`#Stars<3`, `#Stars>7`)
 - English and German terms (`#comedy` = `#Komödie`), case does not matter
 - **custom tags** for actors, movie series, titles and own terms (`#buddy` = Bud Spencer & Terence Hill)
-- clickable suggestions while typing, help button (?) for all users, results as a grid
+- clickable suggestions while typing, help button (?) for all users, results as a grid; the number of results is shown next to the (?)
 - settings under Dashboard → Plugins and in the dashboard side menu
 - **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`)
+- **admins and moderators only**: search by file format (`#mkv`, `#m2ts` …), video format (`#hevc`, `#av1` …), audio format (`#dts`, `#truehd`, `#atmos` …) and resolution (`#<720`, `#>=1080`); moderators are ticked in the settings
 - **multilingual**: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish – selectable at the top of the settings
 
 ### Installation via plugin repository (recommended)
@@ -113,6 +114,15 @@ with a different model it is rebuilt once.
 | `#90s` `#2010s` | decade (`#90er`) |
 | `#Stars<3` `#Stars>7` | rating (0–10) below/above the value, also `<=` `>=` (`#Sterne<3`) |
 
+**Admins and moderators only** (for series, the episodes count):
+
+| Filter | finds |
+|---|---|
+| `#mkv` `#mp4` `#m2ts` `#ts` `#avi` `#mov` `#wmv` `#webm` `#mpg` `#vob` `#iso` … | file format |
+| `#h264` `#hevc` `#av1` `#vp9` `#mpeg2` `#mpeg4` `#vc1` … | video format |
+| `#aac` `#mp3` `#ac3` `#eac3` `#dts` `#dtshd` `#dtsx` `#truehd` `#atmos` `#flac` `#opus` `#pcm` … | audio track format |
+| `#<720` `#>360` `#>=1080` `#=2160` | picture height in pixels |
+
 Everything can be combined: `#Action #Unwatched #FSK16 -#Horror`. Resolution applies to movies only.
 
 ### Help for all users
@@ -173,6 +183,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.1** – admins/moderators only: search by file, video and audio format and resolution (`#mkv`, `#hevc`, `#dts`, `#<720`), moderators are ticked in the settings; number of results next to the (?)
 - **1.9.9** – new filter for the rating: `#Stars<3`, `#Stars>7` (also `#Sterne`); AI search (`?`) now also knows actors and director; a person named in the text (e.g. `?movie with Kevin James`) comes first
 - **1.9.8** – terms (bound to: Terms) that are not a genre or tag, e.g. “Matrix”, are searched in the title
 - **1.9.7** – “Custom terms” are now part of the custom tags table (bound to: Terms), with suggestions from your genres and tags
@@ -196,9 +207,10 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 - Spezialfilter: FSK, 4K/HD/SD, gesehen/ungesehen, Favoriten, neu, **Sterne** (`#Sterne<3`, `#Sterne>7`)
 - deutsch und englisch (`#comedy` = `#Komödie`), Groß-/Kleinschreibung egal
 - **eigene Tags** für Schauspieler, Filmreihen, Titel und eigene Begriffe (`#buddy` = Bud Spencer & Terence Hill)
-- anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
+- anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster; die Anzahl der Treffer steht neben dem (?)
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
 - **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`)
+- **nur für Admins und Moderatoren**: Suche nach Dateiformat (`#mkv`, `#m2ts` …), Videoformat (`#hevc`, `#av1` …), Tonformat (`#dts`, `#truehd`, `#atmos` …) und Auflösung (`#<720`, `#>=1080`); Moderatoren werden in den Einstellungen angehakt
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
 ### Installation über das Plugin-Repository (empfohlen)
@@ -291,6 +303,15 @@ bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal 
 | `#Neu` | in den letzten 30 Tagen hinzugekommen |
 | `#90er` `#2010er` | Jahrzehnt |
 | `#Sterne<3` `#Sterne>7` | Bewertung (0–10) unter bzw. über dem Wert, auch `<=` `>=` |
+
+**Nur für Admins und Moderatoren** (bei Serien zählen die Folgen):
+
+| Filter | findet |
+|---|---|
+| `#mkv` `#mp4` `#m2ts` `#ts` `#avi` `#mov` `#wmv` `#webm` `#mpg` `#vob` `#iso` … | Dateiformat |
+| `#h264` `#hevc` `#av1` `#vp9` `#mpeg2` `#mpeg4` `#vc1` … | Videoformat |
+| `#aac` `#mp3` `#ac3` `#eac3` `#dts` `#dtshd` `#dtsx` `#truehd` `#atmos` `#flac` `#opus` `#pcm` … | Tonformat einer Tonspur |
+| `#<720` `#>360` `#>=1080` `#=2160` | Bildhöhe in Pixeln |
 
 Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung gilt nur für Filme.
 
@@ -415,6 +436,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.1** – nur für Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (`#mkv`, `#hevc`, `#dts`, `#<720`), Moderatoren in den Einstellungen anhaken; Trefferanzahl neben dem (?)
 - **1.9.9** – neuer Filter für die Bewertung: `#Sterne<3`, `#Sterne>7` (auch `#Stars`); KI-Suche (`?`) kennt jetzt auch Darsteller und Regie; steht ein Name im Text (z. B. `?Film mit Kevin James`), kommen dessen Filme zuerst
 - **1.9.8** – Begriffe (gebunden an: Begriffe), die kein Genre oder Tag sind, z. B. „Matrix“, werden im Titel gesucht
 - **1.9.7** – „Eigene Begriffe“ sind jetzt Teil der Tabelle „Eigene Tags“ (gebunden an: Begriffe), mit Vorschlägen aus deinen Genres und Tags

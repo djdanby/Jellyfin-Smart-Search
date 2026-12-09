@@ -136,6 +136,15 @@
                     </details>
 
                     <details>
+                        <summary data-t="adm_h">Nur für Admins und Moderatoren: Format und Auflösung</summary>
+                        <p class="fieldDescription" data-t="adm_d">Diese Filter sehen und benutzen nur Administratoren und die eingetragenen Moderatoren. Bei Serien zählen die Folgen.</p>
+                        <table class="hs" id="HsAdmTable"></table>
+                        <h4 style="margin:1.2em 0 .3em;" data-t="mods_h">Moderatoren</h4>
+                        <p class="fieldDescription" style="margin-top:0;" data-t="mods_d">Diese Benutzer dürfen die Format- und Auflösungssuche ebenfalls benutzen. Administratoren dürfen es immer.</p>
+                        <div id="HsModList"></div>
+                    </details>
+
+                    <details>
                         <summary data-t="builtin">Eingebaute Begriffe</summary>
                         <table class="hs">
                             <thead><tr><th data-t="th_term">Begriff</th><th data-t="th_eq">gleichwertig</th></tr></thead>
@@ -338,6 +347,9 @@ volumes:
                     ];
                     page.querySelector('#HsSpecialTable').innerHTML = '<tr><th>' + esc(t('th_filter')) + '</th><th>' + esc(t('th_finds')) + '</th></tr>' +
                         rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+                    page.querySelector('#HsAdmTable').innerHTML = '<tr><th>' + esc(t('th_filter')) + '</th><th>' + esc(t('th_finds')) + '</th></tr>' +
+                        [['#mkv #mp4 #m2ts #avi …', t('adm_ex_fmt')], ['#h264 #hevc #av1 …', t('adm_ex_vid')], ['#dts #truehd #atmos #aac …', t('adm_ex_aud')], ['#<720 #>360 #>=1080', t('adm_ex_res')]]
+                            .map(function (r) { return '<tr><td>' + r[0].split(' ').map(function (x) { return x === '…' ? '…' : c(x); }).join(' ') + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
                     page.querySelector('#HsSpecialNote').innerHTML = esc(t('f_combine')).replace('{a}', c('#Action #' + f.unseen + ' #FSK16 -#Horror'));
                     // Bereits vorhandene Zeilen der eigenen Tags umbeschriften
                     page.querySelectorAll('#HsLinksTable .hs-l-kind').forEach(function (sel) {
@@ -742,6 +754,23 @@ volumes:
                     });
                 }
 
+                // Moderatoren: alle Benutzer außer Administratoren zum Anhaken.
+                function showMods(ids) {
+                    var box = page.querySelector('#HsModList');
+                    var wanted = String(ids || '').toLowerCase().replace(/-/g, '').split(/[,;\s]+/).filter(Boolean);
+                    ApiClient.getUsers().then(function (users) {
+                        var list = (users || []).filter(function (u) { return !(u.Policy && u.Policy.IsAdministrator); });
+                        if (!list.length) { box.innerHTML = '<p class="fieldDescription">' + esc(t('mods_none')) + '</p>'; return; }
+                        box.innerHTML = list.map(function (u) {
+                            var id = String(u.Id).toLowerCase().replace(/-/g, '');
+                            return '<label class="emby-checkbox-label" style="display:block;margin:.3em 0;"><input type="checkbox" is="emby-checkbox" class="hs-mod" data-id="' + esc(id) + '"' + (wanted.indexOf(id) >= 0 ? ' checked' : '') + ' /><span>' + esc(u.Name) + '</span></label>';
+                        }).join('');
+                    }, function () { box.innerHTML = ''; });
+                }
+                function readMods() {
+                    return Array.prototype.map.call(page.querySelectorAll('#HsModList .hs-mod:checked'), function (i) { return i.getAttribute('data-id'); }).join(',');
+                }
+
                 function showLinks(text) {
                     page.querySelector('#HsLinksTable tbody').innerHTML = '';
                     (text || '').split('\n').forEach(function (line) {
@@ -777,6 +806,7 @@ volumes:
                         page.querySelector('#GridColumns').value = config.GridColumns || 10;
                         showLinks(config.CustomLinks || '');
                         showTerms(config.CustomTerms || '');
+                        showMods(config.ModeratorUserIds || '');
                         page.querySelector('#EnableSemantic').checked = config.EnableSemantic === true;
                         page.querySelector('#OllamaUrl').value = config.OllamaUrl || 'http://localhost:11434';
                         page.querySelector('#OllamaModel').value = config.OllamaModel || 'bge-m3';
@@ -796,6 +826,7 @@ volumes:
                         var cols = parseInt(page.querySelector('#GridColumns').value, 10);
                         config.GridColumns = isNaN(cols) ? 10 : Math.min(20, Math.max(2, cols));
                         config.CustomTerms = readTerms();
+                        if (page.querySelector('#HsModList .hs-mod')) { config.ModeratorUserIds = readMods(); }
                         config.CustomLinks = readLinks();
                         config.Language = page.querySelector('#HsLanguage').value || 'de';
                         config.EnableSemantic = page.querySelector('#EnableSemantic').checked;

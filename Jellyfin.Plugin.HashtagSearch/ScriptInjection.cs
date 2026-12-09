@@ -174,6 +174,19 @@ public class HashtagSearchScriptMiddleware
             help = config?.ShowHelpButton ?? true,
             lang = string.IsNullOrWhiteSpace(config?.Language) ? "de" : config!.Language,
             semantic = config?.EnableSemantic ?? false,
+
+            // Für die Admin-/Moderatoren-Suche: wer darf (Admins prüft der Browser selbst) und welche Formate gibt es.
+            mods = (config?.ModeratorUserIds ?? string.Empty)
+                .Split([',', ';', ' ', '\n'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => Guid.TryParse(x, out var g) ? g.ToString("N") : null)
+                .Where(x => x is not null)
+                .ToArray(),
+            formats = new
+            {
+                container = MediaFormats.All.Where(f => f.Cat == MediaFormats.Category.Container).Select(f => f.Name).ToArray(),
+                video = MediaFormats.All.Where(f => f.Cat == MediaFormats.Category.Video).Select(f => f.Name).ToArray(),
+                audio = MediaFormats.All.Where(f => f.Cat == MediaFormats.Category.Audio).Select(f => f.Name).ToArray(),
+            },
         };
 
         // Standard-JSON maskiert < > &, daher sicher im <script>.

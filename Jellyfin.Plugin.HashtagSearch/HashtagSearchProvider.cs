@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Data;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
@@ -33,6 +34,7 @@ public class HashtagSearchProvider : IExternalSearchProvider
     /// </summary>
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
+    private readonly IMediaSourceManager _mediaSourceManager;
     private readonly ILogger<HashtagSearchProvider> _logger;
 
     /// <summary>
@@ -40,15 +42,40 @@ public class HashtagSearchProvider : IExternalSearchProvider
     /// </summary>
     /// <param name="libraryManager">Library manager.</param>
     /// <param name="userManager">User manager.</param>
+    /// <param name="mediaSourceManager">Media source manager (Video- und Tonspuren).</param>
     /// <param name="logger">Logger.</param>
     public HashtagSearchProvider(
         ILibraryManager libraryManager,
         IUserManager userManager,
+        IMediaSourceManager mediaSourceManager,
         ILogger<HashtagSearchProvider> logger)
     {
         _libraryManager = libraryManager;
         _userManager = userManager;
+        _mediaSourceManager = mediaSourceManager;
         _logger = logger;
+    }
+
+    /// <summary>
+    /// Darf der Benutzer die Format- und Auflösungssuche benutzen? (Administratoren und eingetragene Moderatoren.)
+    /// </summary>
+    /// <param name="user">Der Benutzer.</param>
+    /// <returns>True, wenn ja.</returns>
+    internal static bool IsPrivileged(User? user)
+    {
+        if (user is null)
+        {
+            return false;
+        }
+
+        if (user.HasPermission(PermissionKind.IsAdministrator))
+        {
+            return true;
+        }
+
+        var ids = TermCatalog.SafeConfig()?.ModeratorUserIds ?? string.Empty;
+        return ids.Split([',', ';', ' ', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Any(x => Guid.TryParse(x, out var g) && g == user.Id);
     }
 
     /// <inheritdoc />
@@ -377,6 +404,51 @@ public class HashtagSearchProvider : IExternalSearchProvider
         HashSet<Guid> Favorites() => favorites ??= LookupIds(query, user, kind, isFavorite: true);
 
         var newSince = DateTime.UtcNow.AddDays(-30);
+        var privileged = IsPrivileged(user);
+
+        // Format/Auflösung: bei Serien zählen die Folgen. Erst bei Bedarf laden.
+        List<BaseItem>? episodes = null;
+        List<BaseItem> Episodes() => episodes ??= kind == BaseItemKind.Series
+            ? _libraryManager.GetItemList(new InternalItemsQuery(user)
+            {
+                IncludeItemTypes = [BaseItemKind.Episode],
+                ParentId = query.ParentId ?? Guid.Empty,
+                Recursive = true,
+            }).ToList()
+            : [];
+        var streamCache = new Dictionary<Guid, IReadOnlyList<MediaBrowser.Model.Entities.MediaStream>>();
+        IReadOnlyList<MediaBrowser.Model.Entities.MediaStream> Streams(BaseItem i)
+        {
+            if (!streamCache.TryGetValue(i.Id, out var list))
+            {
+                try
+                {
+                    list = _mediaSourceManager.GetMediaStreams(i.Id);
+                }
+                catch (Exception)
+                {
+                    list = [];
+                }
+
+                streamCache[i.Id] = list;
+            }
+
+            return list;
+        }
+
+        HashSet<Guid> MatchMedia(Func<BaseItem, bool> test)
+        {
+            if (kind != BaseItemKind.Series)
+            {
+                return items.Where(test).Select(i => i.Id).ToHashSet();
+            }
+
+            var seriesIds = items.Select(i => i.Id).ToHashSet();
+            return Episodes()
+                .Where(e => e is MediaBrowser.Controller.Entities.TV.Episode ep && seriesIds.Contains(ep.SeriesId) && test(e))
+                .Select(e => ((MediaBrowser.Controller.Entities.TV.Episode)e).SeriesId)
+                .ToHashSet();
+        }
 
         // Alle Genre/Tag-Schlüssel der Bibliothek (für eigene Begriffe, die kein Genre/Tag sind).
         HashSet<string>? allKeys = null;
@@ -404,6 +476,13 @@ public class HashtagSearchProvider : IExternalSearchProvider
         {
             switch (term.Kind)
             {
+                case TermKind.Format when privileged && MediaFormats.Find(term.Text) is { } format:
+                    return MatchMedia(i => MediaFormats.Matches(i, Streams(i), format));
+                case TermKind.Height:
+                    return privileged
+                        ? MatchMedia(i => i.Height > 0 && MatchesRating(i.Height, term.Op, term.Value))
+                        : [];
+                case TermKind.Format:
                 case TermKind.Tag:
                 {
                     var wanted = TermCatalog.Expand(term.Text, aliasLookup);

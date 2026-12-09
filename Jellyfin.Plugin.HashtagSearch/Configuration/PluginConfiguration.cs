@@ -68,4 +68,10 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets the maximum number of results of a ?-search.
     /// </summary>
     public int SemanticMaxResults { get; set; } = 20;
+
+    /// <summary>
+    /// Gets or sets the ids of users (besides administrators) who may use the format and resolution search ("moderators"),
+    /// comma separated.
+    /// </summary>
+    public string ModeratorUserIds { get; set; } = string.Empty;
 }
