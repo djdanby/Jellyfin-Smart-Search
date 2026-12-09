@@ -1,7 +1,7 @@
 {
   "category": "General",
   "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie.",
-  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern und Vorschlägen beim Tippen. Neu: ?Text sucht nach Bedeutung (KI, lokal mit Ollama).",
+  "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
   "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",

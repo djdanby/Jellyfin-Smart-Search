@@ -17,12 +17,12 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 
 - `#Action` finds movies, `##Action` finds series – in genres **and** tags
 - combine (AND), OR, exclude, years and decades
-- special filters: German age rating (FSK), 4K/HD/SD, watched/unwatched, favorites, new
+- special filters: German age rating (FSK), 4K/HD/SD, watched/unwatched, favorites, new, **stars** (`#Stars<3`, `#Stars>7`)
 - English and German terms (`#comedy` = `#Komödie`), case does not matter
-- **custom tags** for actors, movie series and titles (`#buddy` = Bud Spencer & Terence Hill)
-- suggestions while typing, help button (?) for all users, results as a grid
+- **custom tags** for actors, movie series, titles and own terms (`#buddy` = Bud Spencer & Terence Hill)
+- clickable suggestions while typing, help button (?) for all users, results as a grid
 - settings under Dashboard → Plugins and in the dashboard side menu
-- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama
+- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`)
 - **multilingual**: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish – selectable at the top of the settings
 
 ### Installation via plugin repository (recommended)
@@ -193,12 +193,12 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 - `#Action` findet Filme, `##Action` Serien – in Genres **und** Tags
 - kombinieren, ODER, ausschließen, Jahre und Jahrzehnte
-- Spezialfilter: FSK, 4K/HD/SD, gesehen/ungesehen, Favoriten, neu
+- Spezialfilter: FSK, 4K/HD/SD, gesehen/ungesehen, Favoriten, neu, **Sterne** (`#Sterne<3`, `#Sterne>7`)
 - deutsch und englisch (`#comedy` = `#Komödie`), Groß-/Kleinschreibung egal
-- **eigene Tags** für Schauspieler, Filmreihen und Titel (`#buddy` = Bud Spencer & Terence Hill)
-- Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
+- **eigene Tags** für Schauspieler, Filmreihen, Titel und eigene Begriffe (`#buddy` = Bud Spencer & Terence Hill)
+- anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
-- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama
+- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`)
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
 ### Installation über das Plugin-Repository (empfohlen)
