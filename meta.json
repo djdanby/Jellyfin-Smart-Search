@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Sicherheitshinweis zu Ollama in der Einrichtungshilfe (?) – Ollama nicht ins Internet freigeben.",
+  "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie.",
   "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern und Vorschlägen beim Tippen. Neu: ?Text sucht nach Bedeutung (KI, lokal mit Ollama).",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Hashtag Search",
   "overview": "Genre- und Tag-Suche per # (Filme) und ## (Serien)",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-08T00:00:00Z",
-  "version": "1.9.5.0",
+  "timestamp": "2026-12-09T10:30:00Z",
+  "version": "1.9.9.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

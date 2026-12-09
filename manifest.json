@@ -9,6 +9,38 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
     "versions": [
       {
+        "version": "1.9.9.0",
+        "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie. / New rating filter: #Stars<3, #Stars>7 (also <= and >=). AI search now also knows actors and director.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.0.zip",
+        "checksum": "34de6b2eaf104ac81e53181d30dd09d5",
+        "timestamp": "2026-12-09T10:30:00Z"
+      },
+      {
+        "version": "1.9.8.0",
+        "changelog": "Begriffe, die kein Genre oder Tag sind (z. B. „Matrix“), werden im Titel gesucht. / Terms that are not a genre or tag (e.g. “Matrix”) are searched in the title.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.8.0.zip",
+        "checksum": "cdb23f1c7a71387391d00e17aa506070",
+        "timestamp": "2026-12-09T10:00:00Z"
+      },
+      {
+        "version": "1.9.7.0",
+        "changelog": "Eigene Begriffe sind jetzt in der Tabelle „Eigene Tags“ (gebunden an: Begriffe), mit Vorschlägen aus deinen Genres und Tags. / Custom terms are now part of the custom tags table (bound to: Terms), with suggestions from your genres and tags.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.7.0.zip",
+        "checksum": "ff5d15a47282b076e406998c63bfde2b",
+        "timestamp": "2026-12-09T09:30:00Z"
+      },
+      {
+        "version": "1.9.6.0",
+        "changelog": "Tags in der Aufklappliste unter dem Suchfeld lassen sich anklicken und werden in die Suche übernommen (auch mehrere). / Tags in the drop-down list below the search field can be clicked and are added to the search (also several).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.6.0.zip",
+        "checksum": "3494290bea2f0bf64a29f654d43bc545",
+        "timestamp": "2026-12-09T08:30:00Z"
+      },
+      {
         "version": "1.9.5.0",
         "changelog": "KI-Suche (?Text) mit Ollama, automatischer Index, Einrichtungshilfe für Ollama (Windows, Linux, Docker) mit Sicherheitshinweis. 10 Sprachen. / AI search (?text) with Ollama, automatic index, Ollama setup guide (Windows, Linux, Docker) with security note. 10 languages.",
         "targetAbi": "12.4.0.0",

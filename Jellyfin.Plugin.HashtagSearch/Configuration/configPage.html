@@ -71,6 +71,7 @@
                     <tr><td><code>#Action|#Thriller</code></td><td data-t="ex_or">eins davon (ODER)</td></tr>
                     <tr><td><code>#Action -#Horror</code></td><td data-t="ex_not">ohne Horror</td></tr>
                     <tr><td><code>#Action 1990-1999</code></td><td data-h="ex_years">nur aus diesen Jahren, auch <code>#Action 1995</code> oder <code>#90er</code></td></tr>
+                    <tr><td><code class="hs-v-stars">#Sterne&lt;3</code></td><td data-h="ex_stars">weniger als 3 Sterne (Bewertung 0–10), auch <code>#Sterne&gt;7</code> für mehr als 7 Sterne oder <code>#Action #Sterne&gt;7</code></td></tr>
                     <tr><td><code class="hs-v-prefix">#komö</code></td><td data-t="ex_prefix">Wortanfang reicht; Groß-/Kleinschreibung und Umlaute sind egal</td></tr>
                 </table>
 
@@ -117,6 +118,9 @@
                         Beispiel: <code>buddy</code> → Schauspieler → <code>Bud Spencer, Terence Hill</code>, dann findet <code>#buddy</code> alle Filme mit einem der beiden.
                         Mehrere Werte mit Komma trennen. Filmreihe = Name einer Jellyfin-Sammlung (Teil des Namens reicht).
                     </p>
+                    <p class="fieldDescription" style="margin-top:0;" data-h="links_terms_d">
+                        Begriffe = eigene Wörter für Genres oder Tags, die es schon gibt: <code>Ballern</code> → Begriffe → <code>Action</code>, dann findet <code>#Ballern</code> alles mit einem dieser Genres oder Tags.
+                    </p>
                     <table class="hs" id="HsLinksTable" style="width:100%;">
                         <thead><tr><th style="width:20%;" data-t="th_tag">Tag</th><th style="width:18%;" data-t="th_kind">gebunden an</th><th data-t="th_values">Werte</th><th style="width:1%;"></th></tr></thead>
                         <tbody></tbody>
@@ -124,20 +128,6 @@
                     <button is="emby-button" type="button" id="HsAddLink" class="raised emby-button" style="margin:.6em 0 1.5em;">
                         <span data-t="add_link">+ Eigenen Tag hinzufügen</span>
                     </button>
-
-                    <div class="inputContainer">
-                        <label class="textareaLabel" for="CustomTerms" data-t="terms">Eigene Begriffe</label>
-                        <textarea is="emby-textarea" id="CustomTerms" name="CustomTerms" rows="10"
-                            style="font-family:monospace;width:100%;"
-                            placeholder="Zombie = Zombies, Untote&#10;Weihnachten = Xmas, Christmas, Weihnachtsfilm&#10;Ballern = Action, Shooter"></textarea>
-                        <div class="fieldDescription" data-h="terms_d">
-                            Eine Zeile pro Begriff. Alles in einer Zeile gilt als gleichwertig:
-                            <code>Zombie = Zombies, Untote</code> → <code>#Untote</code> und <code>##Zombie</code>
-                            finden alles, was eins dieser Wörter als Genre oder Tag hat.
-                            Auch eigene Wörter für vorhandene Genres gehen: <code>Ballern = Action</code>.
-                            Zeilen mit <code>//</code> am Anfang werden ignoriert.
-                        </div>
-                    </div>
 
                     <details>
                         <summary data-t="special">Spezialfilter</summary>
@@ -297,16 +287,17 @@ volumes:
                 }
                 function fk() {
                     return lang === 'de'
-                        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er' }
-                        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's' };
+                        ? { seen: 'Gesehen', unseen: 'Ungesehen', fav: 'Favorit', neu: 'Neu', dec: 'er', stars: 'Sterne' }
+                        : { seen: 'Watched', unseen: 'Unwatched', fav: 'Favorite', neu: 'New', dec: 's', stars: 'Stars' };
                 }
                 function c(x) { return '<code>' + esc(x) + '</code>'; }
                 function htmlVars(f) {
                     return {
                         ex_years: { a: c('#Action 1995'), b: c('#90' + f.dec) },
+                        ex_stars: { a: c('#' + f.stars + '>7'), b: c('#Action #' + f.stars + '>7') },
                         o_sugg_d: { h: c('#') },
                         links_d: { a: c('buddy'), b: c('Bud Spencer, Terence Hill'), c: c('#buddy') },
-                        terms_d: { a: c(t('t_a')), b: c(t('t_b')), c: c('##Zombie'), d: c(t('t_d')), e: c('//') },
+                        links_terms_d: { a: c(t('t_d').split('=')[0].trim() || 'Ballern'), b: c((t('t_d').split('=')[1] || 'Action').trim()), c: c('#' + (t('t_d').split('=')[0].trim() || 'Ballern')) },
                         builtin_d: { a: c('#'), b: c('##') },
                         sem_d: { a: c('?'), b: c(t('sem_example')) },
                         sem_url_d: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
@@ -331,7 +322,7 @@ volumes:
                     });
                     page.querySelector('.hs-v-comedyex').textContent = '#Action #' + t('comedy');
                     page.querySelector('.hs-v-prefix').textContent = t('prefix_ex');
-                    page.querySelector('#CustomTerms').setAttribute('placeholder', t('terms_ph'));
+                    page.querySelector('.hs-v-stars').textContent = '#' + f.stars + '<3';
                     var qb = page.querySelector('#HsOllamaHelpBtn'); qb.title = t('oh_title'); qb.setAttribute('aria-label', t('oh_title'));
                     var rows = [
                         [c('#FSK0') + ' ' + c('#FSK6') + ' ' + c('#FSK12') + ' ' + c('#FSK16') + ' ' + c('#FSK18'), esc(t('f_fsk')).replace('{a}', c('#ab12'))],
@@ -342,7 +333,8 @@ volumes:
                         [c('#' + f.unseen) + ' / ' + c('#' + f.seen), esc(t('f_seen'))],
                         [c('#' + f.fav), esc(t('f_fav'))],
                         [c('#' + f.neu), esc(t('f_new'))],
-                        [c('#90' + f.dec) + ' ' + c('#2010' + f.dec), esc(t('f_dec'))]
+                        [c('#90' + f.dec) + ' ' + c('#2010' + f.dec), esc(t('f_dec'))],
+                        [c('#' + f.stars + '<3') + ' ' + c('#' + f.stars + '>7'), esc(t('f_stars')).replace('{a}', c('<=')).replace('{b}', c('>='))]
                     ];
                     page.querySelector('#HsSpecialTable').innerHTML = '<tr><th>' + esc(t('th_filter')) + '</th><th>' + esc(t('th_finds')) + '</th></tr>' +
                         rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
@@ -351,7 +343,7 @@ volumes:
                     page.querySelectorAll('#HsLinksTable .hs-l-kind').forEach(function (sel) {
                         Array.prototype.forEach.call(sel.options, function (o) { o.textContent = kindLabel(o.value); });
                     });
-                    page.querySelectorAll('#HsLinksTable .hs-l-values').forEach(function (i) { i.placeholder = t('ph_values'); });
+                    page.querySelectorAll('#HsLinksTable tbody tr').forEach(function (tr) { var i = tr.querySelector('.hs-l-values'); if (i) { i.placeholder = valuesPlaceholder(tr.querySelector('.hs-l-kind').value); } });
                     page.querySelectorAll('#HsLinksTable .hs-test').forEach(function (a) { a.textContent = t('test'); a.title = t('test_t'); });
                     page.querySelectorAll('#HsLinksTable .hs-del').forEach(function (b2) { b2.title = t('del_t'); });
                     if (overviewLoaded) { overviewLoaded = false; if (page.querySelector('#HashtagSearchOverview').open) { loadOverview(); } }
@@ -455,7 +447,8 @@ volumes:
                 });
                 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && helpBox.classList.contains('hs-open')) { closeHelp(); } });
 
-                function kindLabel(k) { return t(k === 'person' ? 'k_person' : k === 'collection' ? 'k_coll' : 'k_title'); }
+                function kindLabel(k) { return t(k === 'person' ? 'k_person' : k === 'collection' ? 'k_coll' : k === 'term' ? 'k_term' : 'k_title'); }
+                function valuesPlaceholder(k) { return t(k === 'term' ? 'ph_terms' : 'ph_values'); }
 
                 function esc(s) {
                     return String(s).replace(/[&<>"']/g, function (c) {
@@ -517,7 +510,35 @@ volumes:
                 function userId() { return ApiClient.getCurrentUserId(); }
 
                 // Passende Einträge aus der Datenbank: Schauspieler, Sammlungen oder Titel.
+                // Genres und Tags der Bibliothek (für die Art "Begriffe"), einmal geladen.
+                var libTerms = null;
+                function loadLibTerms() {
+                    if (libTerms) { return libTerms; }
+                    var params = { UserId: userId(), IncludeItemTypes: 'Movie,Series', Recursive: true };
+                    function names(list) { return (list || []).map(function (x) { return typeof x === 'string' ? x : (x && x.Name); }).filter(Boolean); }
+                    libTerms = ApiClient.getJSON(ApiClient.getUrl('Items/Filters2', params)).then(function (r) {
+                        var l = [].concat(names(r && r.Genres), names(r && r.Tags));
+                        if (l.length) { return l; }
+                        throw new Error('leer');
+                    }).catch(function () {
+                        return ApiClient.getJSON(ApiClient.getUrl('Items/Filters', params)).then(function (r) {
+                            return [].concat(names(r && r.Genres), names(r && r.Tags));
+                        }, function () { return []; });
+                    }).then(function (l) {
+                        var seen = {};
+                        return l.filter(function (x) { var k = norm(x); if (seen[k]) { return false; } seen[k] = 1; return true; });
+                    });
+                    return libTerms;
+                }
+
                 function lookup(kind, term, limit) {
+                    if (kind === 'term') {
+                        var a = norm(term);
+                        return loadLibTerms().then(function (l) {
+                            return l.filter(function (x) { return norm(x).indexOf(a) >= 0; }).slice(0, limit || 10)
+                                .map(function (x) { return { name: x, sub: t('s_term') }; });
+                        });
+                    }
                     if (kind === 'person') {
                         return ApiClient.getJSON(ApiClient.getUrl('Persons', { searchTerm: term, userId: userId(), limit: limit || 10 }))
                             .then(function (r) { return ((r && r.Items) || []).map(function (i) { return { name: i.Name, id: i.Id, sub: t('s_person') }; }); });
@@ -618,7 +639,7 @@ volumes:
                         if (d) { e.preventDefault(); choose(parseInt(d.getAttribute('data-i'), 10)); }
                     });
                     input.addEventListener('blur', function () { setTimeout(hide, 150); checkValues(tr, checkTr); });
-                    kindSel.addEventListener('change', function () { checkValues(tr, checkTr); });
+                    kindSel.addEventListener('change', function () { input.placeholder = valuesPlaceholder(kindSel.value); checkValues(tr, checkTr); });
                 }
 
                 // Zeigt unter der Zeile, welche Werte es in der Bibliothek gibt (✓) und welche nicht (✗).
@@ -634,8 +655,17 @@ volumes:
                             var hit = kind === 'title'
                                 ? list.filter(function (r) { return norm(r.name).indexOf(norm(v)) >= 0; })
                                 : list.filter(function (r) { return norm(r.name) === norm(v) || (kind === 'collection' && norm(r.name).indexOf(norm(v)) >= 0); });
+                            if (!hit.length && kind === 'term') {
+                                // Kein Genre/Tag? Dann wird im Titel gesucht – genauso prüfen.
+                                return lookup('title', v, 20).then(function (tl) {
+                                    var th = tl.filter(function (r) { return norm(r.name).replace(/[^a-z0-9äöüß]/g, '').indexOf(norm(v).replace(/[^a-z0-9äöüß]/g, '')) >= 0; });
+                                    if (!th.length) { return '<span class="hs-bad">✗ ' + esc(v) + ' (' + esc(t('notfound')) + ')</span>'; }
+                                    return '<span class="hs-ok">✓ ' + esc(v) + ' (' + esc(t('in_title')) + ': ' + th.length + (th.length >= 20 ? '+' : '') + ' ' + esc(t('titles')) + ')</span>';
+                                });
+                            }
                             if (!hit.length) { return '<span class="hs-bad">✗ ' + esc(v) + ' (' + esc(t('notfound')) + ')</span>'; }
                             if (kind === 'title') { return '<span class="hs-ok">✓ ' + esc(v) + ' (' + hit.length + (hit.length >= 20 ? '+' : '') + ' ' + esc(t('titles')) + ')</span>'; }
+                            if (kind === 'term') { return '<span class="hs-ok">✓ ' + esc(hit[0].name) + '</span>'; }
                             return Promise.all(hit.map(function (h) { return countFor(kind, h); })).then(function (counts) {
                                 var n = counts.reduce(function (a, b) { return a + (b || 0); }, 0);
                                 return '<span class="hs-ok">✓ ' + esc(hit[0].name) + ' (' + n + ' ' + esc(t('titles')) + ')</span>';
@@ -646,7 +676,7 @@ volumes:
                     });
                 }
 
-                var KINDS = ['person', 'collection', 'title'];
+                var KINDS = ['person', 'collection', 'title', 'term'];
 
                 function addLinkRow(name, kind, values) {
                     var tbody = page.querySelector('#HsLinksTable tbody');
@@ -654,7 +684,7 @@ volumes:
                     tr.innerHTML =
                         '<td><div class="hs-hashwrap"><span class="hs-hash">#</span><input type="text" class="hs-l-name" placeholder="buddy" /></div></td>' +
                         '<td><select class="hs-l-kind">' + KINDS.map(function (k) { return '<option value="' + k + '">' + esc(kindLabel(k)) + '</option>'; }).join('') + '</select></td>' +
-                        '<td><div class="hs-valwrap"><input type="text" class="hs-l-values" autocomplete="off" placeholder="' + esc(t('ph_values')) + '" /><div class="hs-drop"></div></div></td>' +
+                        '<td><div class="hs-valwrap"><input type="text" class="hs-l-values" autocomplete="off" placeholder="' + esc(valuesPlaceholder(kind || 'person')) + '" /><div class="hs-drop"></div></div></td>' +
                         '<td style="white-space:nowrap;"><a class="hs-test" title="' + esc(t('test_t')) + '">' + esc(t('test')) + '</a> ' +
                         '<button type="button" class="hs-del" title="' + esc(t('del_t')) + '">×</button></td>';
                     tr.querySelector('.hs-l-name').value = name || '';
@@ -679,10 +709,37 @@ volumes:
                         if (!tr.querySelector('.hs-l-name')) { return; }
                         var name = tr.querySelector('.hs-l-name').value.replace(/[|\n]/g, ' ').trim().replace(/^#+/, '');
                         var kind = tr.querySelector('.hs-l-kind').value;
+                        if (kind === 'term') { return; }
                         var values = tr.querySelector('.hs-l-values').value.split(/[,;]/).map(function (v) { return v.replace(/[|\n]/g, ' ').trim(); }).filter(Boolean);
                         if (name && values.length) { lines.push(name + '|' + kind + '|' + values.join(';')); }
                     });
                     return lines.join('\n');
+                }
+
+                // Zeilen der Art "Begriffe" werden als eigene Begriffe gespeichert: "Name = Wert, Wert".
+                // Kommentarzeilen (//) aus älteren Versionen bleiben erhalten.
+                var termComments = [];
+                function readTerms() {
+                    var lines = termComments.slice();
+                    page.querySelectorAll('#HsLinksTable tbody tr').forEach(function (tr) {
+                        if (!tr.querySelector('.hs-l-name') || tr.querySelector('.hs-l-kind').value !== 'term') { return; }
+                        var name = tr.querySelector('.hs-l-name').value.replace(/[=,;|\n]/g, ' ').trim().replace(/^#+/, '');
+                        var values = tr.querySelector('.hs-l-values').value.split(/[,;]/).map(function (v) { return v.replace(/[=|\n]/g, ' ').trim().replace(/^#+/, ''); }).filter(Boolean);
+                        if (name && values.length) { lines.push(name + ' = ' + values.join(', ')); }
+                    });
+                    return lines.join('\n');
+                }
+
+                function showTerms(text) {
+                    termComments = [];
+                    (text || '').split('\n').forEach(function (line) {
+                        var l = line.trim();
+                        if (!l) { return; }
+                        if (l.indexOf('//') === 0) { termComments.push(l); return; }
+                        var words = l.split(/[=,;|]/).map(function (w) { return w.trim().replace(/^#+/, ''); }).filter(Boolean);
+                        if (words.length > 1) { addLinkRow(words[0], 'term', words.slice(1).join(', ')); }
+                        else if (words.length === 1) { termComments.push(l); }
+                    });
                 }
 
                 function showLinks(text) {
@@ -718,8 +775,8 @@ volumes:
                         page.querySelector('#EnableGrid').checked = config.EnableGrid !== false;
                         page.querySelector('#ShowHelpButton').checked = config.ShowHelpButton !== false;
                         page.querySelector('#GridColumns').value = config.GridColumns || 10;
-                        page.querySelector('#CustomTerms').value = config.CustomTerms || '';
                         showLinks(config.CustomLinks || '');
+                        showTerms(config.CustomTerms || '');
                         page.querySelector('#EnableSemantic').checked = config.EnableSemantic === true;
                         page.querySelector('#OllamaUrl').value = config.OllamaUrl || 'http://localhost:11434';
                         page.querySelector('#OllamaModel').value = config.OllamaModel || 'bge-m3';
@@ -738,7 +795,7 @@ volumes:
                         config.ShowHelpButton = page.querySelector('#ShowHelpButton').checked;
                         var cols = parseInt(page.querySelector('#GridColumns').value, 10);
                         config.GridColumns = isNaN(cols) ? 10 : Math.min(20, Math.max(2, cols));
-                        config.CustomTerms = page.querySelector('#CustomTerms').value;
+                        config.CustomTerms = readTerms();
                         config.CustomLinks = readLinks();
                         config.Language = page.querySelector('#HsLanguage').value || 'de';
                         config.EnableSemantic = page.querySelector('#EnableSemantic').checked;

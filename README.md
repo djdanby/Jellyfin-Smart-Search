@@ -5,7 +5,7 @@
 **Genre and tag search with hashtags – right in the normal Jellyfin search bar.**
 **Genre- und Tag-Suche per Hashtag – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.5.0**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.0**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -63,6 +63,7 @@ In the settings under “Custom tags” you can create your own terms:
 | `buddy` | Actor | `Bud Spencer, Terence Hill` | `#buddy` = all movies with either of them |
 | `marvel` | Movie series | `Marvel` | all movies from collections with “Marvel” in the name |
 | `terminator` | Title contains | `Terminator` | all movies with “Terminator” in the title |
+| `shooter` | Terms | `Action` | `#shooter` = the same as `#Action` (your own word for an existing genre or tag) |
 
 New movies are found automatically. `##buddy` works the same for series, and everything can be combined: `#buddy #Western`, `#buddy -#Comedy`.
 
@@ -110,6 +111,7 @@ with a different model it is rebuilt once.
 | `#Favorite` | your favorites (`#Favorit`) |
 | `#New` | added in the last 30 days (`#Neu`) |
 | `#90s` `#2010s` | decade (`#90er`) |
+| `#Stars<3` `#Stars>7` | rating (0–10) below/above the value, also `<=` `>=` (`#Sterne<3`) |
 
 Everything can be combined: `#Action #Unwatched #FSK16 -#Horror`. Resolution applies to movies only.
 
@@ -137,13 +139,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Suggestions while typing**: on/off
 - **Results as grid** and **covers per row** (default 10)
 - **Help button (?)**: on/off
-- **Custom tags**: bind a term to an actor, movie series or title
-- **Custom terms**: one line per term, everything on one line is equivalent, e.g.
-  ```
-  Zombie = Zombies, Undead
-  Christmas = Xmas, Holiday
-  Shooter = Action
-  ```
+- **Custom tags**: bind a term to an actor, movie series, title – or, with “Terms”, to existing genres/tags (your own words, e.g. `Undead` → Terms → `Zombie, Zombies`)
 - **Special filters**, **built-in terms** and **tag overview** of your library (clickable)
 - **AI search by meaning (Ollama)**: on/off, address, model, max. results, check connection, build index – with a **?** setup guide
 
@@ -177,6 +173,10 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9** – new filter for the rating: `#Stars<3`, `#Stars>7` (also `#Sterne`); AI search (`?`) now also knows actors and director; a person named in the text (e.g. `?movie with Kevin James`) comes first
+- **1.9.8** – terms (bound to: Terms) that are not a genre or tag, e.g. “Matrix”, are searched in the title
+- **1.9.7** – “Custom terms” are now part of the custom tags table (bound to: Terms), with suggestions from your genres and tags
+- **1.9.6** – tags in the drop-down list below the search field can be clicked (added to the search), also a second one
 - **1.9.5** – security note on Ollama in the setup help and README
 - **1.9.4** – ? next to “AI search by meaning”: setup guide for Ollama on Windows, Linux and Docker
 - **1.9.3** – help (?) explains the AI search with clickable examples
@@ -241,6 +241,7 @@ In den Einstellungen unter „Eigene Tags“ kannst du Begriffe selbst anlegen:
 | `buddy` | Schauspieler | `Bud Spencer, Terence Hill` | `#buddy` = alle Filme mit einem der beiden |
 | `marvel` | Filmreihe | `Marvel` | alle Filme aus Sammlungen mit „Marvel“ im Namen |
 | `terminator` | Titel enthält | `Terminator` | alle Filme mit „Terminator“ im Titel |
+| `ballern` | Begriffe | `Action` | `#ballern` = dasselbe wie `#Action` (eigenes Wort für ein vorhandenes Genre oder Tag) |
 
 Neue Filme werden automatisch mitgefunden. Mit `##buddy` geht es genauso für Serien,
 und alles lässt sich kombinieren: `#buddy #Western`, `#buddy -#Komödie`.
@@ -289,6 +290,7 @@ bei gleichem Modell bleibt der Index gültig, bei anderem Modell wird er einmal 
 | `#Favorit` | deine Favoriten |
 | `#Neu` | in den letzten 30 Tagen hinzugekommen |
 | `#90er` `#2010er` | Jahrzehnt |
+| `#Sterne<3` `#Sterne>7` | Bewertung (0–10) unter bzw. über dem Wert, auch `<=` `>=` |
 
 Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung gilt nur für Filme.
 
@@ -319,14 +321,7 @@ Dashboard → Plugins → Hashtag Search:
 - **Vorschläge beim Tippen**: an/aus
 - **Treffer als Raster** und **Cover pro Zeile** (Standard 10)
 - **Hilfe-Button (?)**: an/aus
-- **Eigene Tags**: Begriff an Schauspieler, Filmreihe oder Titel binden
-- **Eigene Begriffe**: eine Zeile pro Begriff, alles in einer Zeile ist gleichwertig, z. B.
-  ```
-  Zombie = Zombies, Untote
-  Weihnachten = Xmas, Christmas, Weihnachtsfilm
-  Ballern = Action
-  ```
-  Dann finden `#Untote` (Filme) und `##Zombie` (Serien) alles mit einem dieser Wörter als Genre oder Tag.
+- **Eigene Tags**: Begriff an Schauspieler, Filmreihe, Titel binden – oder mit „Begriffe“ an vorhandene Genres/Tags (eigene Wörter, z. B. `Untote` → Begriffe → `Zombie, Zombies`). Die früheren „Eigenen Begriffe“ aus dem Textfeld werden automatisch in diese Tabelle übernommen.
 - **Spezialfilter**, **Eingebaute Begriffe** und **Tag-Übersicht** deiner Bibliothek (anklickbar)
 - **Bedeutungssuche mit KI (Ollama)**: an/aus, Adresse, Modell, max. Treffer, Verbindung prüfen, Index aufbauen – mit **?**-Einrichtungshilfe
 
@@ -420,6 +415,10 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9** – neuer Filter für die Bewertung: `#Sterne<3`, `#Sterne>7` (auch `#Stars`); KI-Suche (`?`) kennt jetzt auch Darsteller und Regie; steht ein Name im Text (z. B. `?Film mit Kevin James`), kommen dessen Filme zuerst
+- **1.9.8** – Begriffe (gebunden an: Begriffe), die kein Genre oder Tag sind, z. B. „Matrix“, werden im Titel gesucht
+- **1.9.7** – „Eigene Begriffe“ sind jetzt Teil der Tabelle „Eigene Tags“ (gebunden an: Begriffe), mit Vorschlägen aus deinen Genres und Tags
+- **1.9.6** – Tags in der Aufklappliste unter dem Suchfeld lassen sich anklicken (werden in die Suche übernommen), auch ein zweiter dazu
 - **1.9.5** – Sicherheitshinweis zu Ollama in der Einrichtungshilfe und README
 - **1.9.4** – ? neben „Bedeutungssuche mit KI“: Hilfe zum Einrichten von Ollama für Windows, Linux und Docker
 - **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen

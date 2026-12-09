@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.HashtagSearch.Semantic;
 
 /// <summary>
-/// Der Bedeutungs-Index: pro Film/Serie ein Vektor aus Titel, Genres, Tags und Inhaltsangabe.
+/// Der Bedeutungs-Index: pro Film/Serie ein Vektor aus Titel, Genres, Tags, Darstellern, Regie und Inhaltsangabe.
 /// Liegt als Datei im Datenordner des Plugins und wird nur für geänderte Titel neu berechnet.
 /// </summary>
 internal static class SemanticIndex
@@ -58,7 +58,7 @@ internal static class SemanticIndex
     }
 
     /// <summary>Text, der für einen Titel ausgewertet wird.</summary>
-    public static string BuildText(BaseItem item)
+    public static string BuildText(BaseItem item, ILibraryManager? libraryManager = null)
     {
         var sb = new StringBuilder();
         sb.Append(item.Name);
@@ -81,6 +81,40 @@ internal static class SemanticIndex
         if (item.Tags is { Length: > 0 } t)
         {
             sb.Append(" Schlagwörter: ").Append(string.Join(", ", t.Take(30))).Append('.');
+        }
+
+        // Hauptdarsteller (mit Rolle) und Regie, damit "?Film mit Kevin James" funktioniert.
+        if (libraryManager is not null)
+        {
+            try
+            {
+                var people = libraryManager.GetPeople(item);
+                var actors = people
+                    .Where(p => p.Type == PersonKind.Actor && !string.IsNullOrWhiteSpace(p.Name))
+                    .OrderBy(p => p.SortOrder ?? int.MaxValue)
+                    .Take(8)
+                    .Select(p => string.IsNullOrWhiteSpace(p.Role) ? p.Name : p.Name + " (als " + p.Role + ")")
+                    .ToList();
+                if (actors.Count > 0)
+                {
+                    sb.Append(" Darsteller / Schauspieler: ").Append(string.Join(", ", actors)).Append('.');
+                }
+
+                var directors = people
+                    .Where(p => p.Type == PersonKind.Director && !string.IsNullOrWhiteSpace(p.Name))
+                    .Select(p => p.Name)
+                    .Distinct()
+                    .Take(3)
+                    .ToList();
+                if (directors.Count > 0)
+                {
+                    sb.Append(" Regie: ").Append(string.Join(", ", directors)).Append('.');
+                }
+            }
+            catch (Exception)
+            {
+                // Ohne Personen weitermachen.
+            }
         }
 
         if (item.Tagline is { Length: > 0 } tl)
@@ -149,7 +183,7 @@ internal static class SemanticIndex
             var todo = new List<(BaseItem Item, string Text, string Hash)>();
             foreach (var item in items)
             {
-                var text = BuildText(item);
+                var text = BuildText(item, libraryManager);
                 var hash = Hash(text);
                 if (sameModel && old.Entries.TryGetValue(item.Id, out var e) && e.Hash == hash)
                 {
