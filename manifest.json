@@ -13,7 +13,7 @@
         "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie. / New rating filter: #Stars<3, #Stars>7 (also <= and >=). AI search now also knows actors and director.",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.0.zip",
-        "checksum": "2866d195f11f529ad689a233680d9cdf",
+        "checksum": "0aee53b5d8744a2a4928b94858ae08f0",
         "timestamp": "2026-12-09T10:30:00Z"
       },
       {
