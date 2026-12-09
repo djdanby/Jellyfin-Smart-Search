@@ -120,6 +120,35 @@ internal static class OllamaClient
         return list.ToArray();
     }
 
+    /// <summary>
+    /// Fragt ein Sprachmodell (z. B. qwen2.5:3b) und liefert die Antwort als Text.
+    /// messages: Paare aus Rolle ("system", "user", "assistant") und Inhalt.
+    /// </summary>
+    public static async Task<string> ChatAsync(string url, string model, IReadOnlyList<(string Role, string Content)> messages, int maxTokens, TimeSpan timeout, CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(timeout);
+        using var response = await Http.PostAsJsonAsync(
+            new Uri(BaseUri(url), "api/chat"),
+            new
+            {
+                model,
+                messages = messages.Select(m => new { role = m.Role, content = m.Content }).ToArray(),
+                stream = false,
+                keep_alive = KeepAlive,
+                options = new { temperature = 0, num_predict = maxTokens },
+            },
+            cts.Token).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+            throw new InvalidOperationException($"Ollama antwortet mit {(int)response.StatusCode}: {body}");
+        }
+
+        var node = await response.Content.ReadFromJsonAsync<JsonObject>(cts.Token).ConfigureAwait(false);
+        return node?["message"]?["content"]?.GetValue<string>() ?? string.Empty;
+    }
+
     /// <summary>Manche Modelle (nomic) wollen ein Präfix für Suchanfrage bzw. Dokument.</summary>
     public static string QueryText(string model, string text)
         => model.Contains("nomic", StringComparison.OrdinalIgnoreCase) ? "search_query: " + text : text;

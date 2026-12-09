@@ -36,7 +36,7 @@ public class SemanticController : ControllerBase
     /// <returns>Status.</returns>
     [HttpGet("Status")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<object>> GetStatus([FromQuery] string? url, [FromQuery] string? model, CancellationToken cancellationToken)
+    public async Task<ActionResult<object>> GetStatus([FromQuery] string? url, [FromQuery] string? model, [FromQuery] string? chatModel, CancellationToken cancellationToken)
     {
         if (!User.IsInRole("Administrator"))
         {
@@ -46,14 +46,17 @@ public class SemanticController : ControllerBase
         var config = Plugin.Instance?.Configuration;
         url = string.IsNullOrWhiteSpace(url) ? config?.OllamaUrl ?? string.Empty : url;
         model = string.IsNullOrWhiteSpace(model) ? config?.OllamaModel ?? "bge-m3" : model;
+        chatModel = QueryRewriter.ModelOrDefault(string.IsNullOrWhiteSpace(chatModel) ? config?.OllamaChatModel : chatModel);
 
         string? version = null;
         bool? hasModel = null;
+        bool? hasChatModel = null;
         string? error = null;
         try
         {
             version = await OllamaClient.GetVersionAsync(url, cancellationToken).ConfigureAwait(false);
             hasModel = await OllamaClient.HasModelAsync(url, model, cancellationToken).ConfigureAwait(false);
+            hasChatModel = await OllamaClient.HasModelAsync(url, chatModel, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -64,9 +67,13 @@ public class SemanticController : ControllerBase
         return Ok(new
         {
             enabled = config?.EnableSemantic ?? false,
+            embedding = config?.EnableSemantic ?? false,
             reachable = version is not null,
             version,
             hasModel,
+            rewrite = config?.EnableQueryRewrite ?? false,
+            chatModel,
+            hasChatModel,
             error,
             indexed = data.Entries.Count,
             indexModel = data.Model,

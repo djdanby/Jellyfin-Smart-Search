@@ -135,7 +135,7 @@ internal static class SemanticIndex
     public static async Task BuildAsync(ILibraryManager libraryManager, ILogger logger, IProgress<double>? progress, CancellationToken ct)
     {
         var config = Plugin.Instance?.Configuration;
-        if (config is null || !config.EnableSemantic)
+        if (config is null || !(config.EnableSemantic || config.EnableQueryRewrite))
         {
             return;
         }
@@ -154,6 +154,36 @@ internal static class SemanticIndex
         {
             Step = "model";
             await OllamaClient.GetVersionAsync(url, ct).ConfigureAwait(false);
+
+            // Sprachmodell zum Umschreiben der Suche (optional): fehlt es, ebenfalls herunterladen.
+            if (config.EnableQueryRewrite)
+            {
+                var chatModel = QueryRewriter.ModelOrDefault(config.OllamaChatModel);
+                try
+                {
+                    if (!await OllamaClient.HasModelAsync(url, chatModel, ct).ConfigureAwait(false))
+                    {
+                        logger.LogInformation("Hashtag Search: lade Sprachmodell {Model} in Ollama herunter", chatModel);
+                        Progress = 0;
+                        await OllamaClient.PullAsync(url, chatModel, (p, _) => Progress = Math.Round(p * 100, 1), ct).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Ohne Sprachmodell funktioniert die Suche trotzdem, nur ohne Umschreiben.
+                    logger.LogWarning(ex, "Hashtag Search: Sprachmodell {Model} konnte nicht geladen werden", chatModel);
+                }
+            }
+
+            // Nur Sprachmodell gewählt: kein Index nötig.
+            if (!config.EnableSemantic)
+            {
+                Step = "done";
+                Progress = 100;
+                progress?.Report(100);
+                return;
+            }
+
             if (!await OllamaClient.HasModelAsync(url, model, ct).ConfigureAwait(false))
             {
                 logger.LogInformation("Hashtag Search: lade Modell {Model} in Ollama herunter", model);
