@@ -31,6 +31,26 @@
             #HashtagSearchConfigPage .hs-drop div:hover, #HashtagSearchConfigPage .hs-drop div.sel { background: #00a4dc; color: #fff; }
             #HashtagSearchConfigPage .hs-drop .hs-sub2 { opacity: .6; font-size: .85em; white-space: nowrap; }
             #HashtagSearchConfigPage .hs-check { font-size: .85em; padding: 0 0 .5em 0; }
+            #HashtagSearchConfigPage .hs-qbtn { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; margin-left:.5em; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit; font-weight:bold; font-size:.8em; cursor:pointer; vertical-align:middle; padding:0; }
+            #HashtagSearchConfigPage .hs-qbtn:hover, #HashtagSearchConfigPage .hs-qbtn:focus { background:#00a4dc; border-color:#00a4dc; color:#fff; outline:none; }
+            #HsOllamaHelp { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:1em; }
+            #HsOllamaHelp.hs-open { display:flex; }
+            #HsOllamaHelp .hs-dlg { position:relative; background:#202020; color:#eee; border-radius:8px; max-width:40em; width:100%; max-height:90vh; overflow:auto; padding:1.2em 1.4em; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+            #HsOllamaHelp h2 { margin:0 2em .6em 0; font-size:1.25em; }
+            #HsOllamaHelp .hs-x { position:absolute; top:.4em; right:.6em; background:none; border:0; color:#ccc; font-size:1.6em; cursor:pointer; line-height:1; }
+            #HsOllamaHelp .hs-tabs { display:flex; gap:.3em; border-bottom:1px solid #444; margin:.6em 0 .9em; }
+            #HsOllamaHelp .hs-tab { background:none; border:0; border-bottom:2px solid transparent; color:#bbb; padding:.4em .9em; cursor:pointer; font-size:.95em; }
+            #HsOllamaHelp .hs-tab.hs-on { color:#fff; border-bottom-color:#00a4dc; }
+            #HsOllamaHelp .hs-pane { display:none; }
+            #HsOllamaHelp .hs-pane.hs-on { display:block; }
+            #HsOllamaHelp ol { margin:.3em 0; padding-left:1.3em; }
+            #HsOllamaHelp li { margin:.45em 0; }
+            #HsOllamaHelp pre { position:relative; background:#111; border:1px solid #333; border-radius:4px; padding:.6em 5.5em .6em .7em; margin:.4em 0; white-space:pre; overflow:auto; font-size:.85em; }
+            #HsOllamaHelp .hs-copy, #HsOllamaHelp .hs-act { background:#333; border:1px solid #555; color:#eee; border-radius:4px; padding:.25em .7em; cursor:pointer; font-size:.8em; }
+            #HsOllamaHelp .hs-copy { position:absolute; top:.45em; right:.45em; }
+            #HsOllamaHelp .hs-copy:hover, #HsOllamaHelp .hs-act:hover { background:#00a4dc; border-color:#00a4dc; color:#fff; }
+            #HsOllamaHelp .hs-note { font-size:.85em; opacity:.75; margin-top:1em; border-top:1px solid #333; padding-top:.8em; }
+            #HsOllamaHelp .hs-det { font-size:.85em; opacity:.8; }
             #HashtagSearchConfigPage .hs-ok { color: #81c784; margin-right: 1em; }
             #HashtagSearchConfigPage .hs-bad { color: #e57373; margin-right: 1em; }
         </style>
@@ -173,7 +193,7 @@
                         <div id="HashtagSearchOverviewBody" data-t="loading">wird geladen …</div>
                     </details>
 
-                    <h3 style="margin-top:2em;" data-t="sem_h">Bedeutungssuche mit KI (Ollama)</h3>
+                    <h3 style="margin-top:2em;"><span data-t="sem_h">Bedeutungssuche mit KI (Ollama)</span><button type="button" id="HsOllamaHelpBtn" class="hs-qbtn" title="Ollama einrichten" aria-label="Ollama einrichten">?</button></h3>
                     <p class="fieldDescription" style="margin-top:0;" data-h="sem_d">Mit <code>?</code> sucht Jellyfin nach Bedeutung statt nach genauen Wörtern.</p>
                     <div class="checkboxContainer">
                         <label class="emby-checkbox-label">
@@ -213,6 +233,50 @@
             </div>
         </div>
 
+        <div id="HsOllamaHelp" role="dialog" aria-modal="true">
+            <div class="hs-dlg">
+                <button type="button" class="hs-x" data-close="1" aria-label="×">×</button>
+                <h2 data-t="oh_title">Ollama einrichten</h2>
+                <div class="hs-det" id="HsOhDetected"></div>
+                <div class="hs-tabs">
+                    <button type="button" class="hs-tab" data-tab="windows">Windows / macOS</button>
+                    <button type="button" class="hs-tab" data-tab="linux">Linux</button>
+                    <button type="button" class="hs-tab" data-tab="docker">Docker</button>
+                </div>
+                <div class="hs-pane" data-pane="windows">
+                    <ol>
+                        <li><span data-t="oh_win_1"></span><br><button type="button" class="hs-act" id="HsOhDownload" data-t="oh_dl">Download öffnen</button></li>
+                        <li data-t="oh_win_2"></li>
+                        <li><span data-t="oh_addr"></span> <code>http://localhost:11434</code> <button type="button" class="hs-act" data-use="http://localhost:11434" data-t="oh_use">Übernehmen</button></li>
+                    </ol>
+                </div>
+                <div class="hs-pane" data-pane="linux">
+                    <ol>
+                        <li><span data-t="oh_lin_1"></span><pre><code>curl -fsSL https://ollama.com/install.sh | sh</code><button type="button" class="hs-copy" data-t="oh_copy">Kopieren</button></pre></li>
+                        <li data-t="oh_lin_2"></li>
+                        <li><span data-t="oh_addr"></span> <code>http://localhost:11434</code> <button type="button" class="hs-act" data-use="http://localhost:11434" data-t="oh_use">Übernehmen</button></li>
+                    </ol>
+                </div>
+                <div class="hs-pane" data-pane="docker">
+                    <ol>
+                        <li><span data-t="oh_dock_1"></span><pre><code>  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  ollama:</code><button type="button" class="hs-copy" data-t="oh_copy">Kopieren</button></pre></li>
+                        <li><span data-t="oh_dock_2"></span><pre><code>docker compose up -d</code><button type="button" class="hs-copy" data-t="oh_copy">Kopieren</button></pre></li>
+                        <li><span data-t="oh_addr"></span> <code>http://ollama:11434</code> <button type="button" class="hs-act" data-use="http://ollama:11434" data-t="oh_use">Übernehmen</button></li>
+                    </ol>
+                </div>
+                <p data-t="oh_then" style="margin:.8em 0 0;"></p>
+                <div class="hs-note" data-h="oh_remote"></div>
+            </div>
+        </div>
+
         <script type="text/javascript">
             (function () {
                 var pluginId = 'fdd55f58-da0e-45a4-84ea-27ca5e8d5edb';
@@ -245,7 +309,8 @@
                         builtin_d: { a: c('#'), b: c('##') },
                         sem_d: { a: c('?'), b: c(t('sem_example')) },
                         sem_url_d: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
-                        sem_model_d: { a: c('bge-m3') }
+                        sem_model_d: { a: c('bge-m3') },
+                        oh_remote: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') }
                     };
                 }
 
@@ -265,6 +330,7 @@
                     page.querySelector('.hs-v-comedyex').textContent = '#Action #' + t('comedy');
                     page.querySelector('.hs-v-prefix').textContent = t('prefix_ex');
                     page.querySelector('#CustomTerms').setAttribute('placeholder', t('terms_ph'));
+                    var qb = page.querySelector('#HsOllamaHelpBtn'); qb.title = t('oh_title'); qb.setAttribute('aria-label', t('oh_title'));
                     var rows = [
                         [c('#FSK0') + ' ' + c('#FSK6') + ' ' + c('#FSK12') + ' ' + c('#FSK16') + ' ' + c('#FSK18'), esc(t('f_fsk')).replace('{a}', c('#ab12'))],
                         [c('#4K'), esc(t('f_4k')).replace('{a}', c('#UHD') + ', ' + c('#2160p'))],
@@ -310,6 +376,7 @@
                     var f = useFields ? semFields() : {};
                     var box = page.querySelector('#HsSemStatus');
                     return ApiClient.getJSON(ApiClient.getUrl('HashtagSearch/Semantic/Status', { url: f.url || '', model: f.model || '' })).then(function (st) {
+                        if (st.platform) { platform = st.platform; }
                         var parts = [];
                         if (st.reachable) {
                             parts.push('<span class="hs-ok">✓ ' + esc(t('st_ok', { v: st.version })) + '</span>');
@@ -344,6 +411,47 @@
                         setTimeout(function () { semStatus(false); }, 1500);
                     });
                 });
+
+                // ---------- Ollama-Hilfe (?) ----------
+                var platform = 'windows';
+                var helpBox = page.querySelector('#HsOllamaHelp');
+                function showTab(name) {
+                    helpBox.querySelectorAll('.hs-tab').forEach(function (b) { b.classList.toggle('hs-on', b.getAttribute('data-tab') === name); });
+                    helpBox.querySelectorAll('.hs-pane').forEach(function (p) { p.classList.toggle('hs-on', p.getAttribute('data-pane') === name); });
+                }
+                function openHelp() {
+                    var names = { windows: 'Windows', macos: 'macOS', linux: 'Linux', docker: 'Docker' };
+                    page.querySelector('#HsOhDetected').textContent = t('oh_detected', { os: names[platform] || platform });
+                    showTab(platform === 'macos' ? 'windows' : platform);
+                    helpBox.classList.add('hs-open');
+                    var x = helpBox.querySelector('.hs-x'); if (x) { x.focus(); }
+                }
+                function closeHelp() { helpBox.classList.remove('hs-open'); page.querySelector('#HsOllamaHelpBtn').focus(); }
+                function copyText(text, btn) {
+                    function done() { var old = btn.textContent; btn.textContent = t('oh_copied'); setTimeout(function () { btn.textContent = old; }, 1500); }
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+                    } else { fallback(); }
+                    function fallback() {
+                        var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select();
+                        try { document.execCommand('copy'); done(); } catch (e) { /* nichts */ }
+                        document.body.removeChild(ta);
+                    }
+                }
+                page.querySelector('#HsOllamaHelpBtn').addEventListener('click', openHelp);
+                helpBox.addEventListener('click', function (e) {
+                    var el = e.target;
+                    if (el === helpBox || el.getAttribute('data-close')) { closeHelp(); return; }
+                    if (el.classList.contains('hs-tab')) { showTab(el.getAttribute('data-tab')); return; }
+                    if (el.classList.contains('hs-copy')) { copyText(el.parentNode.querySelector('code').textContent, el); return; }
+                    if (el.id === 'HsOhDownload') { window.open(platform === 'macos' ? 'https://ollama.com/download/mac' : 'https://ollama.com/download/windows', '_blank', 'noopener'); return; }
+                    if (el.hasAttribute('data-use')) {
+                        page.querySelector('#OllamaUrl').value = el.getAttribute('data-use');
+                        el.textContent = t('oh_used');
+                    }
+                });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && helpBox.classList.contains('hs-open')) { closeHelp(); } });
 
                 function kindLabel(k) { return t(k === 'person' ? 'k_person' : k === 'collection' ? 'k_coll' : 'k_title'); }
 
