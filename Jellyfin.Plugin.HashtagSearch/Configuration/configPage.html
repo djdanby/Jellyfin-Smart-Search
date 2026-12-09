@@ -274,6 +274,7 @@ volumes:
                 </div>
                 <p data-t="oh_then" style="margin:.8em 0 0;"></p>
                 <div class="hs-note" data-h="oh_remote"></div>
+                <div class="hs-note" data-h="oh_sec" style="border-top:0;padding-top:0;margin-top:.5em;"></div>
             </div>
         </div>
 
@@ -310,7 +311,8 @@ volumes:
                         sem_d: { a: c('?'), b: c(t('sem_example')) },
                         sem_url_d: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
                         sem_model_d: { a: c('bge-m3') },
-                        oh_remote: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') }
+                        oh_remote: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
+                        oh_sec: { b: c('OLLAMA_HOST=0.0.0.0') }
                     };
                 }
 
