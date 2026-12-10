@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
       {
+        "version": "1.9.9.9",
+        "changelog": "Klickbares (?) oben rechts in der Vorschlagsliste öffnet die Hilfe – auch in der Suchleiste des Ratings-Plugins. / Clickable (?) at the top right of the suggestion list opens the help – also in the Ratings plugin search bar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.9.zip",
+        "checksum": "4d6f0a140099b6f1d3c18a36dc0e9208",
+        "timestamp": "2026-12-10T06:00:00Z"
+      },
+      {
         "version": "1.9.9.8",
         "changelog": "Suchleiste des Ratings-Plugins: Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen. / Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing.",
         "targetAbi": "12.4.0.0",

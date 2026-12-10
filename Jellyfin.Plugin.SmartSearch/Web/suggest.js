@@ -180,6 +180,12 @@
         box.addEventListener('mousedown', function (e) {
             // Suchfeld behält immer den Fokus – auch bei Klick auf die Kopfzeile oder die Bildlaufleiste.
             e.preventDefault();
+            if (e.target.closest('[data-hs-help]')) {
+                hide();
+                if (activeInput) { activeInput.blur(); }
+                withPriv(function () { openHelp(); });
+                return;
+            }
             var row = e.target.closest('[data-idx]');
             if (!row) { return; }
             accept(parseInt(row.getAttribute('data-idx'), 10));
@@ -211,10 +217,19 @@
         b.style.width = Math.max(260, Math.min(r.width, 440)) + 'px';
         b.style.maxHeight = browseMode ? '380px' : '320px';
         b.innerHTML = '';
+        var helpBtn = data.help === false ? '' :
+            '<span data-hs-help="1" title="' + esc(t('btn_t')) + '" style="float:right;margin:0 0 4px 10px;width:22px;height:22px;line-height:20px;' +
+            'text-align:center;border:1px solid rgba(255,255,255,.4);border-radius:50%;cursor:pointer;font-weight:bold;color:#ddd;font-size:12px;">?</span>';
+        if (!browseMode && helpBtn) {
+            var bar = document.createElement('div');
+            bar.style.cssText = 'padding:5px 10px 5px 12px;font-size:.8em;color:#999;border-bottom:1px solid #333;line-height:22px;overflow:hidden;';
+            bar.innerHTML = helpBtn + esc(t('help_open'));
+            b.appendChild(bar);
+        }
         if (browseMode) {
             var head = document.createElement('div');
             head.style.cssText = 'padding:8px 12px;font-size:.85em;color:#aaa;border-bottom:1px solid #333;line-height:1.5;';
-            head.innerHTML = '<b style="color:#ddd">#' + esc(t('word')) + '</b> = ' + esc(t('movies')) + ' &nbsp;·&nbsp; <b style="color:#ddd">##' + esc(t('word')) + '</b> = ' + esc(t('series')) + '<br>' +
+            head.innerHTML = helpBtn + '<b style="color:#ddd">#' + esc(t('word')) + '</b> = ' + esc(t('movies')) + ' &nbsp;·&nbsp; <b style="color:#ddd">##' + esc(t('word')) + '</b> = ' + esc(t('series')) + '<br>' +
                 esc(t('combine')) + ': <code>#Action #' + esc(t('comedy')) + '</code>, ' + esc(t('without')) + ': <code>-#Horror</code>' +
                 (data.semantic === true ? '<br><code>' + esc(t('sem_example')) + '</code> = ' + esc(t('ex_sem')) : '') +
                 ' &nbsp;·&nbsp; ' + esc(t('more')) + ' <b style="color:#00a4dc">?</b>';
