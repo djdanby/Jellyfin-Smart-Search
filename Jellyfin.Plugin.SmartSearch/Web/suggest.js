@@ -369,14 +369,24 @@
         }
     }, true);
 
+    var closedOutsideAt = 0;
     document.addEventListener('focusin', function (e) {
         if (!isSearchInput(e.target) || data.suggest === false) { return; }
+        if (closedOutsideAt && Date.now() - closedOutsideAt < 1500) { return; }
         activeInput = e.target;
         loadLibraryTerms();
         setTimeout(function () { if (document.activeElement === e.target) { update(e.target); } }, 50);
     }, true);
 
     document.addEventListener('mousedown', function (e) {
+        // Klick ins Freie (außerhalb von Liste und Suchfeld) schließt die Liste – auch wenn eine fremde
+        // Suchleiste (z. B. Ratings-Plugin) den Fokus festhält.
+        if (box && !box.contains(e.target) && e.target !== activeInput) {
+            if (box.style.display !== 'none') { hide(); }
+            // Holt sich die fremde Suchleiste danach den Fokus zurück, die Liste nicht von selbst wieder öffnen.
+            closedOutsideAt = Date.now();
+        }
+        if (isSearchInput(e.target)) { closedOutsideAt = 0; }
         if (isSearchInput(e.target) && document.activeElement === e.target && data.suggest !== false) {
             activeInput = e.target;
             setTimeout(function () { update(e.target); }, 0);
