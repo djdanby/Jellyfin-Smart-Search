@@ -201,6 +201,8 @@
     }
 
     var browseMode = false;
+    // Nur "#" oder "##" getippt: Kurzhilfe oben in der Liste weiter zeigen.
+    var headHint = false;
     // Nach dem Übernehmen eines Vorschlags die Liste nicht sofort wieder aufklappen.
     var suppressSuggest = false;
 
@@ -215,18 +217,20 @@
         b.style.left = r.left + 'px';
         b.style.top = (r.bottom + 4) + 'px';
         b.style.width = Math.max(260, Math.min(r.width, 440)) + 'px';
-        b.style.maxHeight = browseMode ? '380px' : '320px';
+        b.style.maxHeight = (browseMode || headHint) ? '380px' : '320px';
         b.innerHTML = '';
         var helpBtn = data.help === false ? '' :
             '<span data-hs-help="1" title="' + esc(t('btn_t')) + '" style="float:right;margin:0 0 4px 10px;width:22px;height:22px;line-height:20px;' +
             'text-align:center;border:1px solid rgba(255,255,255,.4);border-radius:50%;cursor:pointer;font-weight:bold;color:#ddd;font-size:12px;">?</span>';
-        if (!browseMode && helpBtn) {
+        // Kopfzeile mit Kurzhilfe: bei leerem Feld und direkt nach "#" bzw. "##" (noch kein Buchstabe getippt).
+        var showHead = browseMode || headHint;
+        if (!showHead && helpBtn) {
             var bar = document.createElement('div');
             bar.style.cssText = 'padding:5px 10px 5px 12px;font-size:.8em;color:#999;border-bottom:1px solid #333;line-height:22px;overflow:hidden;';
             bar.innerHTML = helpBtn + esc(t('help_open'));
             b.appendChild(bar);
         }
-        if (browseMode) {
+        if (showHead) {
             var head = document.createElement('div');
             head.style.cssText = 'padding:8px 12px;font-size:.85em;color:#aaa;border-bottom:1px solid #333;line-height:1.5;';
             head.innerHTML = helpBtn + '<b style="color:#ddd">#' + esc(t('word')) + '</b> = ' + esc(t('movies')) + ' &nbsp;·&nbsp; <b style="color:#ddd">##' + esc(t('word')) + '</b> = ' + esc(t('series')) + '<br>' +
@@ -292,6 +296,7 @@
         browseMode = false;
         loadLibraryTerms();
         var p = norm(tok.partial);
+        headHint = !p && /^\s*-?#{1,2}$/.test(input.value.slice(0, tok.end));
         var hashes = input.value.slice(0, tok.start).match(/#+$/);
         var prefix = hashes ? hashes[0] : '#';
         var list = allTerms();

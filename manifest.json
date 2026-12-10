@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
       {
+        "version": "1.9.10.0",
+        "changelog": "Die Kurzhilfe oben in der Vorschlagsliste bleibt nach # bzw. ## sichtbar (auch in der Ratings-Suchleiste), mit klickbarem (?) für das Hilfe-Fenster. / The short help at the top of the suggestion list stays visible after # or ## (also in the Ratings search bar), with a clickable (?) for the help window.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.10.0.zip",
+        "checksum": "5322917d7d77b86d33ae3777f05401bd",
+        "timestamp": "2026-12-10T06:05:00Z"
+      },
+      {
         "version": "1.9.9.9",
         "changelog": "Klickbares (?) oben rechts in der Vorschlagsliste öffnet die Hilfe – auch in der Suchleiste des Ratings-Plugins. / Clickable (?) at the top right of the suggestion list opens the help – also in the Ratings plugin search bar.",
         "targetAbi": "12.4.0.0",
