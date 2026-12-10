@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Die Kurzhilfe oben in der Vorschlagsliste bleibt nach # bzw. ## sichtbar (auch in der Ratings-Suchleiste), mit klickbarem (?) für das Hilfe-Fenster.",
+  "changelog": "Testversion: klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach # bzw. ## sichtbar (auch in der Ratings-Suchleiste).",
   "description": "⚠️ TESTPHASE – Fehler sind möglich. #Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Jellyfin Smart Search",
   "overview": "Genre-, Tag- und KI-Suche per #, ## und ? direkt in der Jellyfin-Suche (Testphase)",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-10T06:05:00Z",
-  "version": "1.9.10.0",
+  "timestamp": "2026-12-10T06:10:00Z",
+  "version": "1.9.98.1",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

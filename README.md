@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.10.0**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.1** (test version / Testversion)
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
@@ -193,8 +193,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
-- **1.9.10.0** – the short help at the top of the suggestion list stays visible after typing `#` or `##` (also in the Ratings plugin search bar), with the (?) next to it
-- **1.9.9.9** – clickable (?) at the top right of the suggestion list opens the help (also in the Ratings plugin search bar)
+- **1.9.98.1** (test version) – clickable (?) in the suggestion list opens the help; the short help stays visible after `#` or `##` (also in the Ratings plugin search bar). Test versions are numbered 1.9.98.x, the next regular version will be 1.9.99.0
 - **1.9.9.8** – Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing as when opening the list
 - **1.9.9.7** – note that the plugin is still in the test phase; repository renamed to `Jellyfin-Smart-Search` (new manifest URL)
 - **1.9.9.6** – better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags from the metadata sorted by frequency instead of A–Z
@@ -461,8 +460,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
-- **1.9.10.0** – die Kurzhilfe oben in der Vorschlagsliste bleibt nach `#` bzw. `##` sichtbar (auch in der Suchleiste des Ratings-Plugins), mit dem (?) daneben
-- **1.9.9.9** – klickbares (?) oben rechts in der Vorschlagsliste öffnet die Hilfe (auch in der Suchleiste des Ratings-Plugins)
+- **1.9.98.1** (Testversion) – klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach `#` bzw. `##` sichtbar (auch in der Suchleiste des Ratings-Plugins). Testversionen heißen 1.9.98.x, die nächste reguläre Version wird 1.9.99.0
 - **1.9.9.8** – Suchleiste des Ratings-Plugins: Die Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen
 - **1.9.9.7** – Hinweis, dass sich das Plugin noch in der Testphase befindet; Repository umbenannt in `Jellyfin-Smart-Search` (neue Manifest-Adresse)
 - **1.9.9.6** – sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags aus den Metadaten nach Häufigkeit statt A–Z
