@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.4**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.5**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -20,7 +20,7 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 - special filters: German age rating (FSK), 4K/HD/SD, watched/unwatched, favorites, new, **stars** (`#Stars<3`, `#Stars>7`)
 - English and German terms (`#comedy` = `#Komödie`), case does not matter
 - **custom tags** for actors, movie series, titles and own terms (`#buddy` = Bud Spencer & Terence Hill)
-- clickable suggestions while typing, help button (?) for all users, results as a grid; the number of results is shown next to the (?)
+- clickable suggestions while typing, help button (?) for all users (also in the search bar of the Ratings plugin, if installed), results as a grid; the number of results is shown next to the (?)
 - settings under Dashboard → Plugins and in the dashboard side menu
 - **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`); optionally with a language model also indirect references (`?movie with the actor from King of Queens`)
 - **admins and moderators only**: search by file format (`#mkv`, `#m2ts` …), video format (`#hevc`, `#av1` …), audio format (`#dts`, `#truehd`, `#atmos` …) and resolution (`#<720`, `#>=1080`); moderators are ticked in the settings
@@ -187,6 +187,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.5** – works together with the **Ratings plugin**: its own search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window (works with and without Ratings)
 - **1.9.9.4** – new name: **Jellyfin Smart Search** (formerly Hashtag Search), new logo; settings and AI index are taken over automatically, delete the old `HashtagSearch_…` folder
 - **1.9.9.3** – clearer labels in the settings: “recommended for the meaning search: bge-m3” and “recommended for rewriting (optional): qwen2.5:3b” instead of “default” twice (all 10 languages)
 - **1.9.9.2** – optional language model (default `qwen2.5:3b`) rewrites `?` searches first (`?movie with the actor from King of Queens` → Kevin James); embedding model and language model can each be switched on separately (none, one or both)
@@ -214,7 +215,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 - Spezialfilter: FSK, 4K/HD/SD, gesehen/ungesehen, Favoriten, neu, **Sterne** (`#Sterne<3`, `#Sterne>7`)
 - deutsch und englisch (`#comedy` = `#Komödie`), Groß-/Kleinschreibung egal
 - **eigene Tags** für Schauspieler, Filmreihen, Titel und eigene Begriffe (`#buddy` = Bud Spencer & Terence Hill)
-- anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer, Treffer als Raster; die Anzahl der Treffer steht neben dem (?)
+- anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer (auch in der Suchleiste des Ratings-Plugins, falls installiert), Treffer als Raster; die Anzahl der Treffer steht neben dem (?)
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
 - **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`); optional mit Sprachmodell auch Umwege (`?Film mit dem Darsteller aus King of Queens`)
 - **nur für Admins und Moderatoren**: Suche nach Dateiformat (`#mkv`, `#m2ts` …), Videoformat (`#hevc`, `#av1` …), Tonformat (`#dts`, `#truehd`, `#atmos` …) und Auflösung (`#<720`, `#>=1080`); Moderatoren werden in den Einstellungen angehakt
@@ -447,6 +448,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.5** – funktioniert zusammen mit dem **Ratings-Plugin**: dessen eigene Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt (läuft mit und ohne Ratings)
 - **1.9.9.4** – neuer Name: **Jellyfin Smart Search** (früher Hashtag Search), neues Logo; Einstellungen und KI-Index werden automatisch übernommen, alten Ordner `HashtagSearch_…` löschen
 - **1.9.9.3** – klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“ (alle 10 Sprachen)
 - **1.9.9.2** – optionales Sprachmodell (Standard `qwen2.5:3b`) schreibt `?`-Suchen vorher um (`?Film mit dem Darsteller aus King of Queens` → Kevin James); Embedding-Modell und Sprachmodell sind einzeln schaltbar (keins, eins oder beide)
