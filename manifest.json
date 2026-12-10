@@ -12,7 +12,7 @@
         "version": "1.9.98.3",
         "changelog": "Testversion: Sprachmodell wählbar – Ollama oder Online-Anbieter (OpenAI, Claude, Gemini, Mistral, OpenRouter, eigener) mit API-Schlüssel, Modellliste und Verbindungstest. / Test version: language model selectable – Ollama or online providers with API key, model list and connection test.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/test/releases/smartsearch_1.9.98.3.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.98.3.zip",
         "checksum": "2cf9828f4050062dd62f724d7377761a",
         "timestamp": "2026-12-10T16:30:00Z"
       },
