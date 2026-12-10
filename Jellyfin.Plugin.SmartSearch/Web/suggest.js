@@ -133,7 +133,7 @@
         if (box) { return box; }
         box = document.createElement('div');
         box.id = 'smartsearch-suggest-box';
-        box.style.cssText = 'position:fixed;z-index:100000;display:none;max-height:320px;overflow-y:auto;' +
+        box.style.cssText = 'position:fixed;z-index:2147483646;display:none;max-height:320px;overflow-y:auto;' +
             'background:#202020;border:1px solid #444;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6);' +
             'font-size:0.95em;min-width:220px;';
         box.addEventListener('mousedown', function (e) {
@@ -443,10 +443,11 @@
                 'width:30px;height:30px;min-width:30px;padding:0;margin:0 0 0 .6em;cursor:pointer;font-weight:bold;font-size:15px;' +
                 'line-height:28px;text-align:center;position:relative;flex-shrink:0;}' +
             '.hs-help-btn:hover{background:#00a4dc;border-color:#00a4dc;color:#fff;}' +
+            '.hs-help-btn.hs-help-btn-hdr{width:22px;height:22px;min-width:22px;line-height:20px;font-size:12px;margin:0 .2em 0 .4em;top:0!important;}' +
             '.hs-count{display:none;box-sizing:border-box;height:30px;min-width:30px;padding:0 .7em;margin:0 0 0 .5em;border-radius:15px;' +
                 'background:rgba(0,164,220,.18);border:1px solid rgba(0,164,220,.6);color:inherit;font-size:14px;font-weight:bold;' +
                 'line-height:28px;text-align:center;white-space:nowrap;position:relative;flex-shrink:0;cursor:default;}' +
-            '#hs-help-overlay{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 2vw;}' +
+            '#hs-help-overlay{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 2vw;}' +
             '#hs-help{background:#1c1c1c;color:#ddd;border-radius:10px;max-width:980px;width:100%;padding:1.4em 1.8em;box-shadow:0 10px 40px rgba(0,0,0,.7);position:relative;}' +
             '#hs-help h2{margin:.2em 0 .6em;font-size:1.4em;}' +
             '#hs-help h3{margin:1.3em 0 .5em;font-size:1.05em;color:#fff;}' +
@@ -507,9 +508,18 @@
             '<h4 style="margin:.8em 0 .3em">' + esc(t('adm_res')) + '</h4>' + chips(RES);
     }
 
+    // Fremde Such-Dropdowns (z. B. vom Ratings-Plugin) liegen ganz oben und würden die Hilfe verdecken.
+    function hideForeignDropdowns() {
+        ['searchDropdown'].forEach(function (id) {
+            var d = document.getElementById(id);
+            if (d) { d.classList.remove('visible'); }
+        });
+    }
+
     function openHelp() {
         injectHelpCss();
         closeHelp();
+        hideForeignDropdowns();
         var overlay = document.createElement('div');
         overlay.id = 'hs-help-overlay';
         overlay.innerHTML =
@@ -590,6 +600,31 @@
         alignHelpButton();
     }
 
+    // ---------- (?) auch in fremden Suchleisten oben in der Kopfzeile (z. B. Ratings-Plugin) ----------
+    // Dort gibt es keine eigene Suchseite; die Beispiele aus der Hilfe öffnen dann die normale Jellyfin-Suche.
+    var FOREIGN_SEARCH_FIELDS = ['#headerSearchField'];
+    function ensureHeaderHelpButtons() {
+        if (data.help === false) { return; }
+        FOREIGN_SEARCH_FIELDS.forEach(function (sel) {
+            var field = document.querySelector(sel);
+            if (!field || field.querySelector('.hs-help-btn')) { return; }
+            injectHelpCss();
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hs-help-btn hs-help-btn-hdr';
+            btn.title = t('btn_t');
+            btn.textContent = '?';
+            // Nicht an die fremde Suchleiste weiterreichen (die würde sonst ihr Ergebnisfenster öffnen).
+            ['mousedown', 'pointerdown', 'focus'].forEach(function (ev) { btn.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                withPriv(function () { openHelp(); });
+            });
+            field.appendChild(btn);
+        });
+    }
+
     // ---------- Anzahl der Treffer rechts neben dem (?) ----------
     var lastCountQuery = null;
     var countTimer = null;
@@ -645,7 +680,7 @@
 
     window.addEventListener('resize', alignHelpButton);
 
-    setInterval(function () { ensureHelpButton(); alignHelpButton(); updateCount(); }, 500);
+    setInterval(function () { ensureHelpButton(); ensureHeaderHelpButtons(); alignHelpButton(); updateCount(); }, 500);
 
     // Jellyfin baut die Seiten ohne Neuladen um – leicht und regelmäßig nachsehen.
     setInterval(updateGrid, 400);
