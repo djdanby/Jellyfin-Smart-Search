@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.2** (test version / Testversion)
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.3** (test version / Testversion)
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
@@ -95,6 +95,11 @@ Only **one** `?` at the very start. Titles, genres, tags and plot summaries are 
      - **Language model** (rewrites the search first, optional): recommended `qwen2.5:3b` (about 1.9 GB, also runs without a graphics card). Resolves indirect references,
        e.g. `?movie with the actor from King of Queens` → “movie with Kevin James”. Without the embedding model it searches directly in titles, genres, tags,
        plots and cast – no index needed. Costs 1–3 seconds of computing time per search.
+     - **Provider of the language model** (selection menu): Ollama (local, free – default) or an online provider: OpenAI, Anthropic (Claude),
+       Google Gemini, Mistral, OpenRouter or any OpenAI-compatible provider (own address). Online providers need their own **API key** (not the app
+       subscription) and charge per search – with low-cost models a fraction of a cent. **Load models** fetches the provider’s current list,
+       **Test connection** runs a sample search and shows the time. With an online provider every `?` search text is sent to the provider;
+       the key stays on the server. Ollama is then not needed for the language model.
    - Missing models are downloaded into Ollama automatically.
 3. Save. The index is built automatically as soon as the AI search is enabled (or via **Build index now**). After that it is updated every night
    (Dashboard → Scheduled Tasks → “Jellyfin Smart Search: Bedeutungs-Index aktualisieren”). Only changed titles are recalculated.
@@ -193,6 +198,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.98.3** (test version) – language model selectable: Ollama or online providers (OpenAI, Claude, Gemini, Mistral, OpenRouter, custom OpenAI-compatible) with API key, model list and connection test
 - **1.9.98.2** (test version) – the suggestion list closes when clicking outside of it (also in the Ratings plugin search bar)
 - **1.9.98.1** (test version) – clickable (?) in the suggestion list opens the help; the short help stays visible after `#` or `##` (also in the Ratings plugin search bar). Test versions are numbered 1.9.98.x, the final release will be 2.0.0.0
 - **1.9.9.8** – Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing as when opening the list
@@ -300,6 +306,11 @@ Nur **ein** `?` ganz vorne. Ausgewertet werden Titel, Genres, Tags und Inhaltsan
      - **Sprachmodell** (schreibt die Suche vorher um, optional): empfohlen `qwen2.5:3b` (ca. 1,9 GB, läuft auch ohne Grafikkarte). Löst Umwege auf,
        z. B. `?Film mit dem Darsteller aus King of Queens` → „Film mit Kevin James“. Ohne Embedding-Modell sucht es direkt in Titeln, Genres, Tags,
        Inhaltsangaben und Darstellern – ganz ohne Index. Kostet pro Suche 1–3 Sekunden Rechenzeit.
+     - **Anbieter des Sprachmodells** (Auswahlmenü): Ollama (lokal, kostenlos – Standard) oder ein Online-Anbieter: OpenAI, Anthropic (Claude),
+       Google Gemini, Mistral, OpenRouter oder ein beliebiger OpenAI-kompatibler Anbieter (eigene Adresse). Online-Anbieter brauchen einen eigenen
+       **API-Schlüssel** (nicht das Abo der App) und rechnen pro Suche ab – bei günstigen Modellen Bruchteile eines Cents. **Modelle laden** holt die
+       aktuelle Liste des Anbieters, **Verbindung testen** macht eine Probe-Suche und zeigt die Dauer. Bei Online-Anbietern wird jeder `?`-Suchtext
+       an den Anbieter geschickt; der Schlüssel bleibt auf dem Server. Ollama wird für das Sprachmodell dann nicht gebraucht.
    - Fehlende Modelle lädt das Plugin automatisch in Ollama herunter.
 3. Speichern. Der Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist (oder über **Index jetzt aufbauen**). Danach wird er jede Nacht aktualisiert
    (Dashboard → Geplante Aufgaben → „Jellyfin Smart Search: Bedeutungs-Index aktualisieren“). Nur geänderte Titel werden neu berechnet.
@@ -461,6 +472,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.98.3** (Testversion) – Sprachmodell wählbar: Ollama oder Online-Anbieter (OpenAI, Claude, Gemini, Mistral, OpenRouter, eigener OpenAI-kompatibler) mit API-Schlüssel, Modellliste und Verbindungstest
 - **1.9.98.2** (Testversion) – die Vorschlagsliste schließt sich beim Klick ins Freie (auch in der Suchleiste des Ratings-Plugins)
 - **1.9.98.1** (Testversion) – klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach `#` bzw. `##` sichtbar (auch in der Suchleiste des Ratings-Plugins). Testversionen heißen 1.9.98.x, das endgültige Release wird 2.0.0.0
 - **1.9.9.8** – Suchleiste des Ratings-Plugins: Die Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen

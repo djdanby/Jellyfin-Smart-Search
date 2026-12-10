@@ -76,6 +76,27 @@ public class PluginConfiguration : BasePluginConfiguration
     public string OllamaChatModel { get; set; } = "qwen2.5:3b";
 
     /// <summary>
+    /// Gets or sets the provider of the language model: "ollama" (local, default) or an online provider
+    /// ("openai", "anthropic", "gemini", "mistral", "openrouter", "custom").
+    /// </summary>
+    public string ChatProvider { get; set; } = "ollama";
+
+    /// <summary>
+    /// Gets or sets the API key of the online provider. Stays on the server.
+    /// </summary>
+    public string ChatApiKey { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the address of a custom (OpenAI-compatible) provider, e.g. https://example.com/v1.
+    /// </summary>
+    public string ChatBaseUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the model of the online provider (empty = recommended model of the provider).
+    /// </summary>
+    public string ChatModel { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the maximum number of results of a ?-search.
     /// </summary>
     public int SemanticMaxResults { get; set; } = 20;

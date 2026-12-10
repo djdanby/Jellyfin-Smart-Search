@@ -51,6 +51,19 @@ internal static class OllamaClient
         return node?["models"] is JsonArray arr && arr.Any(m => NormalizeModel(m?["name"]?.GetValue<string>() ?? string.Empty) == wanted);
     }
 
+    /// <summary>Alle in Ollama installierten Modelle.</summary>
+    public static async Task<IReadOnlyList<string>> ListModelsAsync(string url, CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(TimeSpan.FromSeconds(10));
+        var node = await Http.GetFromJsonAsync<JsonObject>(new Uri(BaseUri(url), "api/tags"), cts.Token).ConfigureAwait(false);
+        return (node?["models"] as JsonArray ?? [])
+            .Select(m => m?["name"]?.GetValue<string>() ?? string.Empty)
+            .Where(n => n.Length > 0)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
     /// <summary>Lädt das Modell in Ollama herunter und meldet den Fortschritt (0–1).</summary>
     public static async Task PullAsync(string url, string model, Action<double, string>? progress, CancellationToken ct)
     {

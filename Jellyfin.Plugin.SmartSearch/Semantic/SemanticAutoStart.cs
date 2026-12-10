@@ -89,7 +89,8 @@ public sealed class SemanticAutoStart : IHostedService
                 StringComparison.Ordinal);
             // Index vollständig und kein Sprachmodell zu prüfen: nichts zu tun.
             // (Mit Sprachmodell kurz laufen lassen – fehlt es, wird es heruntergeladen; der Index rechnet nur Geändertes neu.)
-            if ((!config.EnableSemantic || (data.Entries.Count > 0 && sameModel)) && !config.EnableQueryRewrite)
+            var needsOllamaChat = config.EnableQueryRewrite && !OnlineChatClient.IsOnline(config.ChatProvider);
+            if ((!config.EnableSemantic || (data.Entries.Count > 0 && sameModel)) && !needsOllamaChat)
             {
                 return;
             }

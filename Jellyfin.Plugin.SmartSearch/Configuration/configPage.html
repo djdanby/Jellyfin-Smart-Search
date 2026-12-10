@@ -219,10 +219,49 @@
                         </label>
                         <div class="fieldDescription checkboxFieldDescription" data-h="sem_rw_d"></div>
                     </div>
-                    <div class="inputContainer">
+                    <div id="HsChatBox">
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="ChatProvider" data-t="sem_rw_prov">Anbieter des Sprachmodells</label>
+                        <select is="emby-select" id="ChatProvider" name="ChatProvider">
+                            <option value="ollama" data-t="prov_ollama">Ollama (lokal, kostenlos)</option>
+                            <option value="openai">OpenAI (ChatGPT)</option>
+                            <option value="anthropic">Anthropic (Claude)</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="mistral">Mistral</option>
+                            <option value="openrouter">OpenRouter</option>
+                            <option value="custom" data-t="prov_custom">Eigener Anbieter (OpenAI-kompatibel)</option>
+                        </select>
+                        <div class="fieldDescription" data-h="sem_rw_prov_d"></div>
+                    </div>
+                    <div class="inputContainer" id="HsChatOllama">
                         <label class="inputLabel inputLabelUnfocused" for="OllamaChatModel" data-t="sem_rw_model">Sprachmodell</label>
-                        <input is="emby-input" id="OllamaChatModel" name="OllamaChatModel" type="text" placeholder="qwen2.5:3b" />
+                        <input is="emby-input" id="OllamaChatModel" name="OllamaChatModel" type="text" placeholder="qwen2.5:3b" list="HsChatModelList" />
                         <div class="fieldDescription" data-h="sem_rw_model_d"></div>
+                    </div>
+                    <div id="HsChatOnline" style="display:none;">
+                        <div class="hs-note" style="margin:.2em 0 1em;padding:.6em .9em;border-radius:6px;border:1px solid rgba(255,170,0,.6);background:rgba(255,170,0,.10);">⚠️ <span data-h="sem_rw_privacy"></span></div>
+                        <div class="inputContainer" id="HsChatUrlBox" style="display:none;">
+                            <label class="inputLabel inputLabelUnfocused" for="ChatBaseUrl" data-t="sem_rw_url">Adresse des Anbieters</label>
+                            <input is="emby-input" id="ChatBaseUrl" name="ChatBaseUrl" type="text" placeholder="https://example.com/v1" />
+                            <div class="fieldDescription" data-h="sem_rw_url_d"></div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="ChatApiKey" data-t="sem_rw_key">API-Schlüssel</label>
+                            <input is="emby-input" id="ChatApiKey" name="ChatApiKey" type="password" autocomplete="off" />
+                            <div class="fieldDescription" data-h="sem_rw_key_d"></div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="ChatModel" data-t="sem_rw_omodel">Modell</label>
+                            <input is="emby-input" id="ChatModel" name="ChatModel" type="text" list="HsChatModelList" />
+                            <div class="fieldDescription" data-h="sem_rw_omodel_d"></div>
+                        </div>
+                    </div>
+                    <datalist id="HsChatModelList"></datalist>
+                    <div style="margin:.2em 0 1.2em;">
+                        <button is="emby-button" type="button" class="raised button-alt" id="HsChatModels"><span data-t="btn_models">Modelle laden</span></button>
+                        <button is="emby-button" type="button" class="raised button-alt" id="HsChatTest"><span data-t="btn_chat_test">Verbindung testen</span></button>
+                        <div class="fieldDescription" id="HsChatResult" style="margin-top:.6em;"></div>
+                    </div>
                     </div>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="SemanticMaxResults" data-t="sem_max">Höchstens Treffer pro ?-Suche</label>
@@ -327,6 +366,8 @@ volumes:
                         sem_model_d: { a: c('bge-m3') },
                         sem_rw_d: { a: c(t('sem_rw_ex_in')), b: c(t('sem_rw_ex_out')) },
                         sem_rw_model_d: { a: c('qwen2.5:3b') },
+                        sem_rw_prov_d: { a: '<b>OpenRouter</b>' },
+                        sem_rw_url_d: { a: c('https://example.com/v1'), b: c('/chat/completions') },
                         oh_remote: { a: c('http://192.168.1.50:11434'), b: c('OLLAMA_HOST=0.0.0.0') },
                         oh_sec: { b: c('OLLAMA_HOST=0.0.0.0') }
                     };
@@ -405,11 +446,14 @@ volumes:
                             if (page.querySelector('#EnableSemantic').checked) {
                                 parts.push(st.hasModel ? '<span class="hs-ok">✓ ' + esc(t('st_model_ok')) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_model_missing')) + '</span>');
                             }
-                            if (page.querySelector('#EnableQueryRewrite').checked) {
+                            if (page.querySelector('#EnableQueryRewrite').checked && page.querySelector('#ChatProvider').value === 'ollama') {
                                 parts.push(st.hasChatModel ? '<span class="hs-ok">✓ ' + esc(t('st_rw_ok', { m: st.chatModel })) + '</span>' : '<span class="hs-bad">✗ ' + esc(t('st_rw_missing', { m: st.chatModel })) + '</span>');
                             }
                         } else {
                             parts.push('<span class="hs-bad">✗ ' + esc(t('st_fail')) + (st.error ? ' (' + esc(st.error) + ')' : '') + '</span>');
+                        }
+                        if (page.querySelector('#EnableQueryRewrite').checked && page.querySelector('#ChatProvider').value !== 'ollama') {
+                            parts.push('<span class="hs-ok">🌐 ' + esc(t('st_rw_online', { p: providerName(page.querySelector('#ChatProvider').value), m: page.querySelector('#ChatModel').value.trim() || st.onlineModel || '–' })) + '</span>');
                         }
                         var line2 = [];
                         if (st.running) {
@@ -430,6 +474,57 @@ volumes:
                     });
                 }
                 page.querySelector('#HsSemTest').addEventListener('click', function () { semStatus(true); });
+
+                // ---------- Sprachmodell: Anbieter wählen (Ollama oder online) ----------
+                var RECOMMENDED = { ollama: 'qwen2.5:3b', openai: 'gpt-4.1-mini', anthropic: 'claude-haiku-5-5', gemini: '', mistral: 'mistral-small-latest', openrouter: '', custom: '' };
+                function providerName(v) {
+                    var o = page.querySelector('#ChatProvider option[value="' + v + '"]');
+                    return o ? o.textContent : v;
+                }
+                function chatProbe() {
+                    var prov = page.querySelector('#ChatProvider').value;
+                    return {
+                        Provider: prov,
+                        ApiKey: page.querySelector('#ChatApiKey').value.trim(),
+                        BaseUrl: page.querySelector('#ChatBaseUrl').value.trim(),
+                        Model: prov === 'ollama' ? page.querySelector('#OllamaChatModel').value.trim() : page.querySelector('#ChatModel').value.trim(),
+                        OllamaUrl: page.querySelector('#OllamaUrl').value.trim()
+                    };
+                }
+                function chatProviderChanged(userChange) {
+                    var prov = page.querySelector('#ChatProvider').value;
+                    var online = prov !== 'ollama';
+                    page.querySelector('#HsChatOllama').style.display = online ? 'none' : '';
+                    page.querySelector('#HsChatOnline').style.display = online ? '' : 'none';
+                    page.querySelector('#HsChatUrlBox').style.display = prov === 'custom' ? '' : 'none';
+                    var m = page.querySelector('#ChatModel');
+                    m.placeholder = RECOMMENDED[prov] || t('sem_rw_pick');
+                    if (userChange) { m.value = ''; page.querySelector('#HsChatModelList').innerHTML = ''; page.querySelector('#HsChatResult').innerHTML = ''; }
+                }
+                function postJson(path, body) {
+                    return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl(path), data: JSON.stringify(body), contentType: 'application/json', dataType: 'json' });
+                }
+                page.querySelector('#ChatProvider').addEventListener('change', function () { chatProviderChanged(true); });
+                page.querySelector('#HsChatModels').addEventListener('click', function () {
+                    var out = page.querySelector('#HsChatResult');
+                    out.innerHTML = esc(t('chat_loading'));
+                    postJson('SmartSearch/Semantic/ChatModels', chatProbe()).then(function (r) {
+                        if (r.error) { out.innerHTML = '<span class="hs-bad">✗ ' + esc(t('chat_fail', { e: r.error })) + '</span>'; return; }
+                        var list = page.querySelector('#HsChatModelList');
+                        list.innerHTML = (r.models || []).map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('');
+                        var field = page.querySelector('#ChatProvider').value === 'ollama' ? page.querySelector('#OllamaChatModel') : page.querySelector('#ChatModel');
+                        if (!field.value && r.recommended) { field.value = r.recommended; }
+                        out.innerHTML = '<span class="hs-ok">✓ ' + esc(t('chat_models', { n: (r.models || []).length })) + '</span>';
+                    }, function () { out.innerHTML = '<span class="hs-bad">✗ ' + esc(t('chat_fail', { e: '?' })) + '</span>'; });
+                });
+                page.querySelector('#HsChatTest').addEventListener('click', function () {
+                    var out = page.querySelector('#HsChatResult');
+                    out.innerHTML = esc(t('chat_testing'));
+                    postJson('SmartSearch/Semantic/TestChat', chatProbe()).then(function (r) {
+                        if (!r.ok) { out.innerHTML = '<span class="hs-bad">✗ ' + esc(t('chat_fail', { e: r.error || '?' })) + '</span>'; return; }
+                        out.innerHTML = '<span class="hs-ok">✓ ' + esc(t('chat_ok', { ms: r.ms })) + '</span><br><code>' + esc(r.input) + '</code> → <code>' + esc(r.output) + '</code>';
+                    }, function () { out.innerHTML = '<span class="hs-bad">✗ ' + esc(t('chat_fail', { e: '?' })) + '</span>'; });
+                });
                 page.querySelector('#HsSemBuild').addEventListener('click', function () {
                     // Erst speichern, dann den Index-Aufbau starten.
                     saveConfig().then(function () {
@@ -834,6 +929,11 @@ volumes:
                         page.querySelector('#OllamaModel').value = config.OllamaModel || 'bge-m3';
                         page.querySelector('#EnableQueryRewrite').checked = config.EnableQueryRewrite === true;
                         page.querySelector('#OllamaChatModel').value = config.OllamaChatModel || 'qwen2.5:3b';
+                        page.querySelector('#ChatProvider').value = config.ChatProvider || 'ollama';
+                        page.querySelector('#ChatApiKey').value = config.ChatApiKey || '';
+                        page.querySelector('#ChatBaseUrl').value = config.ChatBaseUrl || '';
+                        page.querySelector('#ChatModel').value = config.ChatModel || '';
+                        chatProviderChanged(false);
                         page.querySelector('#SemanticMaxResults').value = config.SemanticMaxResults || 20;
                         semStatus(false);
                         Dashboard.hideLoadingMsg();
@@ -858,6 +958,10 @@ volumes:
                         config.OllamaModel = page.querySelector('#OllamaModel').value.trim() || 'bge-m3';
                         config.EnableQueryRewrite = page.querySelector('#EnableQueryRewrite').checked;
                         config.OllamaChatModel = page.querySelector('#OllamaChatModel').value.trim() || 'qwen2.5:3b';
+                        config.ChatProvider = page.querySelector('#ChatProvider').value || 'ollama';
+                        config.ChatApiKey = page.querySelector('#ChatApiKey').value.trim();
+                        config.ChatBaseUrl = page.querySelector('#ChatBaseUrl').value.trim();
+                        config.ChatModel = page.querySelector('#ChatModel').value.trim();
                         var mx = parseInt(page.querySelector('#SemanticMaxResults').value, 10);
                         config.SemanticMaxResults = isNaN(mx) ? 20 : Math.min(200, Math.max(1, mx));
                         return ApiClient.updatePluginConfiguration(pluginId, config);

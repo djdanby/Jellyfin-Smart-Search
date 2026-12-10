@@ -152,11 +152,20 @@ internal static class SemanticIndex
         LastError = null;
         try
         {
+            // Nur Online-Sprachmodell gewählt: weder Index noch Ollama nötig.
+            if (!config.EnableSemantic && OnlineChatClient.IsOnline(config.ChatProvider))
+            {
+                Step = "done";
+                Progress = 100;
+                progress?.Report(100);
+                return;
+            }
+
             Step = "model";
             await OllamaClient.GetVersionAsync(url, ct).ConfigureAwait(false);
 
             // Sprachmodell zum Umschreiben der Suche (optional): fehlt es, ebenfalls herunterladen.
-            if (config.EnableQueryRewrite)
+            if (config.EnableQueryRewrite && !OnlineChatClient.IsOnline(config.ChatProvider))
             {
                 var chatModel = QueryRewriter.ModelOrDefault(config.OllamaChatModel);
                 try
