@@ -5,7 +5,11 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.6**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.7**
+
+> ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
+>
+> ⚠️ **Testphase:** Dieses Plugin befindet sich noch in der Testphase. Fehler sind möglich – bitte vor der Installation die Jellyfin-Einstellungen sichern und Probleme als Issue melden.
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -30,7 +34,7 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 
 1. Jellyfin → **Dashboard → Plugins → Manage repositories → +**
 2. Name: `#Search`
-   URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
+   URL: `https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/manifest.json`
 3. Install “Jellyfin Smart Search” from the **catalog** and restart Jellyfin.
 
 Jellyfin then shows developer and repository and offers new versions as updates automatically.
@@ -188,6 +192,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.7** – note that the plugin is still in the test phase; repository renamed to `Jellyfin-Smart-Search` (new manifest URL)
 - **1.9.9.6** – better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags from the metadata sorted by frequency instead of A–Z
 - **1.9.9.5** – works together with the **Ratings plugin**: its own search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window (works with and without Ratings)
 - **1.9.9.4** – new name: **Jellyfin Smart Search** (formerly Hashtag Search), new logo; settings and AI index are taken over automatically, delete the old `HashtagSearch_…` folder
@@ -227,7 +232,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 1. Jellyfin → **Dashboard → Plugins → Repositories verwalten → +**
 2. Name: `#Search`
-   URL: `https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/manifest.json`
+   URL: `https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/manifest.json`
 3. Im **Katalog** „Jellyfin Smart Search“ installieren und Jellyfin neu starten.
 
 So zeigt Jellyfin Entwickler und Repository an und bietet neue Versionen automatisch als Update an.
@@ -451,6 +456,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.7** – Hinweis, dass sich das Plugin noch in der Testphase befindet; Repository umbenannt in `Jellyfin-Smart-Search` (neue Manifest-Adresse)
 - **1.9.9.6** – sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags aus den Metadaten nach Häufigkeit statt A–Z
 - **1.9.9.5** – funktioniert zusammen mit dem **Ratings-Plugin**: dessen eigene Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt (läuft mit und ohne Ratings)
 - **1.9.9.4** – neuer Name: **Jellyfin Smart Search** (früher Hashtag Search), neues Logo; Einstellungen und KI-Index werden automatisch übernommen, alten Ordner `HashtagSearch_…` löschen
