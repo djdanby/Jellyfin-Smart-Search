@@ -146,10 +146,14 @@
             seen[k] = true;
             list.push({ text: t, key: k, kind: kind });
         }
+        // Gleiche Reihenfolge und Beschriftung wie beim Aufklappen: Genres, eigene Tags, Filter, Begriffe, Tags.
+        var ranked = rankedLibrary(false);
+        if (ranked) { ranked.genres.forEach(function (x) { add(x, t('kgenre')); }); }
         (data.links || []).forEach(function (x) { add(x, t('own')); });
-        (libraryTerms || []).forEach(function (x) { add(x, t('lib')); });
-        (data.terms || []).forEach(function (x) { add(x, t('termk')); });
         SPECIAL.forEach(function (x) { add(x, t('filter')); });
+        (data.terms || []).forEach(function (x) { add(x, t('termk')); });
+        if (ranked) { ranked.tags.forEach(function (x) { add(x, t('ktag')); }); }
+        (libraryTerms || []).forEach(function (x) { add(x, t('lib')); });
         if (PRIV) { privTerms().forEach(function (x) { add(x, t('adm_k')); }); }
         return list;
     }
@@ -170,7 +174,7 @@
         if (box) { return box; }
         box = document.createElement('div');
         box.id = 'smartsearch-suggest-box';
-        box.style.cssText = 'position:fixed;z-index:2147483646;display:none;max-height:320px;overflow-y:auto;' +
+        box.style.cssText = 'position:fixed;z-index:2147483647;display:none;max-height:320px;overflow-y:auto;' +
             'background:#202020;border:1px solid #444;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6);' +
             'font-size:0.95em;min-width:220px;';
         box.addEventListener('mousedown', function (e) {
@@ -197,6 +201,10 @@
     function render(input) {
         var b = ensureBox();
         if (!entries.length) { hide(); return; }
+        // Fremde Suchleisten (z. B. Ratings-Plugin) haben ein eigenes Ergebnisfenster auf der höchsten Ebene:
+        // unsere Liste kommt darüber (gleiche Ebene, aber später im Dokument) und dessen Fenster wird solange ausgeblendet.
+        if (document.body.lastElementChild !== b) { document.body.appendChild(b); }
+        if (input.closest && FOREIGN_SEARCH_FIELDS.some(function (sel) { return input.closest(sel); })) { hideForeignDropdowns(); }
         var r = input.getBoundingClientRect();
         b.style.left = r.left + 'px';
         b.style.top = (r.bottom + 4) + 'px';

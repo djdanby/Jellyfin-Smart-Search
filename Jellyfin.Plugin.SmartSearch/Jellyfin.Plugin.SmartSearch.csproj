@@ -5,8 +5,8 @@
     <RootNamespace>Jellyfin.Plugin.SmartSearch</RootNamespace>
     <Authors>RostigerSpieler</Authors>
     <Company>RostigerSpieler</Company>
-    <AssemblyVersion>1.9.9.7</AssemblyVersion>
-    <FileVersion>1.9.9.7</FileVersion>
+    <AssemblyVersion>1.9.9.8</AssemblyVersion>
+    <FileVersion>1.9.9.8</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
