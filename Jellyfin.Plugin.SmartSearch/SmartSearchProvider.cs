@@ -339,8 +339,7 @@ public class SmartSearchProvider : IExternalSearchProvider
 
         try
         {
-            var model = QueryRewriter.ModelOrDefault(config.OllamaChatModel);
-            var result = await QueryRewriter.RewriteAsync(config.OllamaUrl, model, text, cancellationToken).ConfigureAwait(false);
+            var result = await QueryRewriter.RewriteAsync(config, text, cancellationToken).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(result) || string.Equals(result.Trim(), text.Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 return null;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Baut das Plugin mit dem .NET 10 SDK (kein Docker nötig).
-# Ergebnis: Ordner ./SmartSearch_1.9.98.2 mit DLL, meta.json und logo.png
+# Ergebnis: Ordner ./SmartSearch_1.9.98.3 mit DLL, meta.json und logo.png
 set -e
 cd "$(dirname "$0")"
 
@@ -11,7 +11,7 @@ fi
 
 dotnet publish Jellyfin.Plugin.SmartSearch -c Release -o out
 
-rm -rf SmartSearch_1.9.98.2
-mkdir SmartSearch_1.9.98.2
-cp out/Jellyfin.Plugin.SmartSearch.dll meta.json logo.png SmartSearch_1.9.98.2/
-echo "Fertig: Ordner SmartSearch_1.9.98.2 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten."
+rm -rf SmartSearch_1.9.98.3
+mkdir SmartSearch_1.9.98.3
+cp out/Jellyfin.Plugin.SmartSearch.dll meta.json logo.png SmartSearch_1.9.98.3/
+echo "Fertig: Ordner SmartSearch_1.9.98.3 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten."

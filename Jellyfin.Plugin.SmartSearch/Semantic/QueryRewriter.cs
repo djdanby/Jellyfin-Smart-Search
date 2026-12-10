@@ -47,13 +47,61 @@ internal static partial class QueryRewriter
     public static string ModelOrDefault(string? configured)
         => string.IsNullOrWhiteSpace(configured) ? DefaultModel : configured.Trim();
 
+    /// <summary>Beschreibung des eingestellten Sprachmodells, z. B. "ollama / qwen2.5:3b".</summary>
+    /// <param name="config">Configuration.</param>
+    /// <returns>Provider and model.</returns>
+    public static (string Provider, string Model) Effective(Configuration.PluginConfiguration config)
+    {
+        var provider = string.IsNullOrWhiteSpace(config.ChatProvider) ? OnlineChatClient.Ollama : config.ChatProvider.Trim().ToLowerInvariant();
+        return OnlineChatClient.IsOnline(provider)
+            ? (provider, OnlineChatClient.ModelOrDefault(provider, config.ChatModel))
+            : (OnlineChatClient.Ollama, ModelOrDefault(config.OllamaChatModel));
+    }
+
+    /// <summary>Umschreiben mit dem in den Einstellungen gewählten Anbieter (Ollama oder online).</summary>
+    public static Task<string> RewriteAsync(Configuration.PluginConfiguration config, string text, CancellationToken ct)
+    {
+        var (provider, model) = Effective(config);
+        if (!OnlineChatClient.IsOnline(provider))
+        {
+            return RewriteAsync(config.OllamaUrl, model, text, ct);
+        }
+
+        return RewriteWithAsync(
+            provider + "|" + model,
+            messages => OnlineChatClient.ChatAsync(provider, config.ChatBaseUrl, config.ChatApiKey, model, messages, 300, TimeSpan.FromSeconds(20), CancellationToken.None),
+            text,
+            ct);
+    }
+
     /// <summary>
     /// Liefert die umgeschriebene Anfrage. Bei Fehlern (Ollama aus, Modell fehlt, zu langsam) wird geworfen –
     /// der Aufrufer sucht dann mit dem Originaltext weiter.
     /// </summary>
     public static Task<string> RewriteAsync(string url, string model, string text, CancellationToken ct)
+        => RewriteWithAsync(
+            "ollama|" + OllamaClient.NormalizeModel(model),
+            messages => OllamaClient.ChatAsync(url, model, messages, 60, Timeout, CancellationToken.None),
+            text,
+            ct);
+
+    /// <summary>Baut die Anfrage (Anweisung + Beispiele) und schickt sie an das übergebene Modell.</summary>
+    internal static IReadOnlyList<(string Role, string Content)> BuildMessages(string text)
     {
-        var key = OllamaClient.NormalizeModel(model) + "\n" + text.Trim().ToLowerInvariant();
+        var messages = new List<(string Role, string Content)> { ("system", SystemPrompt) };
+        foreach (var (u, a) in Examples)
+        {
+            messages.Add(("user", u));
+            messages.Add(("assistant", a));
+        }
+
+        messages.Add(("user", text.Trim()));
+        return messages;
+    }
+
+    private static Task<string> RewriteWithAsync(string backend, Func<IReadOnlyList<(string Role, string Content)>, Task<string>> ask, string text, CancellationToken ct)
+    {
+        var key = backend + "\n" + text.Trim().ToLowerInvariant();
         if (Cache.Count > CacheSize)
         {
             Cache.Clear();
@@ -61,15 +109,7 @@ internal static partial class QueryRewriter
 
         var lazy = Cache.GetOrAdd(key, _ => new Lazy<Task<string>>(async () =>
         {
-            var messages = new List<(string Role, string Content)> { ("system", SystemPrompt) };
-            foreach (var (u, a) in Examples)
-            {
-                messages.Add(("user", u));
-                messages.Add(("assistant", a));
-            }
-
-            messages.Add(("user", text.Trim()));
-            var answer = await OllamaClient.ChatAsync(url, model, messages, 60, Timeout, CancellationToken.None).ConfigureAwait(false);
+            var answer = await ask(BuildMessages(text)).ConfigureAwait(false);
             return Clean(answer);
         }));
         var task = lazy.Value;
