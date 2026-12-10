@@ -174,27 +174,6 @@ Based on the official TMDB genres for movies and series (English + German) plus 
 Every line means the same (with `#` for movies and `##` for series) – see the [table in the German section](#eingebaute-begriffe-synonyme).
 All other tags from your library (e.g. TMDB keywords or your own tags) work too, just put `#` in front.
 
-### Building
-
-Install the **.NET 10 SDK** once (Windows: `winget install Microsoft.DotNet.SDK.10`, Ubuntu/Debian: `sudo apt install dotnet-sdk-10.0`). Then:
-- Windows: double-click `build.bat` (output also in `build.log`)
-- Linux: `sh build.sh`
-
-**Offline (without nuget.org):** the folder `offline-packages/` contains the Jellyfin packages (12.4.0):
-`bash tools/build-offline.sh` – the finished plugin is in `dist/` (folder and ZIP).
-
-The SDK is only needed for building, not on the Jellyfin server.
-
-### Manual installation
-
-1. Unzip the ZIP from [`releases/`](releases/) into a folder `SmartSearch_<version>` inside the Jellyfin plugin folder
-   - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (or `<data folder>\plugins\`)
-   - Docker: `/config/plugins/` (or `/config/data/plugins/`, depending on the image)
-   - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
-2. Restart Jellyfin
-3. Check: Dashboard → Plugins → “Jellyfin Smart Search” is active.
-
-With manual installation Jellyfin shows “Developer/Repository: Unknown” – that is normal.
 
 ### Changelog
 
@@ -205,21 +184,6 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 - **1.9.9.7** – note that the plugin is still in the test phase; repository renamed to `Jellyfin-Smart-Search` (new manifest URL)
 - **1.9.9.6** – better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags from the metadata sorted by frequency instead of A–Z
 - **1.9.9.5** – works together with the **Ratings plugin**: its own search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window (works with and without Ratings)
-- **1.9.9.4** – new name: **Jellyfin Smart Search** (formerly Hashtag Search), new logo; settings and AI index are taken over automatically, delete the old `HashtagSearch_…` folder
-- **1.9.9.3** – clearer labels in the settings: “recommended for the meaning search: bge-m3” and “recommended for rewriting (optional): qwen2.5:3b” instead of “default” twice (all 10 languages)
-- **1.9.9.2** – optional language model (default `qwen2.5:3b`) rewrites `?` searches first (`?movie with the actor from King of Queens` → Kevin James); embedding model and language model can each be switched on separately (none, one or both)
-- **1.9.9.1** – admins/moderators only: search by file, video and audio format and resolution (`#mkv`, `#hevc`, `#dts`, `#<720`), moderators are ticked in the settings; number of results next to the (?)
-- **1.9.9** – new filter for the rating: `#Stars<3`, `#Stars>7` (also `#Sterne`); AI search (`?`) now also knows actors and director; a person named in the text (e.g. `?movie with Kevin James`) comes first
-- **1.9.8** – terms (bound to: Terms) that are not a genre or tag, e.g. “Matrix”, are searched in the title
-- **1.9.7** – “Custom terms” are now part of the custom tags table (bound to: Terms), with suggestions from your genres and tags
-- **1.9.6** – tags in the drop-down list below the search field can be clicked (added to the search), also a second one
-- **1.9.5** – security note on Ollama in the setup help and README
-- **1.9.4** – ? next to “AI search by meaning”: setup guide for Ollama on Windows, Linux and Docker
-- **1.9.3** – help (?) explains the AI search with clickable examples
-- **1.9.2** – AI index is built automatically as soon as the AI search is enabled
-- **1.9.1** – AI search by meaning (`?text`, locally with Ollama), index as scheduled task, settings page reordered
-- **1.8.0** – multilingual: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish
-- **1.7.3** – first published version: #/## search, filters, custom tags, suggestions, help button, grid view
 
 ---
 
@@ -425,50 +389,6 @@ plus gängige IMDb-Genres. Jede Zeile meint dasselbe (jeweils mit `#` für Filme
 Alle anderen Tags aus deiner Bibliothek (z. B. TMDB-Schlagwörter oder eigene Tags)
 funktionieren ebenfalls, einfach mit `#` davor.
 
-### Bauen
-
-Einmalig das **.NET 10 SDK** installieren:
-- Windows: `winget install Microsoft.DotNet.SDK.10` (oder Installer von dotnet.microsoft.com)
-- Ubuntu/Debian: `sudo apt install dotnet-sdk-10.0`
-
-Dann:
-- Windows: `build.bat` doppelklicken (Ausgabe steht auch in `build.log`)
-- Linux: `sh build.sh`
-
-**Ohne Internet (offline):** Im Ordner `offline-packages/` liegen die Jellyfin-Pakete (Version 12.4.0).
-`bash tools/build-offline.sh` baut das Plugin ohne Zugriff auf nuget.org; das Ergebnis liegt in `dist/` (Ordner und ZIP).
-
-Das SDK wird nur zum Bauen gebraucht, nicht auf dem Jellyfin-Server.
-
-### Manuell installieren
-
-1. Das ZIP aus dem Ordner [`releases/`](releases/) in einen Ordner `SmartSearch_<Version>` im Plugin-Ordner von Jellyfin entpacken
-   - Windows: `C:\ProgramData\Jellyfin\Server\plugins\` (bzw. `<Datenordner>\plugins\`)
-   - Docker: `/config/plugins/` (bzw. `/config/data/plugins/`, je nach Image)
-   - Debian/Ubuntu: `/var/lib/jellyfin/plugins/`
-2. Jellyfin neu starten
-3. Prüfen: Dashboard → Plugins → „Jellyfin Smart Search“ ist aktiv.
-
-Bei manueller Installation zeigt Jellyfin „Entwickler/Repository: Unbekannt“ – das ist normal.
-
-### Neue Version veröffentlichen
-
-1. Version in `meta.json` und `.csproj` erhöhen, `build.bat` bzw. `tools/build-offline.sh` ausführen
-2. Ordner-Inhalt (`Jellyfin.Plugin.SmartSearch.dll`, `meta.json`, `logo.png`) als `smartsearch_<version>.zip` in `releases/` legen
-3. In `manifest.json` einen neuen Eintrag oben in `versions` ergänzen (Version, Changelog, `targetAbi`, `sourceUrl`, MD5-`checksum`, `timestamp`)
-
-### Jellyfin steuern (Windows, Ordner `tools/`)
-
-Hilfsskripte für Jellyfin als Programm (Tray App) oder Windows-Dienst:
-
-- `Einrichten (einmalig).bat` – legt drei geplante Aufgaben mit Admin-Rechten an (einmal bestätigen)
-- `Jellyfin starten.bat` / `Jellyfin stoppen.bat`
-- `Jellyfin neu starten.bat` – stoppt Jellyfin, löscht alte `SmartSearch_*`-Ordner (behält die neueste Version) und startet neu
-
-### Hinweis
-
-Gibt es zu einem `#Begriff` keinen Treffer, fällt Jellyfin auf die normale Titelsuche zurück.
-Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
@@ -479,22 +399,6 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 - **1.9.9.7** – Hinweis, dass sich das Plugin noch in der Testphase befindet; Repository umbenannt in `Jellyfin-Smart-Search` (neue Manifest-Adresse)
 - **1.9.9.6** – sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags aus den Metadaten nach Häufigkeit statt A–Z
 - **1.9.9.5** – funktioniert zusammen mit dem **Ratings-Plugin**: dessen eigene Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt (läuft mit und ohne Ratings)
-- **1.9.9.4** – neuer Name: **Jellyfin Smart Search** (früher Hashtag Search), neues Logo; Einstellungen und KI-Index werden automatisch übernommen, alten Ordner `HashtagSearch_…` löschen
-- **1.9.9.3** – klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“ (alle 10 Sprachen)
-- **1.9.9.2** – optionales Sprachmodell (Standard `qwen2.5:3b`) schreibt `?`-Suchen vorher um (`?Film mit dem Darsteller aus King of Queens` → Kevin James); Embedding-Modell und Sprachmodell sind einzeln schaltbar (keins, eins oder beide)
-- **1.9.9.1** – nur für Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (`#mkv`, `#hevc`, `#dts`, `#<720`), Moderatoren in den Einstellungen anhaken; Trefferanzahl neben dem (?)
-- **1.9.9** – neuer Filter für die Bewertung: `#Sterne<3`, `#Sterne>7` (auch `#Stars`); KI-Suche (`?`) kennt jetzt auch Darsteller und Regie; steht ein Name im Text (z. B. `?Film mit Kevin James`), kommen dessen Filme zuerst
-- **1.9.8** – Begriffe (gebunden an: Begriffe), die kein Genre oder Tag sind, z. B. „Matrix“, werden im Titel gesucht
-- **1.9.7** – „Eigene Begriffe“ sind jetzt Teil der Tabelle „Eigene Tags“ (gebunden an: Begriffe), mit Vorschlägen aus deinen Genres und Tags
-- **1.9.6** – Tags in der Aufklappliste unter dem Suchfeld lassen sich anklicken (werden in die Suche übernommen), auch ein zweiter dazu
-- **1.9.5** – Sicherheitshinweis zu Ollama in der Einrichtungshilfe und README
-- **1.9.4** – ? neben „Bedeutungssuche mit KI“: Hilfe zum Einrichten von Ollama für Windows, Linux und Docker
-- **1.9.3** – Hilfe (?) erklärt die KI-Suche mit anklickbaren Beispielen
-- **1.9.2** – KI-Index wird automatisch aufgebaut, sobald die KI-Suche eingeschaltet ist
-- **1.9.1** – Bedeutungssuche mit KI (`?Text`, lokal mit Ollama), Index als geplante Aufgabe, Einstellungsseite neu geordnet
-- **1.8.0** – Mehrsprachig: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch
-- **1.7.3** – erste veröffentlichte Version: #/##-Suche, Filter, eigene Tags, Vorschläge, Hilfe-Button, Raster-Ansicht
-
 ---
 
 **Author / Autor:** RostigerSpieler
