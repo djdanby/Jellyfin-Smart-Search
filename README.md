@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.1** (test version / Testversion)
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.2** (test version / Testversion)
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
@@ -193,6 +193,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.98.2** (test version) – the suggestion list closes when clicking outside of it (also in the Ratings plugin search bar)
 - **1.9.98.1** (test version) – clickable (?) in the suggestion list opens the help; the short help stays visible after `#` or `##` (also in the Ratings plugin search bar). Test versions are numbered 1.9.98.x, the final release will be 2.0.0.0
 - **1.9.9.8** – Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing as when opening the list
 - **1.9.9.7** – note that the plugin is still in the test phase; repository renamed to `Jellyfin-Smart-Search` (new manifest URL)
@@ -460,6 +461,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.98.2** (Testversion) – die Vorschlagsliste schließt sich beim Klick ins Freie (auch in der Suchleiste des Ratings-Plugins)
 - **1.9.98.1** (Testversion) – klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach `#` bzw. `##` sichtbar (auch in der Suchleiste des Ratings-Plugins). Testversionen heißen 1.9.98.x, das endgültige Release wird 2.0.0.0
 - **1.9.9.8** – Suchleiste des Ratings-Plugins: Die Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen
 - **1.9.9.7** – Hinweis, dass sich das Plugin noch in der Testphase befindet; Repository umbenannt in `Jellyfin-Smart-Search` (neue Manifest-Adresse)

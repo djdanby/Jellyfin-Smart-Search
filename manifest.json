@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
       {
+        "version": "1.9.98.2",
+        "changelog": "Testversion: Die Vorschlagsliste schließt sich beim Klick ins Freie – auch in der Ratings-Suchleiste. / Test version: the suggestion list closes when clicking outside of it – also in the Ratings search bar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.98.2.zip",
+        "checksum": "8a09e69cd7b45a11890b384c741903d7",
+        "timestamp": "2026-12-10T06:20:00Z"
+      },
+      {
         "version": "1.9.98.1",
         "changelog": "Testversion: klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach # bzw. ## sichtbar (auch in der Ratings-Suchleiste). / Test version: clickable (?) in the suggestion list opens the help; the short help stays visible after # or ## (also in the Ratings search bar).",
         "targetAbi": "12.4.0.0",
