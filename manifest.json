@@ -2,17 +2,25 @@
   {
     "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
     "name": "Jellyfin Smart Search",
-    "overview": "Genre, tag and AI search with #, ## and ? – Genre-, Tag- und KI-Suche per #, ## und ?",
-    "description": "Formerly Hashtag Search / früher Hashtag Search.\n\nExtends the Jellyfin search: #Action finds movies, ##Action series with this genre or tag. Combine, OR, exclude (-#Horror), years and decades, special filters (age rating, 4K, unwatched, favorites, new, stars e.g. #Stars>7), custom tags for actors, movie series, titles and own terms, clickable suggestions while typing, help button with number of results (also in the search bar of the Ratings plugin) and grid view. AI search by meaning with ?text (locally with Ollama), also knows actors and directors, optionally with a language model also indirect references (\"the actor from King of Queens\"). Admins and moderators can also search by file, video and audio format and resolution (#mkv, #hevc, #dts, #<720). 10 languages.\n\nErweitert die Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren, ODER, ausschließen (-#Horror), Jahre und Jahrzehnte, Spezialfilter (FSK, 4K, ungesehen, Favoriten, neu, Sterne z. B. #Sterne>7), eigene Tags für Schauspieler, Filmreihen, Titel und eigene Begriffe, anklickbare Vorschläge beim Tippen, Hilfe-Button mit Trefferanzahl (auch in der Suchleiste des Ratings-Plugins) und Raster-Ansicht. KI-Bedeutungssuche mit ?Text (lokal mit Ollama), kennt auch Darsteller und Regie, optional mit Sprachmodell auch Umwege („Darsteller aus King of Queens“). Admins und Moderatoren suchen zusätzlich nach Datei-, Video- und Tonformat sowie Auflösung (#mkv, #hevc, #dts, #<720). 10 Sprachen.",
+    "overview": "Genre, tag and AI search with #, ## and ? – Genre-, Tag- und KI-Suche per #, ## und ? (test phase / Testphase)",
+    "description": "⚠️ TEST PHASE: This plugin is still being tested – bugs are possible. / TESTPHASE: Dieses Plugin befindet sich noch in der Testphase – Fehler sind möglich.\n\nFormerly Hashtag Search / früher Hashtag Search.\n\nExtends the Jellyfin search: #Action finds movies, ##Action series with this genre or tag. Combine, OR, exclude (-#Horror), years and decades, special filters (age rating, 4K, unwatched, favorites, new, stars e.g. #Stars>7), custom tags for actors, movie series, titles and own terms, clickable suggestions while typing, help button with number of results (also in the search bar of the Ratings plugin) and grid view. AI search by meaning with ?text (locally with Ollama), also knows actors and directors, optionally with a language model also indirect references (\"the actor from King of Queens\"). Admins and moderators can also search by file, video and audio format and resolution (#mkv, #hevc, #dts, #<720). 10 languages.\n\nErweitert die Jellyfin-Suche: #Action findet Filme, ##Action Serien mit diesem Genre oder Tag. Kombinieren, ODER, ausschließen (-#Horror), Jahre und Jahrzehnte, Spezialfilter (FSK, 4K, ungesehen, Favoriten, neu, Sterne z. B. #Sterne>7), eigene Tags für Schauspieler, Filmreihen, Titel und eigene Begriffe, anklickbare Vorschläge beim Tippen, Hilfe-Button mit Trefferanzahl (auch in der Suchleiste des Ratings-Plugins) und Raster-Ansicht. KI-Bedeutungssuche mit ?Text (lokal mit Ollama), kennt auch Darsteller und Regie, optional mit Sprachmodell auch Umwege („Darsteller aus King of Queens“). Admins und Moderatoren suchen zusätzlich nach Datei-, Video- und Tonformat sowie Auflösung (#mkv, #hevc, #dts, #<720). 10 Sprachen.",
     "owner": "RostigerSpieler",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
+    "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
+      {
+        "version": "1.9.9.7",
+        "changelog": "Hinweis: Das Plugin befindet sich noch in der Testphase (auch oben in den Einstellungen). Repository umbenannt in Jellyfin-Smart-Search – neue Manifest-Adresse. / Note: the plugin is still in the test phase (also at the top of the settings). Repository renamed to Jellyfin-Smart-Search – new manifest URL.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.7.zip",
+        "checksum": "754b9ba073f4c7c309802ddecd0fec53",
+        "timestamp": "2026-12-10T05:40:00Z"
+      },
       {
         "version": "1.9.9.6",
         "changelog": "Sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags nach Häufigkeit statt A–Z. / Better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags by frequency instead of A–Z.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/smartsearch_1.9.9.6.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.6.zip",
         "checksum": "21db73501e0a9c31bf3fe92991f76681",
         "timestamp": "2026-12-10T05:30:00Z"
       },
@@ -20,7 +28,7 @@
         "version": "1.9.9.5",
         "changelog": "Funktioniert zusammen mit dem Ratings-Plugin: dessen Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt. / Works together with the Ratings plugin: its search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/smartsearch_1.9.9.5.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.5.zip",
         "checksum": "b094d389c5611e4fe20949c7b0bf7a71",
         "timestamp": "2026-12-10T05:00:00Z"
       },
@@ -28,7 +36,7 @@
         "version": "1.9.9.4",
         "changelog": "Neuer Name: Jellyfin Smart Search (früher Hashtag Search), neues Logo. Einstellungen und KI-Index werden automatisch übernommen – alten Ordner HashtagSearch_… im Plugin-Ordner löschen. / New name: Jellyfin Smart Search (formerly Hashtag Search), new logo. Settings and AI index are taken over automatically – delete the old HashtagSearch_… folder in the plugin folder.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/smartsearch_1.9.9.4.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.4.zip",
         "checksum": "4ab7e5788fe44263fdd6f00db1f57758",
         "timestamp": "2026-12-09T17:45:00Z"
       },
@@ -36,7 +44,7 @@
         "version": "1.9.9.3",
         "changelog": "Klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“. / Clearer labels in the settings: \"recommended for the meaning search: bge-m3\" and \"recommended for rewriting (optional): qwen2.5:3b\" instead of \"default\" twice.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.3.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.9.3.zip",
         "checksum": "9701a4210ea0f7ca585fe8ff06f224ff",
         "timestamp": "2026-12-09T17:15:00Z"
       },
@@ -44,7 +52,7 @@
         "version": "1.9.9.2",
         "changelog": "Optionales Sprachmodell (Standard qwen2.5:3b) schreibt ?-Suchen vorher um, z. B. „Darsteller aus King of Queens“ → Kevin James. Embedding-Modell und Sprachmodell einzeln schaltbar (keins, eins oder beide). / Optional language model (default qwen2.5:3b) rewrites ?-searches first, e.g. \"actor from King of Queens\" → Kevin James. Embedding model and language model can each be switched on separately (none, one or both).",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.2.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.9.2.zip",
         "checksum": "2562f7587dc859d4ae67bb81bf1d180d",
         "timestamp": "2026-12-09T16:30:00Z"
       },
@@ -52,7 +60,7 @@
         "version": "1.9.9.1",
         "changelog": "Nur Admins/Moderatoren: Suche nach Datei-, Video- und Tonformat und Auflösung (#mkv, #hevc, #dts, #<720); Moderatoren in den Einstellungen anhaken. Trefferanzahl rechts neben dem (?). / Admins/moderators only: search by file, video and audio format and resolution (#mkv, #hevc, #dts, #<720); moderators are ticked in the settings. Number of results next to the (?).",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.1.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.9.1.zip",
         "checksum": "29febe31ce2ed09323081992373bc45f",
         "timestamp": "2026-12-09T12:30:00Z"
       },
@@ -60,7 +68,7 @@
         "version": "1.9.9.0",
         "changelog": "Neuer Filter für die Bewertung: #Sterne<3, #Sterne>7 (auch <= und >=). KI-Suche kennt jetzt auch Darsteller und Regie. / New rating filter: #Stars<3, #Stars>7 (also <= and >=). AI search now also knows actors and director.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.9.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.9.0.zip",
         "checksum": "0aee53b5d8744a2a4928b94858ae08f0",
         "timestamp": "2026-12-09T10:30:00Z"
       },
@@ -68,7 +76,7 @@
         "version": "1.9.8.0",
         "changelog": "Begriffe, die kein Genre oder Tag sind (z. B. „Matrix“), werden im Titel gesucht. / Terms that are not a genre or tag (e.g. “Matrix”) are searched in the title.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.8.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.8.0.zip",
         "checksum": "cdb23f1c7a71387391d00e17aa506070",
         "timestamp": "2026-12-09T10:00:00Z"
       },
@@ -76,7 +84,7 @@
         "version": "1.9.7.0",
         "changelog": "Eigene Begriffe sind jetzt in der Tabelle „Eigene Tags“ (gebunden an: Begriffe), mit Vorschlägen aus deinen Genres und Tags. / Custom terms are now part of the custom tags table (bound to: Terms), with suggestions from your genres and tags.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.7.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.7.0.zip",
         "checksum": "ff5d15a47282b076e406998c63bfde2b",
         "timestamp": "2026-12-09T09:30:00Z"
       },
@@ -84,7 +92,7 @@
         "version": "1.9.6.0",
         "changelog": "Tags in der Aufklappliste unter dem Suchfeld lassen sich anklicken und werden in die Suche übernommen (auch mehrere). / Tags in the drop-down list below the search field can be clicked and are added to the search (also several).",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.6.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.6.0.zip",
         "checksum": "3494290bea2f0bf64a29f654d43bc545",
         "timestamp": "2026-12-09T08:30:00Z"
       },
@@ -92,7 +100,7 @@
         "version": "1.9.5.0",
         "changelog": "KI-Suche (?Text) mit Ollama, automatischer Index, Einrichtungshilfe für Ollama (Windows, Linux, Docker) mit Sicherheitshinweis. 10 Sprachen. / AI search (?text) with Ollama, automatic index, Ollama setup guide (Windows, Linux, Docker) with security note. 10 languages.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/hashtagsearch_1.9.5.0.zip",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/hashtagsearch_1.9.5.0.zip",
         "checksum": "33ad425ef41fefa713aebd7a2cdd48ea",
         "timestamp": "2026-12-09T07:25:00Z"
       },
@@ -100,7 +108,7 @@
         "version": "1.7.3.0",
         "changelog": "Erste veröffentlichte Version: #/## Suche in Genres und Tags, UND/ODER/Ausschluss, Jahre, Spezialfilter, eigene Tags (Schauspieler, Filmreihen, Titel) mit Datenbank-Vorschlägen, Vorschläge beim Tippen, Hilfe-Button, Raster-Ansicht, Einstellungen im Dashboard-Menü.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/djdanby/Tagsearch-Plugin/releases/download/v1.7.3.0/hashtagsearch_1.7.3.0.zip",
+        "sourceUrl": "https://github.com/djdanby/Jellyfin-Smart-Search/releases/download/v1.7.3.0/hashtagsearch_1.7.3.0.zip",
         "checksum": "3cf5ad793cdd91029961bb8a87e3324d",
         "timestamp": "2026-12-08T12:00:00Z"
       }
