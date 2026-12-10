@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Funktioniert zusammen mit dem Ratings-Plugin: dessen Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt.",
+  "changelog": "Sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags nach Häufigkeit statt A–Z.",
   "description": "#Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Jellyfin Smart Search",
   "overview": "Genre-, Tag- und KI-Suche per #, ## und ? direkt in der Jellyfin-Suche",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-10T05:00:00Z",
-  "version": "1.9.9.5",
+  "timestamp": "2026-12-10T05:30:00Z",
+  "version": "1.9.9.6",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

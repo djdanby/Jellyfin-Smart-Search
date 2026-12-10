@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.5**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.6**
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -137,6 +137,7 @@ Everything can be combined: `#Action #Unwatched #FSK16 -#Horror`. Resolution app
 ### Suggestions while typing
 
 After `#` or `##` a list of matching terms appears below the search bar (genres and tags from your library, synonyms, special filters).
+Order: genres first (most frequent at the top), then custom tags and filters, then the other tags by frequency.
 Arrow keys to select, Enter or Tab to apply, Esc to close. Can be turned off in the settings.
 
 ### Grid view
@@ -187,6 +188,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.6** – better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags from the metadata sorted by frequency instead of A–Z
 - **1.9.9.5** – works together with the **Ratings plugin**: its own search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window (works with and without Ratings)
 - **1.9.9.4** – new name: **Jellyfin Smart Search** (formerly Hashtag Search), new logo; settings and AI index are taken over automatically, delete the old `HashtagSearch_…` folder
 - **1.9.9.3** – clearer labels in the settings: “recommended for the meaning search: bge-m3” and “recommended for rewriting (optional): qwen2.5:3b” instead of “default” twice (all 10 languages)
@@ -336,6 +338,7 @@ Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung 
 
 Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
 (Genres und Tags aus deiner Bibliothek, Synonyme, Spezialfilter).
+Reihenfolge: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags nach Häufigkeit.
 Pfeiltasten zum Auswählen, Enter oder Tab zum Übernehmen, Esc zum Schließen.
 In den Einstellungen abschaltbar.
 
@@ -448,6 +451,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.6** – sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags aus den Metadaten nach Häufigkeit statt A–Z
 - **1.9.9.5** – funktioniert zusammen mit dem **Ratings-Plugin**: dessen eigene Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt (läuft mit und ohne Ratings)
 - **1.9.9.4** – neuer Name: **Jellyfin Smart Search** (früher Hashtag Search), neues Logo; Einstellungen und KI-Index werden automatisch übernommen, alten Ordner `HashtagSearch_…` löschen
 - **1.9.9.3** – klarere Beschriftung in den Einstellungen: „Empfohlen für die Bedeutungssuche: bge-m3“ und „Empfohlen für das Umschreiben (optional): qwen2.5:3b“ statt zweimal „Standard“ (alle 10 Sprachen)

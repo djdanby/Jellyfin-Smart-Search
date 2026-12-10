@@ -99,6 +99,43 @@
         });
     }
 
+    // Genres und Tags der Bibliothek nach Wichtigkeit: Genres (häufigste zuerst), dann Tags (häufigste zuerst).
+    // Solange die Zahlen noch laden: null (dann alphabetisch wie bisher) – die Liste baut sich danach neu auf.
+    var rankedLoading = false;
+    function rankedLibrary(series) {
+        if (!termsByType) {
+            if (!rankedLoading) {
+                rankedLoading = true;
+                loadTermsByType().then(function () {
+                    if (activeInput && document.activeElement === activeInput) { update(activeInput); }
+                });
+            }
+            return null;
+        }
+        var d = series ? termsByType.series : termsByType.movies;
+        var other = series ? termsByType.movies : termsByType.series;
+        function names(a, b) {
+            var seen = {};
+            return a.concat(b).filter(function (x) { var k = norm(x.name); if (seen[k]) { return false; } seen[k] = 1; return true; })
+                .map(function (x) { return x.name; });
+        }
+        return { genres: names(d.genres, other.genres), tags: names(d.tags, other.tags) };
+    }
+
+    // Rang je Begriff für die Sortierung beim Tippen (kleiner = weiter oben).
+    function termRanks(series) {
+        var r = {};
+        var i = 0;
+        var ranked = rankedLibrary(series);
+        function put(x) { var k = norm(x); if (k && r[k] === undefined) { r[k] = i++; } }
+        if (ranked) { ranked.genres.forEach(put); }
+        (data.links || []).forEach(put);
+        SPECIAL.forEach(put);
+        (data.terms || []).forEach(put);
+        if (ranked) { ranked.tags.forEach(put); }
+        return r;
+    }
+
     // Alle Vorschläge: Genres/Tags aus der Bibliothek, Synonyme, Spezialfilter – ohne Doppelte.
     function allTerms() {
         var seen = {};
@@ -200,13 +237,23 @@
         if (!empty && !appendable) { hide(); return; }
         loadLibraryTerms();
         var prefix = /^\s*-?##/.test(value) ? '##' : '#';
-        var lib = (libraryTerms || []).slice().sort(function (a, b) { return a.localeCompare(b, LANG); });
         var seen = {};
         var list = [];
-        (data.links || []).forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('own') }); } });
-        lib.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('gt') }); } });
-        SPECIAL.forEach(function (x) { var k = norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('filter') }); } });
-        if (PRIV) { privTerms().forEach(function (x) { var k = norm(x) + '~'; if (!seen[k]) { seen[k] = 1; list.push({ text: x, kind: t('adm_k') }); } }); }
+        function add(x, kind, key) { var k = key || norm(x); if (k && !seen[k]) { seen[k] = 1; list.push({ text: x, kind: kind }); } }
+        // Reihenfolge: zuerst Sinnvolles (Genres nach Häufigkeit, eigene Tags, Filter),
+        // danach die übrigen Tags aus den Metadaten – die häufigsten zuerst.
+        var ranked = rankedLibrary(prefix === '##');
+        if (ranked) {
+            ranked.genres.forEach(function (x) { add(x, t('kgenre')); });
+            (data.links || []).forEach(function (x) { add(x, t('own')); });
+            SPECIAL.forEach(function (x) { add(x, t('filter')); });
+            ranked.tags.forEach(function (x) { add(x, t('ktag')); });
+        } else {
+            (data.links || []).forEach(function (x) { add(x, t('own')); });
+            SPECIAL.forEach(function (x) { add(x, t('filter')); });
+            (libraryTerms || []).slice().sort(function (a, b) { return a.localeCompare(b, LANG); }).forEach(function (x) { add(x, t('gt')); });
+        }
+        if (PRIV) { privTerms().forEach(function (x) { add(x, t('adm_k'), norm(x) + '~'); }); }
         browseMode = true;
         entries = list.slice(0, 200).map(function (t) { return { text: t.text, kind: t.kind, prefix: prefix, append: true }; });
         selected = -1; // Enter soll weiter normal suchen
@@ -230,7 +277,10 @@
         list.forEach(function (t) {
             if (!p || t.key.indexOf(p) === 0) { starts.push(t); } else if (t.key.indexOf(p) > 0) { contains.push(t); }
         });
-        starts.sort(function (a, b) { return a.text.localeCompare(b.text, LANG); });
+        var rank = termRanks(prefix === '##');
+        function score(x) { var r = rank[x.key]; return r === undefined ? 1e6 : r; }
+        starts.sort(function (a, b) { return score(a) - score(b) || a.text.localeCompare(b.text, LANG); });
+        contains.sort(function (a, b) { return score(a) - score(b); });
         entries = starts.concat(contains).slice(0, 12).map(function (t) {
             return { text: t.text, kind: t.kind, prefix: prefix };
         });
