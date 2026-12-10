@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.8**
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.9.9**
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
@@ -142,6 +142,7 @@ Everything can be combined: `#Action #Unwatched #FSK16 -#Horror`. Resolution app
 
 After `#` or `##` a list of matching terms appears below the search bar (genres and tags from your library, synonyms, special filters).
 Order: genres first (most frequent at the top), then custom tags and filters, then the other tags by frequency.
+The (?) at the top right of the list opens the help – also in the search bar of the Ratings plugin.
 Arrow keys to select, Enter or Tab to apply, Esc to close. Can be turned off in the settings.
 
 ### Grid view
@@ -192,6 +193,7 @@ With manual installation Jellyfin shows “Developer/Repository: Unknown” – 
 
 ### Changelog
 
+- **1.9.9.9** – clickable (?) at the top right of the suggestion list opens the help (also in the Ratings plugin search bar)
 - **1.9.9.8** – Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing as when opening the list
 - **1.9.9.7** – note that the plugin is still in the test phase; repository renamed to `Jellyfin-Smart-Search` (new manifest URL)
 - **1.9.9.6** – better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags from the metadata sorted by frequency instead of A–Z
@@ -345,6 +347,7 @@ Alles lässt sich kombinieren: `#Action #Ungesehen #FSK16 -#Horror`. Auflösung 
 Nach `#` oder `##` erscheint unter der Suchleiste eine Liste passender Begriffe
 (Genres und Tags aus deiner Bibliothek, Synonyme, Spezialfilter).
 Reihenfolge: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags nach Häufigkeit.
+Das (?) oben rechts in der Liste öffnet die Hilfe – auch in der Suchleiste des Ratings-Plugins.
 Pfeiltasten zum Auswählen, Enter oder Tab zum Übernehmen, Esc zum Schließen.
 In den Einstellungen abschaltbar.
 
@@ -457,6 +460,7 @@ Benutzerrechte und Bibliotheksfreigaben werden immer beachtet.
 
 ### Änderungen
 
+- **1.9.9.9** – klickbares (?) oben rechts in der Vorschlagsliste öffnet die Hilfe (auch in der Suchleiste des Ratings-Plugins)
 - **1.9.9.8** – Suchleiste des Ratings-Plugins: Die Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen
 - **1.9.9.7** – Hinweis, dass sich das Plugin noch in der Testphase befindet; Repository umbenannt in `Jellyfin-Smart-Search` (neue Manifest-Adresse)
 - **1.9.9.6** – sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags aus den Metadaten nach Häufigkeit statt A–Z
