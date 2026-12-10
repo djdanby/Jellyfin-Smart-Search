@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/logo.png",
     "versions": [
       {
+        "version": "1.9.9.6",
+        "changelog": "Sinnvollere Reihenfolge in der Vorschlagsliste: zuerst Genres (häufigste oben), dann eigene Tags und Filter, danach die übrigen Tags nach Häufigkeit statt A–Z. / Better order in the suggestion list: genres first (most frequent at the top), then custom tags and filters, then the other tags by frequency instead of A–Z.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Tagsearch-Plugin/main/releases/smartsearch_1.9.9.6.zip",
+        "checksum": "21db73501e0a9c31bf3fe92991f76681",
+        "timestamp": "2026-12-10T05:30:00Z"
+      },
+      {
         "version": "1.9.9.5",
         "changelog": "Funktioniert zusammen mit dem Ratings-Plugin: dessen Suchleiste oben bekommt ebenfalls einen Hilfe-Button (?); Hilfe und Beispiel-Tags werden nicht mehr von dessen Ergebnisfenster verdeckt. / Works together with the Ratings plugin: its search bar at the top gets a help button (?) too; help and example tags are no longer hidden behind its results window.",
         "targetAbi": "12.4.0.0",
