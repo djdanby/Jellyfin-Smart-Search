@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
       {
+        "version": "1.9.9.8",
+        "changelog": "Suchleiste des Ratings-Plugins: Vorschlagsliste wird nicht mehr von dessen Ergebnisfenster verdeckt; beim Tippen gleiche Reihenfolge und Beschriftung (Genre/Tag) wie beim Aufklappen. / Ratings plugin search bar: the suggestion list is no longer covered by its results window; same order and labels (Genre/Tag) while typing.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.9.8.zip",
+        "checksum": "597d96abd182a3d16c8fe5629c93e216",
+        "timestamp": "2026-12-10T05:50:00Z"
+      },
+      {
         "version": "1.9.9.7",
         "changelog": "Hinweis: Das Plugin befindet sich noch in der Testphase (auch oben in den Einstellungen). Repository umbenannt in Jellyfin-Smart-Search – neue Manifest-Adresse. / Note: the plugin is still in the test phase (also at the top of the settings). Repository renamed to Jellyfin-Smart-Search – new manifest URL.",
         "targetAbi": "12.4.0.0",

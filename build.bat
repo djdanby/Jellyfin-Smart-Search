@@ -1,6 +1,6 @@
 @echo off
 REM Baut das Plugin mit dem .NET 10 SDK (kein Docker noetig).
-REM Ergebnis: Ordner SmartSearch_1.9.9.7 mit DLL, meta.json und logo.png
+REM Ergebnis: Ordner SmartSearch_1.9.9.8 mit DLL, meta.json und logo.png
 REM Die Ausgabe des Builds landet zusaetzlich in build.log.
 cd /d "%~dp0"
 
@@ -21,11 +21,11 @@ if not "%BUILD_ERR%"=="0" (
   exit /b 1
 )
 
-if exist SmartSearch_1.9.9.7 rmdir /s /q SmartSearch_1.9.9.7
-mkdir SmartSearch_1.9.9.7
-copy out\Jellyfin.Plugin.SmartSearch.dll SmartSearch_1.9.9.7\ >nul
-copy meta.json SmartSearch_1.9.9.7\ >nul
-copy logo.png SmartSearch_1.9.9.7\ >nul
+if exist SmartSearch_1.9.9.8 rmdir /s /q SmartSearch_1.9.9.8
+mkdir SmartSearch_1.9.9.8
+copy out\Jellyfin.Plugin.SmartSearch.dll SmartSearch_1.9.9.8\ >nul
+copy meta.json SmartSearch_1.9.9.8\ >nul
+copy logo.png SmartSearch_1.9.9.8\ >nul
 echo BUILD OK >> build.log
-echo Fertig: Ordner SmartSearch_1.9.9.7 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten.
+echo Fertig: Ordner SmartSearch_1.9.9.8 in den Jellyfin-Plugin-Ordner kopieren und Jellyfin neu starten.
 timeout /t 5 >nul
