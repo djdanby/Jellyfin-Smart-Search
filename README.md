@@ -5,7 +5,7 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.3** (test version / Testversion)
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.4** (test version / Testversion)
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
@@ -177,6 +177,7 @@ All other tags from your library (e.g. TMDB keywords or your own tags) work too,
 
 ### Changelog
 
+- **1.9.98.4** (test version) – settings page follows the Jellyfin theme (dark, light, colored): selection lists and pop-up lists use the theme colors, no more black text on a dark background
 - **1.9.98.3** (test version) – language model selectable: Ollama or online providers (OpenAI, Claude, Gemini, Mistral, OpenRouter, custom OpenAI-compatible) with API key, model list and connection test
 - **1.9.98.2** (test version) – the suggestion list closes when clicking outside of it (also in the Ratings plugin search bar)
 - **1.9.98.1** (test version) – clickable (?) in the suggestion list opens the help; the short help stays visible after `#` or `##` (also in the Ratings plugin search bar). Test versions are numbered 1.9.98.x, the final release will be 2.0.0.0
@@ -392,6 +393,7 @@ funktionieren ebenfalls, einfach mit `#` davor.
 
 ### Änderungen
 
+- **1.9.98.4** (Testversion) – Einstellungsseite passt sich dem Jellyfin-Design an (dunkel, hell, farbig): Auswahl- und Klapplisten nutzen die Farben des Designs, keine schwarze Schrift mehr auf dunklem Hintergrund
 - **1.9.98.3** (Testversion) – Sprachmodell wählbar: Ollama oder Online-Anbieter (OpenAI, Claude, Gemini, Mistral, OpenRouter, eigener OpenAI-kompatibler) mit API-Schlüssel, Modellliste und Verbindungstest
 - **1.9.98.2** (Testversion) – die Vorschlagsliste schließt sich beim Klick ins Freie (auch in der Suchleiste des Ratings-Plugins)
 - **1.9.98.1** (Testversion) – klickbares (?) in der Vorschlagsliste öffnet die Hilfe; die Kurzhilfe bleibt nach `#` bzw. `##` sichtbar (auch in der Suchleiste des Ratings-Plugins). Testversionen heißen 1.9.98.x, das endgültige Release wird 2.0.0.0
