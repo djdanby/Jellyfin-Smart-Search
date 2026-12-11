@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/logo.png",
     "versions": [
       {
+        "version": "1.9.98.4",
+        "changelog": "Testversion: Einstellungsseite passt sich dem Jellyfin-Design an – Auswahl- und Klapplisten nutzen die Farben des Designs (keine schwarze Schrift mehr auf dunklem Hintergrund). / Test version: settings page follows the Jellyfin theme – no more black text on a dark background.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-Smart-Search/main/releases/smartsearch_1.9.98.4.zip",
+        "checksum": "5ce6d2e31039837509d01c0095d82e44",
+        "timestamp": "2026-12-11T12:00:00Z"
+      },
+      {
         "version": "1.9.98.3",
         "changelog": "Testversion: Sprachmodell wählbar – Ollama oder Online-Anbieter (OpenAI, Claude, Gemini, Mistral, OpenRouter, eigener) mit API-Schlüssel, Modellliste und Verbindungstest. / Test version: language model selectable – Ollama or online providers with API key, model list and connection test.",
         "targetAbi": "12.4.0.0",
