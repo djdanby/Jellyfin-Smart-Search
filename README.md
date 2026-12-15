@@ -1,5 +1,9 @@
 # Jellyfin Smart Search – Jellyfin Plugin
 
+[![Jellyfin 12.4](https://img.shields.io/badge/Jellyfin-12.4-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](#installation-via-plugin-repository-recommended)
+[![Total downloads](https://img.shields.io/github/downloads/djdanby/Jellyfin-Smart-Search/total?style=for-the-badge&logo=github&label=Total%20downloads)](https://github.com/djdanby/Jellyfin-Smart-Search/releases)
+[![GitHub stars](https://img.shields.io/github/stars/djdanby/Jellyfin-Smart-Search?style=for-the-badge&logo=github&label=Stars&color=f5c518)](https://github.com/djdanby/Jellyfin-Smart-Search/stargazers)
+
 <img src="logo.png" alt="Jellyfin Smart Search" width="200" align="right" />
 
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
