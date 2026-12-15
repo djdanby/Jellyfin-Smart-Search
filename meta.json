@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Testversion: Einstellungsseite passt sich dem Jellyfin-Design an – Auswahl- und Klapplisten nutzen die Farben des Designs (keine schwarze Schrift mehr auf dunklem Hintergrund).",
-  "description": "⚠️ TESTPHASE – Fehler sind möglich. #Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell (Ollama oder Online-Anbieter wie OpenAI, Claude, Gemini) auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
+  "changelog": "Jetzt auch mit großen KI-Modellen wie ChatGPT (OpenAI), Claude und Gemini: Das Sprachmodell für die ?-Suche ist wählbar – lokal mit Ollama oder online per API-Schlüssel (OpenAI, Claude, Gemini, Mistral, OpenRouter oder eigener Anbieter). Außerdem: schnellere normale Suche (Genres und Tags werden erst bei # oder geöffneter Hilfe geladen) und Einstellungsseite im Jellyfin-Design. / Now also supports large AI models like ChatGPT (OpenAI), Claude and Gemini: the language model for the ? search is selectable – locally with Ollama or online with an API key (OpenAI, Claude, Gemini, Mistral, OpenRouter or a custom provider). Also: faster normal search (genres and tags are only loaded on # or when the help is open) and settings page in the Jellyfin theme.",
+  "description": "⚠️ TESTPHASE – Fehler sind möglich. #Begriff sucht in Filmen, ##Begriff in Serien (Genres und Tags). Mit Ausschluss, ODER, Jahren, Spezialfiltern (FSK, 4K, Sterne …), eigenen Tags und anklickbaren Vorschlägen. ?Text sucht nach Bedeutung (KI, lokal mit Ollama) – auch nach Darstellern, optional mit Sprachmodell – lokal mit Ollama oder große KI-Modelle wie ChatGPT, Claude oder Gemini – auch über Umwege („Darsteller aus King of Queens“). Admins/Moderatoren: Format- und Auflösungssuche.",
   "guid": "fdd55f58-da0e-45a4-84ea-27ca5e8d5edb",
   "name": "Jellyfin Smart Search",
   "overview": "Genre-, Tag- und KI-Suche per #, ## und ? direkt in der Jellyfin-Suche (Testphase)",
   "owner": "RostigerSpieler",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-11T12:00:00Z",
-  "version": "1.9.98.4",
+  "timestamp": "2026-12-14T21:00:00Z",
+  "version": "1.9.98.5",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": [

@@ -25,6 +25,9 @@
         .concat([FK.stars + '>7', FK.stars + '<5']);
     var libraryTerms = null;
     var loadingLibrary = false;
+    // Begriffe der Bibliothek erst laden, wenn sie wirklich gebraucht werden (# getippt oder Hilfe geöffnet).
+    // Vorher bremste schon der Klick ins Suchfeld die normale Jellyfin-Suche aus.
+    var termsWanted = false;
     var box = null;
     var activeInput = null;
     var entries = [];
@@ -54,20 +57,6 @@
         return (list || []).map(function (x) { return typeof x === 'string' ? x : (x && x.Name); }).filter(Boolean);
     }
 
-    // Genres + Tags der Bibliothek. Jellyfin 12.4: Items/Filters2 (Objekte), ältere: Items/Filters (Strings).
-    function fetchFilterNames(api, types) {
-        var params = { UserId: api.getCurrentUserId(), IncludeItemTypes: types, Recursive: true };
-        return api.getJSON(api.getUrl('Items/Filters2', params)).then(function (r) {
-            var list = [].concat(names(r && r.Genres), names(r && r.Tags));
-            if (list.length) { return list; }
-            throw new Error('leer');
-        }).catch(function () {
-            return api.getJSON(api.getUrl('Items/Filters', params)).then(function (r) {
-                return [].concat(names(r && r.Genres), names(r && r.Tags));
-            }, function () { return []; });
-        });
-    }
-
     // ---------- Admins/Moderatoren: Format- und Auflösungssuche ----------
     var PRIV = null; // null = noch unbekannt
     var RES = ['<480', '<720', '>=1080', '>=2160'];
@@ -89,12 +78,21 @@
 
     function loadLibraryTerms() {
         withPriv(function () { /* vorab klären, damit Vorschläge passen */ });
-        if (libraryTerms || loadingLibrary) { return; }
+        if (!termsWanted || libraryTerms || loadingLibrary) { return; }
         var api = apiClient();
         if (!api || typeof api.getCurrentUserId !== 'function') { return; }
         loadingLibrary = true;
-        fetchFilterNames(api, 'Movie,Series').then(function (list) {
-            libraryTerms = list;
+        // Dieselbe (vom Server gemerkte) Liste wie für die Rangfolge – nur eine Abfrage.
+        loadTermsByType().then(function (tt) {
+            var seen = {};
+            libraryTerms = [];
+            if (tt) {
+                [tt.movies, tt.series].forEach(function (d) {
+                    (d.genres || []).concat(d.tags || []).forEach(function (x) {
+                        if (x && x.name && !seen[x.name]) { seen[x.name] = 1; libraryTerms.push(x.name); }
+                    });
+                });
+            }
             if (activeInput && document.activeElement === activeInput) { update(activeInput); }
         });
     }
@@ -104,7 +102,7 @@
     var rankedLoading = false;
     function rankedLibrary(series) {
         if (!termsByType) {
-            if (!rankedLoading) {
+            if (termsWanted && !rankedLoading) {
                 rankedLoading = true;
                 loadTermsByType().then(function () {
                     if (activeInput && document.activeElement === activeInput) { update(activeInput); }
@@ -262,6 +260,7 @@
         var empty = value.trim() === '';
         var appendable = /^\s*-?#/.test(value) && /\s$/.test(value);
         if (!empty && !appendable) { hide(); return; }
+        if (appendable) { termsWanted = true; }
         loadLibraryTerms();
         var prefix = /^\s*-?##/.test(value) ? '##' : '#';
         var seen = {};
@@ -294,6 +293,7 @@
         var tok = currentToken(input);
         if (!tok) { browse(input); return; }
         browseMode = false;
+        termsWanted = true;
         loadLibraryTerms();
         var p = norm(tok.partial);
         headHint = !p && /^\s*-?#{1,2}$/.test(input.value.slice(0, tok.end));
@@ -374,7 +374,7 @@
         if (!isSearchInput(e.target) || data.suggest === false) { return; }
         if (closedOutsideAt && Date.now() - closedOutsideAt < 1500) { return; }
         activeInput = e.target;
-        loadLibraryTerms();
+        withPriv(function () { /* vorab klären, damit Vorschläge passen */ });
         setTimeout(function () { if (document.activeElement === e.target) { update(e.target); } }, 50);
     }, true);
 
@@ -446,11 +446,19 @@
 
     var termsByType = null;
 
-    // Genres und Tags mit Anzahl pro Typ: Genres komplett, Tags nach Häufigkeit.
+    // Genres und Tags mit Anzahl pro Typ (häufigste zuerst).
+    // Zuerst die kleine, vom Server gemerkte Liste (SmartSearch/Terms); nur wenn das nicht geht,
+    // wie früher alle Filme und Serien laden und selbst zählen.
+    var termsPromise = null;
     function loadTermsByType() {
+        termsWanted = true;
         var api = apiClient();
         if (!api || typeof api.getCurrentUserId !== 'function') { return Promise.resolve(null); }
         if (termsByType) { return Promise.resolve(termsByType); }
+        if (termsPromise) { return termsPromise; }
+        function clean(d) {
+            return { genres: (d && d.genres) || [], tags: (d && d.tags) || [] };
+        }
         function load(type) {
             return api.getItems(api.getCurrentUserId(), {
                 IncludeItemTypes: type,
@@ -472,10 +480,18 @@
                 return { genres: sorted(genres), tags: sorted(tags) };
             }, function () { return { genres: [], tags: [] }; });
         }
-        return Promise.all([load('Movie'), load('Series')]).then(function (res) {
-            termsByType = { movies: res[0], series: res[1] };
-            return termsByType;
+        termsPromise = api.getJSON(api.getUrl('SmartSearch/Terms')).then(function (r) {
+            if (!r || !r.movies || !r.series) { throw new Error('leer'); }
+            return { movies: clean(r.movies), series: clean(r.series) };
+        }).catch(function () {
+            return Promise.all([load('Movie'), load('Series')]).then(function (res) {
+                return { movies: res[0], series: res[1] };
+            });
+        }).then(function (tt) {
+            termsByType = tt;
+            return tt;
         });
+        return termsPromise;
     }
 
     function esc(t) {

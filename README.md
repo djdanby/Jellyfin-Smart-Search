@@ -5,11 +5,15 @@
 **Genre, tag and AI search – right in the normal Jellyfin search bar.**
 **Genre-, Tag- und KI-Suche – direkt in der normalen Jellyfin-Suchleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.4** (test version / Testversion)
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.5** (test version / Testversion)
 
 > ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
 > ⚠️ **Testphase:** Dieses Plugin befindet sich noch in der Testphase. Fehler sind möglich – bitte vor der Installation die Jellyfin-Einstellungen sichern und Probleme als Issue melden.
+
+> 🆕 **New in 1.9.98.5:** now also works with **large AI models like ChatGPT (OpenAI), Claude and Gemini** – choose a local model with Ollama or an online provider with your own API key.
+>
+> 🆕 **Neu in 1.9.98.5:** jetzt auch mit **großen KI-Modellen wie ChatGPT (OpenAI), Claude und Gemini** – wahlweise lokal mit Ollama oder online per eigenem API-Schlüssel.
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -26,7 +30,7 @@ Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.
 - **custom tags** for actors, movie series, titles and own terms (`#buddy` = Bud Spencer & Terence Hill)
 - clickable suggestions while typing, help button (?) for all users (also in the search bar of the Ratings plugin, if installed), results as a grid; the number of results is shown next to the (?)
 - settings under Dashboard → Plugins and in the dashboard side menu
-- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`); optionally with a language model also indirect references (`?movie with the actor from King of Queens`)
+- **AI search by meaning**: `?revenge in the desert` finds matching movies/series by their plot – locally with Ollama; also knows actors and directors (`?movie with Kevin James`); optionally with a language model – locally with Ollama or **large AI models like ChatGPT, Claude or Gemini** – also indirect references (`?movie with the actor from King of Queens`)
 - **admins and moderators only**: search by file format (`#mkv`, `#m2ts` …), video format (`#hevc`, `#av1` …), audio format (`#dts`, `#truehd`, `#atmos` …) and resolution (`#<720`, `#>=1080`); moderators are ticked in the settings
 - **multilingual**: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Russian, Turkish – selectable at the top of the settings
 
@@ -177,6 +181,7 @@ All other tags from your library (e.g. TMDB keywords or your own tags) work too,
 
 ### Changelog
 
+- **1.9.98.5** (test version) – **now also supports large AI models like ChatGPT (OpenAI), Claude and Gemini** as language model for the ? search (since 1.9.98.3, via API key); faster normal search: genres and tags for the suggestions are only loaded when you type # or open the help, and the server keeps a small ready-made list instead of the browser loading the whole library
 - **1.9.98.4** (test version) – settings page follows the Jellyfin theme (dark, light, colored): selection lists and pop-up lists use the theme colors, no more black text on a dark background
 - **1.9.98.3** (test version) – language model selectable: Ollama or online providers (OpenAI, Claude, Gemini, Mistral, OpenRouter, custom OpenAI-compatible) with API key, model list and connection test
 - **1.9.98.2** (test version) – the suggestion list closes when clicking outside of it (also in the Ratings plugin search bar)
@@ -199,7 +204,7 @@ All other tags from your library (e.g. TMDB keywords or your own tags) work too,
 - **eigene Tags** für Schauspieler, Filmreihen, Titel und eigene Begriffe (`#buddy` = Bud Spencer & Terence Hill)
 - anklickbare Vorschläge beim Tippen, Hilfe-Button (?) für alle Benutzer (auch in der Suchleiste des Ratings-Plugins, falls installiert), Treffer als Raster; die Anzahl der Treffer steht neben dem (?)
 - Einstellungen unter Dashboard → Plugins und links im Dashboard-Menü
-- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`); optional mit Sprachmodell auch Umwege (`?Film mit dem Darsteller aus King of Queens`)
+- **Bedeutungssuche mit KI**: `?Rache in der Wüste` findet passende Filme/Serien nach Inhalt – lokal mit Ollama; kennt auch Darsteller und Regie (`?Film mit Kevin James`); optional mit Sprachmodell – lokal mit Ollama oder **große KI-Modelle wie ChatGPT, Claude oder Gemini** – auch Umwege (`?Film mit dem Darsteller aus King of Queens`)
 - **nur für Admins und Moderatoren**: Suche nach Dateiformat (`#mkv`, `#m2ts` …), Videoformat (`#hevc`, `#av1` …), Tonformat (`#dts`, `#truehd`, `#atmos` …) und Auflösung (`#<720`, `#>=1080`); Moderatoren werden in den Einstellungen angehakt
 - **mehrsprachig**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Türkisch – oben in den Einstellungen wählbar
 
@@ -393,6 +398,7 @@ funktionieren ebenfalls, einfach mit `#` davor.
 
 ### Änderungen
 
+- **1.9.98.5** (Testversion) – **unterstützt jetzt auch große KI-Modelle wie ChatGPT (OpenAI), Claude und Gemini** als Sprachmodell für die ?-Suche (seit 1.9.98.3, per API-Schlüssel); schnellere normale Suche: Genres und Tags für die Vorschläge werden erst geladen, wenn # getippt oder die Hilfe geöffnet wird, und der Server hält eine kleine fertige Liste bereit, statt dass der Browser die ganze Bibliothek lädt
 - **1.9.98.4** (Testversion) – Einstellungsseite passt sich dem Jellyfin-Design an (dunkel, hell, farbig): Auswahl- und Klapplisten nutzen die Farben des Designs, keine schwarze Schrift mehr auf dunklem Hintergrund
 - **1.9.98.3** (Testversion) – Sprachmodell wählbar: Ollama oder Online-Anbieter (OpenAI, Claude, Gemini, Mistral, OpenRouter, eigener OpenAI-kompatibler) mit API-Schlüssel, Modellliste und Verbindungstest
 - **1.9.98.2** (Testversion) – die Vorschlagsliste schließt sich beim Klick ins Freie (auch in der Suchleiste des Ratings-Plugins)
