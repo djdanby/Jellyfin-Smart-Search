@@ -11,9 +11,9 @@
 
 Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.9.98.5** (test version / Testversion)
 
-> ⚠️ **Test phase:** This plugin is still being tested. Bugs are possible – please make a backup of your Jellyfin settings before installing and report problems as an issue.
+> ⚠️ Please make a backup of your Jellyfin settings before installing and report problems as an issue.
 >
-> ⚠️ **Testphase:** Dieses Plugin befindet sich noch in der Testphase. Fehler sind möglich – bitte vor der Installation die Jellyfin-Einstellungen sichern und Probleme als Issue melden.
+> ⚠️ Bitte vor der Installation die Jellyfin-Einstellungen sichern und Probleme als Issue melden.
 
 > 🆕 **New in 1.9.98.5:** now also works with **large AI models like ChatGPT (OpenAI), Claude and Gemini** – choose a local model with Ollama or an online provider with your own API key.
 >
